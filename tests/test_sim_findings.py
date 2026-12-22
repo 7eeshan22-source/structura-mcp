@@ -169,3 +169,55 @@ def test_schema_fingerprint_is_built_once(monkeypatch):
     first = spec.fingerprint
     assert all(spec.fingerprint == first for _ in range(5))
     assert len(calls) == 1
+
+
+# 8. A payment (or a page refund) that looked up the key just before the key was replaced must still reach the
+#    new key, not the replaced one, where nobody can spend it.
+@pytest.fixture
+def rotate_after_lookup(monkeypatch):
+    """The first key lookup returns the old key and then replaces it, as a rotation landing right there would."""
+    state = {"svc": None, "done": False, "new": None}
+    real = metering.current_key_id
+
+    async def lookup(redis, key_id, hops=10):
+        found = await real(redis, key_id, hops)
+        if not state["done"]:
+            state["done"] = True
+            state["new"] = await state["svc"].billing.rotate_key(found)
+        return found
+
+    import src.billing.paypal as paypal_mod
+
+    monkeypatch.setattr(metering, "current_key_id", lookup)
+    monkeypatch.setattr(paypal_mod, "current_key_id", lookup)
+    return state
+
+
+async def test_paypal_credit_follows_a_key_replaced_mid_credit(services, rotate_after_lookup):
+    rotate_after_lookup["svc"] = services
+    key = await services.billing.create_api_key("c", credits=10)
+    record = {"key_id": key["key_id"], "pages": "100", "amount": "8.00", "currency": "USD"}
+    await services.redis.hset(f"{PREFIX}paypal:order:O1", mapping=record)
+    out = await services.paypal._credit("O1", record, {"id": "CAP1", "amount": {"currency_code": "USD", "value": "8.00"}},
+                                        "test")
+    new = rotate_after_lookup["new"]["key_id"]
+    assert out["status"] == "credited" and out["credit_balance_pages"] == 110
+    assert await _balance(services, new) == 110 and await _balance(services, key["key_id"]) == 0
+
+
+async def test_stripe_credit_follows_a_key_replaced_mid_credit(services, rotate_after_lookup):
+    rotate_after_lookup["svc"] = services
+    key = await services.billing.create_api_key("c", credits=10)
+    assert (await services.billing.handle_stripe_event(_checkout_event("evt_9", "cs_9", key["key_id"], 100))
+            ).startswith("credited")
+    new = rotate_after_lookup["new"]["key_id"]
+    assert await _balance(services, new) == 110 and await _balance(services, key["key_id"]) == 0
+
+
+async def test_page_refund_follows_a_key_replaced_while_reading(services):
+    key = await services.billing.create_api_key("c", credits=10)
+    acct = await services.billing.resolve_account(key["api_key"], None)
+    charge = await services.billing.charge(acct, 4, "sha", "boq")
+    new = await services.billing.rotate_key(key["key_id"])  # replaced while the document is being read
+    await services.billing.refund(charge)  # the read failed
+    assert await _balance(services, new["key_id"]) == 10 and await _balance(services, key["key_id"]) == 0

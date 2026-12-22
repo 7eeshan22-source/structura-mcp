@@ -30,7 +30,13 @@ import httpx
 from redis.asyncio import Redis
 
 from src.billing.guardrails import PREFIX
-from src.billing.metering import BillingError, current_key_id, record_purchase
+from src.billing.metering import (
+    CREDIT_LIVE_KEY_LUA,
+    BillingError,
+    credit_live_key,
+    current_key_id,
+    record_purchase,
+)
 from src.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -41,14 +47,6 @@ MAX_PAGES = 100_000  # keeps one order under PayPal's usual per-payment limit at
 ORDER_TTL_S = 60 * 60 * 24
 PENDING_TTL_S = 60 * 60 * 24 * 30
 CREDITED_TTL_S = 60 * 60 * 24 * 400
-
-_CREDIT_ONCE_LUA = """
-if redis.call('SET', KEYS[1], ARGV[1], 'NX') then
-  redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
-  return redis.call('INCRBY', KEYS[2], tonumber(ARGV[2]))
-end
-return -1
-"""
 
 
 @dataclass(frozen=True)
@@ -92,7 +90,7 @@ class PayPalService:
         self.settings = settings
         self.transport = transport
         self._token: tuple[str, float, str] | None = None  # (value, expires_at, cache key)
-        self._credit_once = redis.register_script(_CREDIT_ONCE_LUA)
+        self._credit_once = redis.register_script(CREDIT_LIVE_KEY_LUA)
 
     # -- configuration -------------------------------------------------------------
     @property
@@ -232,8 +230,7 @@ class PayPalService:
     async def _credit(self, order_id: str, record: dict[str, str], capture: dict[str, Any], via: str) -> dict[str, Any]:
         """Adds the order's pages once, after checking the captured amount against the stored one."""
         amount = capture.get("amount") or {}
-        # If the buyer replaced their key after ordering, the pages go to the key that holds them now.
-        key_id, pages = await current_key_id(self.redis, record["key_id"]), int(record["pages"])
+        pages = int(record["pages"])
         if amount.get("currency_code") != record["currency"] or amount.get("value") != record["amount"]:
             logger.error("PAYPAL_AMOUNT_MISMATCH order=%s capture=%s got %s %s expected %s %s", order_id,
                          capture.get("id"), amount.get("currency_code"), amount.get("value"),
@@ -242,9 +239,11 @@ class PayPalService:
             raise _error("payment_amount_mismatch", "The amount paid does not match the order; no pages were added.",
                          "Contact support with the order id; the payment will be checked by hand.", 409,
                          order_id=order_id)
-        new_balance = int(await self._credit_once(
-            keys=[self._credited_key(order_id), f"{PREFIX}credits:{key_id}"],
-            args=[str(capture.get("id") or "captured"), pages, CREDITED_TTL_S]))
+        # If the buyer replaced their key after ordering (even while this runs), the pages go to the key that
+        # holds them now. Added once per order, whichever of capture and webhook comes first.
+        key_id, new_balance = await credit_live_key(self._credit_once, self.redis, record["key_id"], pages,
+                                                    self._credited_key(order_id), str(capture.get("id") or "captured"),
+                                                    CREDITED_TTL_S)
         if new_balance < 0:
             return {"status": "already_credited", "order_id": order_id, "pages_added": 0,
                     "credit_balance_pages": await self._balance(key_id)}

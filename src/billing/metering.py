@@ -86,13 +86,13 @@ if redis.call('EXISTS', KEYS[5]) == 1 then redis.call('RENAME', KEYS[5], KEYS[6]
 return {moved, balance}
 """
 
-# Adds a paid Stripe Checkout session's pages once per session, however many times (or how late) Stripe
-# delivers its event.
-_CREDIT_SESSION_ONCE_LUA = """
-if redis.call('SET', KEYS[1], ARGV[1], 'NX', 'EX', tonumber(ARGV[3])) then
-  return redis.call('INCRBY', KEYS[2], tonumber(ARGV[2]))
-end
-return -1
+# Adds pages to a key unless it has been replaced (-2: the caller follows the replacement and tries again,
+# so pages never land on a dead key). With a third key, adds at most once per marker (-1: already added),
+# e.g. once per Stripe Checkout session or PayPal order, however many times or how late the event comes.
+CREDIT_LIVE_KEY_LUA = """
+if redis.call('HEXISTS', KEYS[1], 'replaced_by') == 1 then return -2 end
+if #KEYS > 2 and not redis.call('SET', KEYS[3], ARGV[2], 'NX', 'EX', tonumber(ARGV[3])) then return -1 end
+return redis.call('INCRBY', KEYS[2], tonumber(ARGV[1]))
 """
 
 STRIPE_SESSION_CREDITED_TTL_S = 60 * 60 * 24 * 400
@@ -151,6 +151,20 @@ async def current_key_id(redis: Any, key_id: str, hops: int = 10) -> str:
             return key_id
         key_id = nxt.decode() if isinstance(nxt, bytes) else nxt
     return key_id
+
+
+async def credit_live_key(script: Any, redis: Any, key_id: str, pages: int, once_key: str | None = None,
+                          once_value: str = "1", once_ttl_s: int = 0) -> tuple[str, int]:
+    """Adds ``pages`` to the key that holds the pages now and returns (that key, new balance), or -1 as the
+    balance when ``once_key`` was already used. A key replaced between the lookup and the add is followed,
+    instead of the pages being added to the replaced key, where nobody can spend them."""
+    for _ in range(10):
+        key_id = await current_key_id(redis, key_id)
+        keys = [f"{PREFIX}key:{key_id}", f"{PREFIX}credits:{key_id}", *([once_key] if once_key else [])]
+        result = int(await script(keys=keys, args=[pages, once_value, once_ttl_s]))
+        if result != -2:
+            return key_id, result
+    raise BillingError("key_busy", "This key is being replaced; nothing was added yet.", "Retry in a moment.")
 
 
 @dataclass
@@ -269,7 +283,7 @@ class BillingService:
         self._claim = redis.register_script(_CLAIM_PROOF_LUA)
         self._reserve_signup = redis.register_script(_RESERVE_SIGNUP_LUA)
         self._rotate = redis.register_script(_ROTATE_LUA)
-        self._credit_session = redis.register_script(_CREDIT_SESSION_ONCE_LUA)
+        self._credit_live = redis.register_script(CREDIT_LIVE_KEY_LUA)
 
     # -- keys ------------------------------------------------------------------
     async def create_api_key(self, customer: str, plan: str = "prepaid", credits: int = 0,
@@ -533,7 +547,10 @@ class BillingService:
     async def refund(self, charge: Charge) -> None:
         if charge.free:
             return
-        if charge.account.plan in {"prepaid", "proof"}:
+        if charge.account.plan == "prepaid":
+            # the key may have been replaced while the document was read: give the pages to the new key
+            await credit_live_key(self._credit_live, self.redis, charge.account.key_id, charge.pages)
+        elif charge.account.plan == "proof":
             await self.redis.incrby(charge.account.credit_key, charge.pages)
         if charge.dedupe_key:
             await self.redis.delete(charge.dedupe_key)
@@ -621,12 +638,13 @@ class BillingService:
             meta = obj.get("metadata") or {}
             kid, pages = meta.get("structura_key_id"), int(meta.get("structura_pages") or 0)
             if kid and pages and obj.get("payment_status") == "paid":
-                kid = await current_key_id(self.redis, kid)
                 # The event id check above only lasts 7 days; Stripe can resend an event later (dashboard
                 # "Resend", retries), so the session itself is credited at most once.
                 session = str(obj.get("id") or event_id)
-                if int(await self._credit_session(keys=[f"{PREFIX}stripe_session:{session}", f"{PREFIX}credits:{kid}"],
-                                                  args=[event_id or "1", pages, STRIPE_SESSION_CREDITED_TTL_S])) < 0:
+                kid, balance = await credit_live_key(self._credit_live, self.redis, kid, pages,
+                                                     f"{PREFIX}stripe_session:{session}", event_id or "1",
+                                                     STRIPE_SESSION_CREDITED_TTL_S)
+                if balance < 0:
                     return "duplicate"
                 total = obj.get("amount_total")
                 await self.record_purchase(kid, "stripe", str(obj.get("id") or event_id), pages,
