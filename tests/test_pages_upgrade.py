@@ -6,7 +6,7 @@ from __future__ import annotations
 from tests.test_upgrade_features import _public_hosts, env, receiver  # noqa: F401  (fixtures)
 
 
-def test_home_page_has_playground_docs_and_mobile_menu(env):
+def test_home_page_has_playground_docs_and_mobile_menu(env):  # noqa: F811  (pytest fixture)
     _, client = env
     html = client.get("/", headers={"accept": "text/html"}).text
     for needle in ('id="playground"', 'id="pg-run"', "/v1/samples/", 'class="skip"', 'id="menu-btn"',
@@ -15,7 +15,7 @@ def test_home_page_has_playground_docs_and_mobile_menu(env):
     assert "{PRICE_PER_PAGE}" not in html and "{FREE_TRIAL_PAGES}" not in html
 
 
-def test_app_page_handles_a_paypal_refusal(env):
+def test_app_page_handles_a_paypal_refusal(env):  # noqa: F811  (pytest fixture)
     _, client = env
     html = client.get("/app").text
     assert "paypal_unavailable" in html and "/v1/credits/options" in html and 'class="skip"' in html
