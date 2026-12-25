@@ -161,24 +161,16 @@ class PayPalService:
     def _unreachable() -> BillingError:
         return _error("payment_provider_error", "PayPal could not be reached.", "Retry in a minute.", 502)
 
-    # -- orders ------------------------------------------------------------------------
-    async def create_order(self, key_id: str, pages: int, method: str = "paypal") -> dict[str, Any]:
-        """Start a checkout. ``method="card"`` opens PayPal's page on its debit/credit card form, so the
-        buyer pays by card without a PayPal account; ``"paypal"`` opens the PayPal sign-in. Either way the
-        money only comes in: this is an order to capture, never a payout or refund."""
-        cfg = self._require()
-        if method not in ("paypal", "card"):
-            raise _error("invalid_request", "method must be 'paypal' or 'card'.",
-                         "Send JSON {\"pages\": 500, \"method\": \"card\"}.", 422)
-        if not 1 <= pages <= MAX_PAGES:
-            raise _error("invalid_request", f"pages must be between 1 and {MAX_PAGES}.",
-                         "Send JSON {\"pages\": 500}.", 422)
-        requested = pages
-        pages = max(pages, MIN_PAGES)
-        value = amount_value(pages, self.settings.price_per_page_usd)
-        reference = f"st_{int(time.time() * 1000):x}_{key_id[:8]}"
-        base = self.settings.public_base_url.rstrip("/")
-        status, data = await self._call(cfg, "POST", "/v2/checkout/orders", {
+    @staticmethod
+    def _checkout_unavailable() -> BillingError:
+        """PayPal refused or didn't answer before any payment started: say so plainly, no money moved."""
+        return _error("paypal_unavailable", "PayPal checkout isn't available right now. No money was taken.",
+                      "Try again later, or pay by card through Stripe where this server offers it "
+                      "(GET /v1/credits/options lists the ways to pay).", 503, provider="paypal")
+
+    async def _order_call(self, cfg: PayPalConfig, reference: str, method: str, pages: int, value: str,
+                          key_id: str, base: str) -> tuple[int, dict[str, Any]]:
+        return await self._call(cfg, "POST", "/v2/checkout/orders", {
             "intent": "CAPTURE",
             "purchase_units": [{
                 "reference_id": reference,
@@ -196,13 +188,37 @@ class PayPalService:
                 "cancel_url": f"{base}/app?paypal=cancel",
             },
         }, request_id=reference)
+
+    # -- orders ------------------------------------------------------------------------
+    async def create_order(self, key_id: str, pages: int, method: str = "paypal") -> dict[str, Any]:
+        """Start a checkout. ``method="card"`` opens PayPal's page on its debit/credit card form, so the
+        buyer pays by card without a PayPal account; ``"paypal"`` opens the PayPal sign-in. Either way the
+        money only comes in: this is an order to capture, never a payout or refund."""
+        cfg = self._require()
+        if method not in ("paypal", "card"):
+            raise _error("invalid_request", "method must be 'paypal' or 'card'.",
+                         "Send JSON {\"pages\": 500, \"method\": \"card\"}.", 422)
+        if not 1 <= pages <= MAX_PAGES:
+            raise _error("invalid_request", f"pages must be between 1 and {MAX_PAGES}.",
+                         "Send JSON {\"pages\": 500}.", 422)
+        requested = pages
+        pages = max(pages, MIN_PAGES)
+        value = amount_value(pages, self.settings.price_per_page_usd)
+        reference = f"st_{int(time.time() * 1000):x}_{key_id[:8]}"
+        base = self.settings.public_base_url.rstrip("/")
+        try:
+            status, data = await self._order_call(cfg, reference, method, pages, value, key_id, base)
+        except BillingError as exc:
+            if exc.code != "payment_provider_error":
+                raise
+            raise self._checkout_unavailable() from exc
         order_id = data.get("id")
         approve_url = next((link.get("href") for link in data.get("links") or []
                             if link.get("rel") in ("approve", "payer-action")), None)
         if status not in (200, 201) or not order_id or not approve_url:
             issue = ((data.get("details") or [{}])[0] or {}).get("issue") or data.get("name") or status
             logger.warning("paypal order failed: %s", issue)
-            raise _error("payment_provider_error", "PayPal could not start the checkout.", "Retry in a minute.", 502)
+            raise self._checkout_unavailable()
         record_key = f"{PREFIX}paypal:order:{order_id}"
         await self.redis.hset(record_key, mapping={
             "key_id": key_id, "pages": str(pages), "amount": value, "currency": CURRENCY, "method": method,

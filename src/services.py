@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from redis.asyncio import Redis
@@ -34,6 +34,7 @@ class Services:
     reporter: StripeReporter
     paypal: PayPalService
     google: GoogleAuth
+    jobs: Any = field(default=None)
 
 
 _services: Services | None = None
@@ -42,15 +43,19 @@ _services: Services | None = None
 def build_services(settings: Settings | None = None, redis: Redis | None = None,
                    llm: StructuredLLM | None | Literal["auto"] = "auto",
                    gateway: StripeGateway | None = None, proof_verifier: Any = None,
-                   paypal_transport: Any = None, google_transport: Any = None) -> Services:
+                   paypal_transport: Any = None, google_transport: Any = None,
+                   webhook_transport: Any = None) -> Services:
     settings = settings or get_settings()
     redis = redis or Redis.from_url(settings.redis_url)
     guardrails = Guardrails(redis, settings)
     gateway = gateway or StripeGateway(settings)
     billing = BillingService(redis, settings, guardrails, gateway, proof_verifier)
     pipeline = ExtractionPipeline(redis, settings, guardrails, build_llm(settings) if llm == "auto" else llm)
+    from src.jobs import JobService
+
     return Services(settings, redis, guardrails, billing, pipeline, StripeReporter(redis, gateway, settings),
-                    PayPalService(redis, settings, paypal_transport), GoogleAuth(settings, google_transport))
+                    PayPalService(redis, settings, paypal_transport), GoogleAuth(settings, google_transport),
+                    JobService(redis, settings, webhook_transport))
 
 
 def set_services(services: Services | None) -> None:
@@ -68,6 +73,33 @@ def get_services() -> Services:
 def count_pages(pdf: bytes, settings: Settings) -> int:
     with open_pdf(pdf, settings.max_pages) as doc:
         return doc.page_count
+
+
+def result_payload(outcome: Any, schema: str, output_format: OutputFormat = "json") -> dict[str, Any]:
+    """The parse result shape shared by /v1/parse, jobs and the free samples (billing added by the caller)."""
+    spec = resolve_schema(schema)
+    assert spec is not None
+    result: dict[str, Any] = {
+        "schema": outcome.schema_name,
+        "schema_version": outcome.schema_version,
+        "sha256": outcome.sha256,
+        "pages": outcome.pages,
+        "method": outcome.method,
+        "confidence": outcome.confidence,
+        "confidence_breakdown": outcome.confidence_breakdown,
+        "needs_review": outcome.needs_review,
+        "cache_hit": outcome.cache_hit,
+        "warnings": outcome.warnings,
+        "region": outcome.region,
+        "billing": {},
+    }
+    if output_format in ("json", "both"):
+        result["document"] = outcome.document
+        result["locations"] = outcome.locations
+        result["cells_to_check"] = sum(len(loc.get("flags") or []) for loc in outcome.locations)
+    if output_format in ("csv", "both"):
+        result["csv"] = to_csv(spec, outcome.document)
+    return result
 
 
 async def run_parse(services: Services, pdf: bytes, schema: str, account: Account,
@@ -95,31 +127,13 @@ async def run_parse(services: Services, pdf: bytes, schema: str, account: Accoun
         raise
     await services.billing.record_usage(charge, outcome.llm_cost_usd, len(outcome.llm_pages), outcome.cache_hit)
 
-    result: dict[str, Any] = {
-        "schema": outcome.schema_name,
-        "schema_version": outcome.schema_version,
-        "sha256": outcome.sha256,
-        "pages": outcome.pages,
-        "method": outcome.method,
-        "confidence": outcome.confidence,
-        "confidence_breakdown": outcome.confidence_breakdown,
-        "needs_review": outcome.needs_review,
-        "cache_hit": outcome.cache_hit,
-        "warnings": outcome.warnings,
-        "region": outcome.region,
-        "billing": {
-            "pages_charged": 0 if charge.free else charge.pages,
-            "amount_usd": 0.0 if charge.free else charge.amount_usd,
-            "repeat_within_24h_free": charge.free,
-            "credit_balance_pages": charge.balance_after,
-        },
+    result = result_payload(outcome, spec.name, output_format)
+    result["billing"] = {
+        "pages_charged": 0 if charge.free else charge.pages,
+        "amount_usd": 0.0 if charge.free else charge.amount_usd,
+        "repeat_within_24h_free": charge.free,
+        "credit_balance_pages": charge.balance_after,
     }
-    if output_format in ("json", "both"):
-        result["document"] = outcome.document
-        result["locations"] = outcome.locations
-        result["cells_to_check"] = sum(len(loc.get("flags") or []) for loc in outcome.locations)
-    if output_format in ("csv", "both"):
-        result["csv"] = to_csv(spec, outcome.document)
     return result
 
 

@@ -36,7 +36,9 @@ match_po_delivery_invoice then checks an invoice against its order and delivery.
 `needs_review`; values below ~0.8 deserve a human glance. Use validate_boq_schema to
 check arithmetic (qty x rate = amount) and totals of a BoQ you produced or edited.
 Billing: $0.03 per parsed page; re-parsing the same document+schema within 24h is free.
-No API key yet? POST /v1/keys with {"email": "..."} on this server returns one with free trial pages.
+No API key yet? read_sample_document shows a full result on a built-in sample for free, and
+POST /v1/keys with {"email": "..."} on this server returns a key with free trial pages.
+Long or many files: POST /v1/jobs (REST) reads up to 20 in the background and calls a signed webhook.
 For drawings, takeoff_drawing measures rooms, areas, lengths and symbol counts at the sheet's scale.
 read_drawing_markups lists the Bluebeam/Acrobat markups already on a drawing (counts, lengths, areas).
 Errors are JSON with `code` and `hint` - follow the hint and retry.
@@ -296,7 +298,26 @@ async def match_po_delivery_invoice(
     return three_way_match(purchase_order, invoice, delivery)
 
 
+@mcp.tool(annotations={"title": "Read a built-in sample document (free, no key)", "readOnlyHint": True,
+                       "idempotentHint": True})
+async def read_sample_document(
+    name: Annotated[Literal["boq", "invoice", "quote"], Field(description="boq (a bill with one wrong line), "
+                                                                         "invoice (VAT invoice) or quote (supplier quote)")] = "boq",
+) -> dict[str, Any]:
+    """Try the parser before you have a key: reads one of the server's built-in sample PDFs with the real
+    deterministic parser and returns the same result shape as parse_document (document, csv, confidence,
+    warnings, locations). Free and needs no key. The sample PDF itself is at /v1/samples/{name}.pdf."""
+    from src.samples import SAMPLES, parse_sample
+
+    if name not in SAMPLES:
+        raise _tool_error(AgentError("not_found", f"No sample called '{name}'.", "Use boq, invoice or quote."))
+    try:
+        return await parse_sample(get_services(), name)
+    except Exception as exc:
+        raise _tool_error(exc) from exc
+
+
 TOOL_NAMES = ["parse_document", "takeoff_drawing", "read_drawing_markups", "validate_boq_schema", "list_schemas",
               "compare_supplier_quotes", "compare_boq_revisions", "check_quote_against_boq",
-              "match_po_delivery_invoice"]
+              "match_po_delivery_invoice", "read_sample_document"]
 assert set(SCHEMAS) >= {"boq", "invoice", "quote"}
