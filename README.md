@@ -146,6 +146,7 @@ Response (abridged):
 | `compare_supplier_quotes(quotes)` | free | Line up parsed quotes, cheapest supplier per line and overall |
 | `compare_boq_revisions(old, new)` | free | What changed between two versions of a bill: lines added, removed or changed (qty, rate, amount, unit, wording) and the change in total |
 | `check_quote_against_boq(boq, quote)` | free | Bill lines a quote leaves out, extra lines, different quantities or units, coverage, and the quote priced at bill quantities |
+| `read_sample_document(name)` | free, no key | Reads a built-in sample (`boq`, `invoice`, `quote`) with the real parser, so an agent or the MCP Inspector can see a full result before it has a key |
 | `match_po_delivery_invoice(purchase_order, invoice, delivery?)` | free | Invoice checked against the purchase order and delivery note: lines not ordered or not delivered, over-billed quantities, prices above the order, payable total and a "ready to pay" or "hold" verdict |
 
 Tool errors are raised as MCP tool errors whose text is the same structured JSON as the REST
@@ -235,7 +236,7 @@ Listing copy:
 
 - **Category:** Data extraction · Construction · Procurement · Finance
 - **Tagline:** BoQs, quotes and invoices from PDF to clean JSON in one tool call.
-- **Tools:** `parse_document`, `validate_boq_schema`, `list_schemas`, `compare_supplier_quotes`, `compare_boq_revisions`, `check_quote_against_boq`, `match_po_delivery_invoice`
+- **Tools:** `parse_document`, `validate_boq_schema`, `list_schemas`, `compare_supplier_quotes`, `compare_boq_revisions`, `check_quote_against_boq`, `match_po_delivery_invoice`, `read_sample_document`
 - **Pricing:** $0.03 per parsed page (smallest top-up 100 pages, $3); validation, comparisons and exports are free;
   repeat parses of the same document within 24h are free.
 - **Auth:** API key (Bearer) or per-request Stripe payment proof (`X-Payment-Proof`).
@@ -256,6 +257,12 @@ Listing copy:
 | `GET /v1/schemas`, `/v1/schemas/{name}` | – | Schema catalog / single JSON Schema |
 | `POST /v1/parse` | key or proof | Multipart: `file` (PDF, JPEG/PNG/TIFF/GIF/BMP/WebP, .xlsx, .docx, .csv/.tsv), `schema`, `output_format`, `allow_llm` |
 | `POST /v1/parse/url` | key or proof | JSON: `schema` + `pdf_url` or `pdf_base64` (any accepted type), optional `file_name` |
+| `GET /v1/samples` | – | Built-in sample documents (a bill with one wrong line, a VAT invoice, a supplier quote) |
+| `POST /v1/samples/{name}/parse` | – | Read a sample with the real parser: same result shape as `/v1/parse`, free, no key. `GET /v1/samples/{name}.pdf`, `/v1/samples/{name}/preview.png` |
+| `POST /v1/jobs` | key or proof | Multipart: `files` (1 to 20), `schema`, `output_format`, `allow_llm`, `webhook_url?`, `metadata?` (JSON object). Answers `202` with a `job_id` at once and reads the files in the background, billed like `/v1/parse` |
+| `POST /v1/jobs/url` | key or proof | The same from JSON: `{"schema", "documents": [{"pdf_url"} or {"pdf_base64", "file_name"}], "webhook_url", "metadata"}` |
+| `GET /v1/jobs/{job_id}`, `GET /v1/jobs` | key | Status (`queued`, `running`, `succeeded`, `partial`, `failed`, `interrupted`) and each file's result or error; jobs are kept 24 hours |
+| `POST /v1/webhooks/secret` | key | The secret that signs job webhooks (`?rotate=true` makes a new one). See [Job webhooks](#job-webhooks) |
 | `POST /v1/validate/boq` | – | Validate a BoQ document |
 | `POST /v1/compare/quotes` | – | Compare parsed quotes |
 | `POST /v1/compare/boq` | – | `{"old": boq, "new": boq}` -> lines added, removed, changed (and what changed), total before/after |
@@ -275,6 +282,7 @@ Listing copy:
 | `GET /v1/usage?month=YYYY-MM` | key | Pages, amount, cache hits, LLM pages, balance |
 | `GET /v1/usage/history?months=6` | key | Pages, free repeats and spend per month (newest first, up to 24), plus balance |
 | `GET /v1/credits/purchases` | key | Receipts: each PayPal or Stripe purchase on the key (date, pages, amount, order id), newest first |
+| `GET /v1/credits/options` | – | Price per page, smallest order, and which ways to pay are on right now (`paypal`, `paypal_card`, `stripe_card`) |
 | `POST /v1/credits/checkout` | key | Stripe Checkout URL for page credits (same 100-page smallest order) |
 | `GET /v1/credits/paypal/config` | key | Whether PayPal is on, public client id, price, minimum pages |
 | `GET /v1/auth/config` | none | Which sign-in options are on (Google client id, public) |
@@ -305,6 +313,38 @@ The last 100 plans were never used while tuning. Run it yourself with `uv run py
 
 A room the reader is unsure of gets a low confidence, so check flagged rooms before relying on them.
 
+### Job webhooks
+
+`POST /v1/jobs` (or `/v1/jobs/url`) with a `webhook_url` makes the server POST one `job.completed`
+event when the job ends:
+
+```json
+{"id": "evt_...", "type": "job.completed", "created_at": "2026-12-25T10:00:00+00:00",
+ "job": {"job_id": "job_...", "status": "partial", "counts": {"queued": 0, "succeeded": 1, "failed": 1},
+         "pages_charged": 3, "files": [{"name": "bill.pdf", "status": "succeeded", "result": {"...": "same as /v1/parse"}},
+                                       {"name": "scan.pdf", "status": "failed", "error": {"code": "encrypted_pdf", "...": "..."}}]}}
+```
+
+Each delivery carries `Structura-Event-Id`, `Structura-Event-Type` and
+`Structura-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`, keyed with the
+secret from `POST /v1/webhooks/secret`. Check it like this:
+
+```python
+import hashlib, hmac, time
+
+def verify(secret: str, header: str, body: bytes) -> bool:
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    if abs(time.time() - int(parts["t"])) > 300:
+        return False
+    mac = hmac.new(secret.encode(), f"{parts['t']}.".encode() + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(mac, parts["v1"])
+```
+
+Up to three attempts (straight away, after 5 s, after 30 s); any 2xx within 10 seconds counts. Results
+are left out of the event above 256 KB; then read `status_url`. The URL must be public https.
+Jobs run in the web process: a job cut off by a restart reads as `interrupted`; send the files again
+(a file charged in the last 24 hours is free the second time).
+
 ### Actionable errors
 
 Every error is JSON an agent can act on:
@@ -320,7 +360,8 @@ Codes: `unsupported_schema`, `missing_document`, `ambiguous_document`, `invalid_
 `url_forbidden`, `url_not_pdf`, `url_fetch_failed`, `invalid_base64`, `invalid_pdf`, `corrupt_pdf`,
 `encrypted_pdf`, `empty_document`, `too_many_pages`, `file_too_large`, `invalid_request` (with
 `fields`), `invalid_api_key`, `account_suspended`, `payment_required`, `insufficient_credits`,
-`payment_not_settled`, `invalid_payment_proof`, `payment_proof_reused`.
+`payment_not_settled`, `invalid_payment_proof`, `payment_proof_reused`, `paypal_unavailable` (PayPal refused before any
+payment started; no money taken; `alternatives` names the Stripe card checkout when it is on), `invalid_webhook_url`, `busy`.
 
 ---
 
@@ -484,6 +525,8 @@ structura-mcp/
 │   ├── mcp_tools.py                MCP tools
 │   ├── config.py, services.py      settings, service container, parse orchestration
 │   ├── errors.py, documents.py     actionable errors, URL/base64 intake with SSRF guard
+│   ├── jobs.py                     background jobs, signed webhooks
+│   ├── samples.py                  built-in sample PDFs for the free playground
 │   ├── billing/metering.py         credits, payment proofs, usage, Stripe meters & webhooks
 │   ├── billing/paypal.py           PayPal orders, capture, webhook (prepaid credits)
 │   ├── billing/guardrails.py       margin circuit-breaker, spend caps
