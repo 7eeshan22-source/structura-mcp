@@ -45,7 +45,7 @@ from src.services import Services, get_services, run_parse, run_takeoff
 
 logger = logging.getLogger("structura")
 ROOT = Path(__file__).resolve().parent.parent
-PAID_PATHS = ("/v1/parse", "/v1/takeoff", "/v1/preview")  # /v1/preview needs a key but is free
+PAID_PATHS = ("/v1/parse", "/v1/takeoff", "/v1/preview", "/v1/jobs")  # /v1/preview and reading a job need a key but are free
 
 
 # ---------------------------------------------------------------------------
@@ -169,6 +169,24 @@ class CustomExportRequest(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class JobDocument(BaseModel):
+    pdf_url: str | None = Field(None, description="Public http(s) URL of the file")
+    pdf_base64: str | None = Field(None, description="Base64-encoded file bytes")
+    file_name: str | None = Field(None, max_length=200, description="Name to show in the results, e.g. invoice-17.pdf")
+
+
+class JobByReference(BaseModel):
+    schema_name: str = Field(..., alias="schema", description="boq | invoice | quote | spec_sheet")
+    documents: list[JobDocument] = Field(..., min_length=1, max_length=20, description="1 to 20 files")
+    output_format: Literal["json", "csv", "both"] = "json"
+    allow_llm: bool = True
+    webhook_url: str | None = Field(None, max_length=2000,
+                                    description="https address to POST a signed job.completed event to")
+    metadata: dict[str, str] | None = Field(None, description="Up to 10 short labels echoed back, e.g. your batch id")
+
+    model_config = {"populate_by_name": True}
+
+
 class CheckoutRequest(BaseModel):
     pages: int = Field(..., ge=1, le=1_000_000,
                        description="Number of page credits to buy; fewer than 100 is rounded up to 100")
@@ -243,12 +261,17 @@ def create_app(services: Services | None = None) -> FastAPI:
     @contextlib.asynccontextmanager
     async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
         svc = get_services()
+        if svc.settings.idle_sleep and svc.jobs is not None:
+            svc.jobs.on_start, svc.jobs.on_end = idle_tracker.enter, idle_tracker.exit
         task = None
         if svc.billing.gateway.enabled and not svc.settings.idle_sleep:
             task = asyncio.create_task(svc.reporter.run_forever())
         try:
             yield
         finally:
+            if svc.jobs is not None:  # let running jobs finish (bounded) before the process stops
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(svc.jobs.wait_idle(), timeout=25)
             await idle_tracker.close()
             if task:
                 task.cancel()
@@ -487,6 +510,150 @@ def create_app(services: Services | None = None) -> FastAPI:
             data = await as_pdf(decode_base64_pdf(body.pdf_base64 or "", svc.settings), body.file_name)
         result = await run_parse(svc, data, body.schema_name, account, body.output_format, body.allow_llm)
         return _respond(result, body.output_format)
+
+    # -- background jobs -------------------------------------------------------------------
+    def _job_metadata(raw: dict[str, str] | None) -> dict[str, str]:
+        meta = dict(list((raw or {}).items())[:10])
+        if any(len(str(k)) > 40 or len(str(v)) > 200 for k, v in meta.items()):
+            raise AgentError("invalid_request", "metadata keys must be up to 40 characters and values up to 200.",
+                             "Send a few short labels, e.g. {\"batch\": \"december-invoices\"}.")
+        return {str(k): str(v) for k, v in meta.items()}
+
+    def _job_parser(svc: Services, schema_name: str, account: Account, output_format: str, allow_llm: bool):
+        async def parse(pdf: bytes) -> dict[str, Any]:
+            result = await run_parse(svc, pdf, schema_name, account, output_format, allow_llm)  # type: ignore[arg-type]
+            return result
+        return parse
+
+    def _check_job_schema(name: str) -> None:
+        if resolve_schema(name) is None:
+            from src.errors import schema_suggestion
+
+            raise AgentError("unsupported_schema", f"Unknown schema '{name}'.",
+                             "GET /v1/schemas and use one of valid_schemas.", **schema_suggestion(name))
+
+    @app.post("/v1/jobs", tags=["jobs"], status_code=202,
+              summary="Read up to 20 files in the background; get a job id now and a signed webhook when done")
+    async def create_job(
+        files: list[UploadFile] = File(..., description="1 to 20 files: PDF, pictures, Excel, Word or CSV"),
+        schema_name: str = Form(..., alias="schema", description="boq | invoice | quote | spec_sheet"),
+        output_format: Literal["json", "csv", "both"] = Form("json"),
+        allow_llm: bool = Form(True),
+        webhook_url: str | None = Form(None, description="https address for the signed job.completed event"),
+        metadata: str | None = Form(None, description='JSON object of short labels, e.g. {"batch": "dec"}'),
+        account: Account = Depends(current_account),
+        svc: Services = Depends(services_dep),
+    ) -> dict[str, Any]:
+        _check_job_schema(schema_name)
+        meta: dict[str, str] = {}
+        if metadata:
+            try:
+                meta = _job_metadata(json.loads(metadata))
+            except (ValueError, AttributeError) as exc:
+                raise AgentError("invalid_request", "metadata must be a JSON object of short labels.", "") from exc
+        if not 1 <= len(files) <= 20:
+            raise AgentError("invalid_request", f"A job takes 1 to 20 files; got {len(files)}.", "Split them into jobs of 20.")
+        specs = []
+        total = 0
+        for upload in files:
+            raw = await upload.read()
+            check_size(raw, svc.settings)
+            total += len(raw)
+            if total > 3 * svc.settings.max_upload_mb * 1024 * 1024:
+                raise AgentError("file_too_large", "The files in one job are too large together.",
+                                 f"Keep a job under {3 * svc.settings.max_upload_mb} MB, or split it.")
+
+            async def load(raw: bytes = raw, name: str | None = upload.filename, ctype: str | None = upload.content_type) -> bytes:
+                return await as_pdf(raw, name, ctype)
+
+            specs.append(((upload.filename or f"file-{len(specs) + 1}")[:200], load))
+        return await svc.jobs.submit(account.key_id, schema_name, specs,
+                                     _job_parser(svc, schema_name, account, output_format, allow_llm),
+                                     webhook_url or None, meta)
+
+    @app.post("/v1/jobs/url", tags=["jobs"], status_code=202,
+              summary="Background job from URLs or base64 (JSON body); same results and webhook as /v1/jobs")
+    async def create_job_by_reference(
+        body: JobByReference,
+        account: Account = Depends(current_account),
+        svc: Services = Depends(services_dep),
+    ) -> dict[str, Any]:
+        _check_job_schema(body.schema_name)
+        specs = []
+        for i, doc in enumerate(body.documents, 1):
+            if bool(doc.pdf_url) == bool(doc.pdf_base64):
+                raise AgentError("missing_document" if not doc.pdf_url else "ambiguous_document",
+                                 f"Document {i}: give exactly one of pdf_url or pdf_base64.", "")
+            if doc.pdf_url:
+                async def load(url: str = doc.pdf_url) -> bytes:
+                    return await fetch_pdf(url, svc.settings, convert=True)
+                name = doc.file_name or doc.pdf_url.rsplit("/", 1)[-1][:200] or f"file-{i}"
+            else:
+                raw = decode_base64_pdf(doc.pdf_base64 or "", svc.settings)
+
+                async def load(raw: bytes = raw, fname: str | None = doc.file_name) -> bytes:
+                    return await as_pdf(raw, fname)
+                name = doc.file_name or f"file-{i}"
+            specs.append((name, load))
+        return await svc.jobs.submit(account.key_id, body.schema_name, specs,
+                                     _job_parser(svc, body.schema_name, account, body.output_format, body.allow_llm),
+                                     body.webhook_url, _job_metadata(body.metadata))
+
+    @app.get("/v1/jobs", tags=["jobs"], summary="Your jobs from the last 24 hours, newest first")
+    async def list_jobs(limit: int = Query(20, ge=1, le=100), account: Account = Depends(current_account),
+                        svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        return await svc.jobs.list(account.key_id, limit)
+
+    @app.get("/v1/jobs/{job_id}", tags=["jobs"], summary="A job's status and, once finished, each file's result")
+    async def get_job(job_id: str, account: Account = Depends(current_account),
+                      svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        return await svc.jobs.get(job_id, account.key_id)
+
+    # -- free samples (no key): the home page playground ----------------------------------
+    def _sample(name: str):
+        from src.samples import SAMPLES
+
+        if name not in SAMPLES:
+            raise AgentError("not_found", f"No sample called '{name}'.", f"Use one of: {', '.join(SAMPLES)}.",
+                             status=404, valid_samples=sorted(SAMPLES))
+        return SAMPLES[name]
+
+    @app.get("/v1/samples", tags=["samples"], summary="Built-in sample documents anyone can read for free")
+    async def list_samples(svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        from src.samples import catalog
+
+        return {"samples": catalog(svc.settings.public_base_url),
+                "note": "Read a sample with POST /v1/samples/{name}/parse. No key needed; your own files need a key."}
+
+    @app.get("/v1/samples/{name}.pdf", tags=["samples"], response_class=Response,
+             summary="Download a sample PDF")
+    async def sample_file(name: str) -> Response:
+        from src.samples import sample_pdf
+
+        sample = _sample(name)
+        return Response(sample_pdf(name), media_type="application/pdf", headers={
+            "Content-Disposition": f'inline; filename="{sample.file_name}"', "Cache-Control": "public, max-age=86400"})
+
+    @app.get("/v1/samples/{name}/preview.png", tags=["samples"], response_class=Response,
+             summary="A picture of the sample's first page")
+    async def sample_preview(name: str) -> Response:
+        from src.samples import sample_pdf
+
+        _sample(name)
+        png = await asyncio.to_thread(_render_page, sample_pdf(name), 1, 900)
+        return Response(png, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
+    @app.post("/v1/samples/{name}/parse", tags=["samples"],
+              summary="Read a built-in sample with the real parser (free, no key)")
+    async def sample_parse(name: str, svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        from src.samples import parse_sample
+
+        _sample(name)
+        return await parse_sample(svc, name)
+
+    @app.get("/v1/samples/{name}/parse", tags=["samples"], include_in_schema=False)
+    async def sample_parse_get(name: str, svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        return await sample_parse(name, svc)
 
     @app.post("/v1/validate/boq", tags=["validate"], summary="Validate a BoQ JSON document (free)")
     async def validate_boq(document: dict[str, Any]) -> dict[str, Any]:
@@ -744,6 +911,24 @@ def create_app(services: Services | None = None) -> FastAPI:
                                svc: Services = Depends(services_dep)) -> dict[str, Any]:
         return await svc.billing.purchases(account)
 
+    @app.post("/v1/webhooks/secret", tags=["jobs"],
+              summary="The secret that signs this key's job webhooks (rotate=true makes a new one)")
+    async def webhook_secret(rotate: bool = Query(False), account: Account = Depends(keyed_account),
+                             svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        return {"webhook_secret": await svc.jobs.webhook_secret(account.key_id, rotate),
+                "header": "Structura-Signature", "scheme": "t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'>",
+                "notice": "Keep it on your server. Check the signature and that t is within 5 minutes."}
+
+    @app.get("/v1/credits/options", tags=["billing"], summary="Ways to pay on this server, price and smallest order (public)")
+    async def credit_options(svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        from src.billing.paypal import MIN_PAGES
+
+        price = svc.settings.price_per_page_usd
+        return {"price_per_page_usd": price, "min_pages": MIN_PAGES, "min_order_usd": round(MIN_PAGES * price, 2),
+                "free_trial_pages": svc.settings.free_trial_pages,
+                "methods": {"paypal": svc.paypal.enabled, "paypal_card": svc.paypal.enabled,
+                            "stripe_card": bool(svc.billing.gateway.enabled)}}
+
     @app.post("/v1/credits/checkout", tags=["billing"], summary="Create a Stripe Checkout link to buy page credits")
     async def credits_checkout(body: CheckoutRequest, account: Account = Depends(keyed_account),
                                svc: Services = Depends(services_dep)) -> dict[str, Any]:
@@ -780,7 +965,19 @@ def create_app(services: Services | None = None) -> FastAPI:
               summary="Create a PayPal order to buy page credits (PayPal balance or debit/credit card)")
     async def paypal_order(body: PayPalOrderRequest, account: Account = Depends(keyed_account),
                            svc: Services = Depends(services_dep)) -> dict[str, Any]:
-        return await svc.paypal.create_order(account.key_id, body.pages, body.method)
+        try:
+            return await svc.paypal.create_order(account.key_id, body.pages, body.method)
+        except BillingError as exc:
+            # PayPal refused before any payment began (today: rejected credentials). Point to the card
+            # checkout through Stripe when this server has it, so the buyer can still pay.
+            if exc.code == "paypal_unavailable" and svc.billing.gateway.enabled:
+                from src.billing.paypal import MIN_PAGES
+
+                exc.message += " You can pay by card through Stripe instead."
+                exc.extra["alternatives"] = [{
+                    "method": "stripe_card", "endpoint": f"{svc.settings.public_base_url.rstrip('/')}/v1/credits/checkout",
+                    "body": {"pages": max(body.pages, MIN_PAGES)}}]
+            raise
 
     @app.post("/v1/credits/paypal/capture", tags=["billing"],
               summary="Capture an approved PayPal order and add its page credits (safe to call twice)")

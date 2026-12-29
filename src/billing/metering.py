@@ -59,6 +59,48 @@ return 0
 """
 
 
+# Counts one signup against every limit, or against none if any is already full (atomic, so a burst of
+# concurrent signups from one address can't all pass a check made before any of them was counted).
+_RESERVE_SIGNUP_LUA = """
+for i = 1, #KEYS do
+  if tonumber(redis.call('GET', KEYS[i]) or '0') >= tonumber(ARGV[i]) then return 0 end
+end
+for i = 1, #KEYS do
+  redis.call('INCR', KEYS[i])
+  redis.call('EXPIRE', KEYS[i], tonumber(ARGV[#KEYS + 1]))
+end
+return 1
+"""
+
+# Replaces a key in one step: only an active key can be replaced, and its pages and receipts move with it, so
+# two replacements of the same key at once (a double click) can't both succeed, and no page is lost mid-way.
+_ROTATE_LUA = """
+if redis.call('HGET', KEYS[1], 'status') ~= 'active' then return {-1, 0} end
+redis.call('HSET', KEYS[2], unpack(ARGV, 4))
+redis.call('HSET', KEYS[1], 'status', 'revoked', 'replaced_by', ARGV[1], 'replaced_at', ARGV[2],
+           'revoked_reason', ARGV[3])
+local moved = tonumber(redis.call('GET', KEYS[3]) or '0')
+redis.call('DEL', KEYS[3])
+local balance = redis.call('INCRBY', KEYS[4], moved)
+if redis.call('EXISTS', KEYS[5]) == 1 then redis.call('RENAME', KEYS[5], KEYS[6]) end
+return {moved, balance}
+"""
+
+# Adds pages to a key unless it has been replaced (-2: the caller follows the replacement and tries again,
+# so pages never land on a dead key). With a third key, adds at most once per marker (-1: already added),
+# e.g. once per Stripe Checkout session or PayPal order, however many times or how late the event comes.
+CREDIT_LIVE_KEY_LUA = """
+if redis.call('HEXISTS', KEYS[1], 'replaced_by') == 1 then return -2 end
+if #KEYS > 2 and not redis.call('SET', KEYS[3], ARGV[2], 'NX', 'EX', tonumber(ARGV[3])) then return -1 end
+return redis.call('INCRBY', KEYS[2], tonumber(ARGV[1]))
+"""
+
+STRIPE_SESSION_CREDITED_TTL_S = 60 * 60 * 24 * 400
+# Usage history goes back up to 24 months, so the monthly usage hashes must outlive that.
+USAGE_TTL_S = 60 * 60 * 24 * 31 * 25
+USAGE_EVENTS_KEPT = 100_000
+
+
 def key_id_for(api_key: str) -> str:
     """Raw keys are never stored; Redis holds sha256 prefixes."""
     return hashlib.sha256(api_key.encode()).hexdigest()[:24]
@@ -109,6 +151,20 @@ async def current_key_id(redis: Any, key_id: str, hops: int = 10) -> str:
             return key_id
         key_id = nxt.decode() if isinstance(nxt, bytes) else nxt
     return key_id
+
+
+async def credit_live_key(script: Any, redis: Any, key_id: str, pages: int, once_key: str | None = None,
+                          once_value: str = "1", once_ttl_s: int = 0) -> tuple[str, int]:
+    """Adds ``pages`` to the key that holds the pages now and returns (that key, new balance), or -1 as the
+    balance when ``once_key`` was already used. A key replaced between the lookup and the add is followed,
+    instead of the pages being added to the replaced key, where nobody can spend them."""
+    for _ in range(10):
+        key_id = await current_key_id(redis, key_id)
+        keys = [f"{PREFIX}key:{key_id}", f"{PREFIX}credits:{key_id}", *([once_key] if once_key else [])]
+        result = int(await script(keys=keys, args=[pages, once_value, once_ttl_s]))
+        if result != -2:
+            return key_id, result
+    raise BillingError("key_busy", "This key is being replaced; nothing was added yet.", "Retry in a moment.")
 
 
 @dataclass
@@ -225,6 +281,9 @@ class BillingService:
         self.proof_verifier = proof_verifier or self.gateway.verify_payment_intent
         self._deduct = redis.register_script(_DEDUCT_LUA)
         self._claim = redis.register_script(_CLAIM_PROOF_LUA)
+        self._reserve_signup = redis.register_script(_RESERVE_SIGNUP_LUA)
+        self._rotate = redis.register_script(_ROTATE_LUA)
+        self._credit_live = redis.register_script(CREDIT_LIVE_KEY_LUA)
 
     # -- keys ------------------------------------------------------------------
     async def create_api_key(self, customer: str, plan: str = "prepaid", credits: int = 0,
@@ -259,12 +318,16 @@ class BillingService:
                 raise err
         return limits
 
-    async def _count_signup(self, limits: list[tuple[str, int]]) -> None:
-        for key, _ in limits:
-            pipe = self.redis.pipeline()
-            pipe.incr(key)
-            pipe.expire(key, 60 * 60 * 26)
-            await pipe.execute()
+    async def _count_signup(self, limits: list[tuple[str, int]], email_hash: str) -> None:
+        """Counts the signup against the limits atomically; if a concurrent signup filled them first, gives
+        the email back and answers 429 like the check above."""
+        ok = await self._reserve_signup(keys=[k for k, _ in limits], args=[n for _, n in limits] + [60 * 60 * 26])
+        if not int(ok):
+            await self.redis.delete(f"{PREFIX}signup:email:{email_hash}")
+            err = BillingError("signup_rate_limited", "Too many new keys today.",
+                               "Try again tomorrow, or buy credits with an existing key via POST /v1/credits/checkout.")
+            err.status_code = 429
+            raise err
 
     async def _new_signup_key(self, email: str, email_hash: str, via: str) -> dict[str, Any]:
         created = await self.create_api_key(f"signup:{email_hash}", "prepaid", self.settings.free_trial_pages)
@@ -287,7 +350,7 @@ class BillingService:
                                "Lost it? Sign in with Google with this email to get a new key with your pages.")
             err.status_code = 409
             raise err
-        await self._count_signup(limits)
+        await self._count_signup(limits, email_hash)
         return await self._new_signup_key(email, email_hash, "email")
 
     async def google_signin(self, email: str, client_ip: str) -> dict[str, Any]:
@@ -300,7 +363,7 @@ class BillingService:
         if current is None:
             limits = await self._check_signup_limits(client_ip)
             if await self.redis.set(f"{PREFIX}signup:email:{email_hash}", "pending", nx=True):
-                await self._count_signup(limits)
+                await self._count_signup(limits, email_hash)
                 created = await self._new_signup_key(email, email_hash, "google")
                 return {**created, "recovered": False}
             mapping = await self.redis.get(f"{PREFIX}signup:email:{email_hash}")
@@ -330,16 +393,15 @@ class BillingService:
         kid = key_id_for(api_key)
         new_rec = {k: v for k, v in rec.items() if k not in {"replaced_by", "replaced_at", "status"}}
         new_rec.update({"status": "active", "created_at": datetime.now(UTC).isoformat(), "replaces": old_kid})
-        await self.redis.hset(f"{PREFIX}key:{kid}", mapping=new_rec)
-        # Point the old key at the new one first, so a payment landing mid-way follows it to the new key.
-        await self.redis.hset(f"{PREFIX}key:{old_kid}", mapping={
-            "status": "revoked", "replaced_by": kid, "replaced_at": datetime.now(UTC).isoformat(),
-            "revoked_reason": reason})
-        moved = int(await self.redis.getset(f"{PREFIX}credits:{old_kid}", 0) or 0)
-        await self.redis.delete(f"{PREFIX}credits:{old_kid}")
-        balance = int(await self.redis.incrby(f"{PREFIX}credits:{kid}", moved))
-        if await self.redis.exists(f"{PREFIX}purchases:{old_kid}"):
-            await self.redis.rename(f"{PREFIX}purchases:{old_kid}", f"{PREFIX}purchases:{kid}")
+        # One atomic step: the old key is pointed at the new one (so a payment landing later follows it) and
+        # its pages and receipts move, but only if it is still active, so a second replacement at once fails.
+        fields = [x for pair in new_rec.items() for x in pair]
+        moved, balance = (int(x) for x in await self._rotate(
+            keys=[f"{PREFIX}key:{old_kid}", f"{PREFIX}key:{kid}", f"{PREFIX}credits:{old_kid}",
+                  f"{PREFIX}credits:{kid}", f"{PREFIX}purchases:{old_kid}", f"{PREFIX}purchases:{kid}"],
+            args=[kid, datetime.now(UTC).isoformat(), reason, *fields]))
+        if moved < 0:
+            raise Forbidden("account_suspended", "This API key is revoked.", "Only an active key can be replaced.")
         if rec.get("stripe_customer_id"):
             await self.redis.hset(f"{PREFIX}stripe_customers", rec["stripe_customer_id"], kid)
         if rec.get("email"):
@@ -463,13 +525,16 @@ class BillingService:
     async def charge(self, account: Account, pages: int, sha: str, schema: str) -> Charge:
         """Deduct pages atomically. Call BEFORE extraction; call ``refund`` if extraction fails."""
         dedupe = self._dedupe_key(account, sha, schema)
-        if await self.redis.exists(dedupe):
+        # Claim the repeat window first: a retry sent while the first call is still running is then a free
+        # repeat too, instead of passing the check before the first call has recorded its charge.
+        if not await self.redis.set(dedupe, "1", nx=True, ex=86400):
             return Charge(account, pages, 0.0, True, None, None)
         amount = round(pages * self.settings.price_per_page_usd, 6)
         balance_after = None
         if account.plan in {"prepaid", "proof"}:
             ok, left = await self._deduct(keys=[account.credit_key], args=[pages])
             if not int(ok):
+                await self.redis.delete(dedupe)
                 raise PaymentRequired(
                     "insufficient_credits",
                     f"This document has {pages} page(s) (${amount:.2f}); your balance is {int(left)} page(s).",
@@ -477,13 +542,15 @@ class BillingService:
                     **self.payment_options(pages, int(left)),
                 )
             balance_after = int(left)
-        await self.redis.set(dedupe, "1", ex=86400)
         return Charge(account, pages, amount, False, balance_after, dedupe)
 
     async def refund(self, charge: Charge) -> None:
         if charge.free:
             return
-        if charge.account.plan in {"prepaid", "proof"}:
+        if charge.account.plan == "prepaid":
+            # the key may have been replaced while the document was read: give the pages to the new key
+            await credit_live_key(self._credit_live, self.redis, charge.account.key_id, charge.pages)
+        elif charge.account.plan == "proof":
             await self.redis.incrby(charge.account.credit_key, charge.pages)
         if charge.dedupe_key:
             await self.redis.delete(charge.dedupe_key)
@@ -499,12 +566,13 @@ class BillingService:
         pipe.hincrby(key, "llm_pages", llm_pages)
         pipe.hincrby(key, "llm_cost_micro_usd", int(round(llm_cost_usd * MICRO)))
         pipe.hincrby(key, "revenue_micro_usd", 0 if charge.free else int(round(charge.amount_usd * MICRO)))
-        pipe.expire(key, 60 * 60 * 24 * 400)
+        pipe.expire(key, USAGE_TTL_S)
         if not charge.free:
             event = {"key_id": acct.key_id, "stripe_customer_id": acct.stripe_customer_id, "plan": acct.plan,
                      "pages": charge.pages, "amount_usd": charge.amount_usd, "ts": int(time.time()),
                      "identifier": secrets.token_hex(12)}
             pipe.rpush(f"{PREFIX}usage_events", json.dumps(event))
+            pipe.ltrim(f"{PREFIX}usage_events", -USAGE_EVENTS_KEPT, -1)  # newest only; it grew without bound
             if acct.plan == "metered" and acct.stripe_customer_id:
                 pipe.rpush(f"{PREFIX}stripe:pending", json.dumps(event))
         await pipe.execute()
@@ -570,8 +638,14 @@ class BillingService:
             meta = obj.get("metadata") or {}
             kid, pages = meta.get("structura_key_id"), int(meta.get("structura_pages") or 0)
             if kid and pages and obj.get("payment_status") == "paid":
-                kid = await current_key_id(self.redis, kid)
-                await self.add_credits(kid, pages)
+                # The event id check above only lasts 7 days; Stripe can resend an event later (dashboard
+                # "Resend", retries), so the session itself is credited at most once.
+                session = str(obj.get("id") or event_id)
+                kid, balance = await credit_live_key(self._credit_live, self.redis, kid, pages,
+                                                     f"{PREFIX}stripe_session:{session}", event_id or "1",
+                                                     STRIPE_SESSION_CREDITED_TTL_S)
+                if balance < 0:
+                    return "duplicate"
                 total = obj.get("amount_total")
                 await self.record_purchase(kid, "stripe", str(obj.get("id") or event_id), pages,
                                            f"{total / 100:.2f}" if isinstance(total, int) else "",

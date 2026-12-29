@@ -95,7 +95,7 @@
   td.flag { background:#f7ebe6; box-shadow:inset 0 -2px 0 var(--oxblood); }
   .onlycheck { display:inline-flex; gap:6px; align-items:center; font-size:15px; }
   @media (max-width:980px) { .review { grid-template-columns:1fr; } .source { position:static; } }
-  @media (max-width:860px) { .twocol { grid-template-columns:1fr; } .top nav { display:none; } }
+  @media (max-width:860px) { .twocol { grid-template-columns:1fr; } .top nav { gap:14px; overflow-x:auto; white-space:nowrap; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg, #000 85%, transparent); mask-image:linear-gradient(90deg, #000 85%, transparent); } .top nav a { font-size:15px; } }
 
   /* ===== Colourful classic: De Stijl primaries on cream paper ===== */
   :root { --paper:#f6f0e3; --panel:#fffaf0; --line:#cfc3ab; --line-2:#8f846f; --text:#151412; --muted:#4f4a40;
@@ -283,14 +283,21 @@
   .appsteps .draw .hl, .toolexplain .draw .hl { stroke:var(--duo-b); opacity:.45; }
   .appsteps .draw .lbl, .toolexplain .draw .lbl, .appsteps .draw .rdt, .toolexplain .draw .rdt, .appsteps .draw .mono, .toolexplain .draw .mono, .appsteps .draw .stamp, .toolexplain .draw .stamp { fill:var(--duo-b); }
   .appsteps .draw .lbl.wt, .toolexplain .draw .lbl.wt, .appsteps .draw .pp, .toolexplain .draw .pp { fill:var(--duo-a); }
+  .skip { position:absolute; left:12px; top:-60px; z-index:50; background:#18202c; color:#fff; padding:10px 14px; border-radius:3px; font-weight:600; text-decoration:none; }
+  .skip:focus { top:10px; color:#fff; }
+  .payproblem { margin-top:12px; padding:14px 16px; border:1.5px solid var(--stamp); border-left-width:5px; border-radius:3px; background:#fff8f6; color:#18202c; }
+  .payproblem b { display:block; color:var(--stamp); margin-bottom:4px; }
+  .payproblem button { margin-top:10px; }
+  .trybox { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0 0; font-size:15px; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="/"><b></b>StructuraMCP</a>
   <nav aria-label="App sections"><a href="#account">Account</a><a href="#tools">Compare and columns</a><a href="/#pricing">Pricing</a><a href="/trust">Your files</a><a href="/docs">API docs</a></nav>
 </div></header>
-<main>
+<main id="main" tabindex="-1">
   <h1>Read, check and compare construction documents</h1>
   <p class="muted">Upload a Bill of Quantities, supplier quotes, invoices or drawings. Every line comes back as a table with qty &times; rate and total checks, ready for Excel. Then compare bill revisions, check quotes against the bill, or build a table with your own columns. Works with R.O./Bz. columns and 3-decimal amounts.</p>
 
@@ -352,7 +359,7 @@
 
   <div id="signup" class="panel">
     <h2>No access key yet?</h2>
-    <p class="muted" style="margin:0 0 8px">Get a free key with your email. One key per email.</p>
+    <p class="muted" style="margin:0 0 8px">Get a free key with your email. One key per email. Want to see a result first? <a href="/#playground">Read a sample PDF</a>, no key needed.</p>
     <form id="signupform" class="row">
       <label>Email
         <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
@@ -387,7 +394,7 @@
       <button id="pay-pp" class="pay-pp" type="button" data-method="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
       <button id="pay-card" class="pay-card" type="button" data-method="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
     </div>
-    <p class="muted" style="font-size:14px;margin:8px 0 0">Both open PayPal's secure checkout and bring you back here. We never see your card number.</p>
+    <p class="muted" id="payfine" style="font-size:14px;margin:8px 0 0">Both open PayPal's secure checkout and bring you back here. We never see your card number.</p>
     <div id="buymsg" class="msg muted"></div>
   </div>
 
@@ -1055,7 +1062,12 @@ async function keyPost(path, body) {
   if (!key) throw new Error("Enter your access key first.");
   const r = await fetch(path, { method:"POST", headers:{ "Authorization":"Bearer " + key, "content-type":"application/json" }, body: JSON.stringify(body) });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((data.error || {}).message || `Request failed (${r.status}).`);
+  if (!r.ok) {
+    const e = data.error || {};
+    const err = new Error(e.message || `Request failed (${r.status}).`);
+    err.code = e.code; err.status = r.status; err.data = e;
+    throw err;
+  }
   return data;
 }
 async function capturePayPal(orderId) {
@@ -1065,19 +1077,53 @@ async function capturePayPal(orderId) {
   buyMsg(d.status === "credited" ? `Thank you. ${d.pages_added} pages added; your balance is ${d.credit_balance_pages} pages.`
                                  : `This payment was already added; your balance is ${d.credit_balance_pages} pages.`, "ok");
 }
+// Which ways to pay are on right now (public, no key needed): PayPal, and card checkout through Stripe.
+let payMethods = { paypal: false, stripe_card: false };
 async function setupPayPal() {
   const key = keyInput.value.trim();
   if (!key || paypalLoaded) return;
   try {
-    const r = await fetch("/v1/credits/paypal/config", { headers:{ "Authorization":"Bearer " + key } });
+    const r = await fetch("/v1/credits/options");
     if (!r.ok) return;
-    paypalCfg = await r.json();
+    const o = await r.json();
+    payMethods = o.methods || payMethods;
+    paypalCfg = { enabled: true, min_pages: o.min_pages, price_per_page_usd: o.price_per_page_usd };
   } catch (e) { return; }
-  if (!paypalCfg.enabled) return;
+  if (!payMethods.paypal && !payMethods.stripe_card) return;
   paypalLoaded = true;
+  if (!payMethods.paypal) {  // card through Stripe only
+    $("pay-pp").hidden = true;
+    $("payfine").textContent = "Card payments run on Stripe's secure checkout. We never see your card number.";
+  }
   $("buy").style.display = "";
   $("buypages").min = paypalCfg.min_pages;
   showTotal();
+}
+async function stripeCheckout(n) {
+  const d = await keyPost("/v1/credits/checkout", { pages: n });
+  localStorage.setItem("structura_key", keyInput.value.trim());
+  window.location.href = d.checkout_url;
+}
+// PayPal refusing (or not answering) gets a plain message, never a raw error, and the card checkout
+// through Stripe when this server has it. Nothing is charged before a checkout page opens.
+function payProblem(e, n) {
+  const box = $("buymsg"); box.className = "msg"; box.textContent = "";
+  const div = document.createElement("div"); div.className = "payproblem"; div.setAttribute("role", "alert");
+  const head = document.createElement("b");
+  head.textContent = e.code === "paypal_unavailable" ? "PayPal checkout isn't available right now." : "The payment service didn't answer.";
+  const p = document.createElement("span");
+  const canStripe = payMethods.stripe_card || ((e.data || {}).alternatives || []).length > 0;
+  p.textContent = "No money was taken. " + (canStripe ? "You can pay by card instead." : "Please try again in a little while. Your key and pages are safe.");
+  div.append(head, p);
+  if (canStripe) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pay-card"; b.textContent = "Pay by card instead";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await stripeCheckout(n); } catch (err) { b.disabled = false; p.textContent = "Card checkout didn't open either. No money was taken. Please try again later."; }
+    });
+    div.append(document.createElement("br"), b);
+  }
+  box.append(div);
 }
 // Two clear choices. Both open PayPal's checkout ("card" opens straight on the card form) and come back to
 // this page, which then confirms the payment. Money only comes in: the server creates and captures orders.
@@ -1088,10 +1134,16 @@ document.querySelectorAll(".paywith button").forEach((b) => b.addEventListener("
   all.forEach((x) => { x.disabled = true; });
   buyMsg(method === "card" ? "Opening the secure card form..." : "Opening PayPal...");
   try {
+    if (method === "card" && !payMethods.paypal && payMethods.stripe_card) { await stripeCheckout(n); return; }
     const d = await keyPost("/v1/credits/paypal/order", { pages: n, method });
     localStorage.setItem("structura_key", keyInput.value.trim());
     window.location.href = d.approve_url;
-  } catch (e) { buyMsg(e.message, "err"); all.forEach((x) => { x.disabled = false; }); }
+  } catch (e) {
+    all.forEach((x) => { x.disabled = false; });
+    if (e.code === "paypal_disabled" && payMethods.stripe_card) { try { await stripeCheckout(n); return; } catch (err) { e = err; } }
+    if (e.code === "paypal_unavailable" || e.code === "payment_provider_error" || (e.status && e.status >= 500)) payProblem(e, n);
+    else buyMsg(e.message, "err");
+  }
 }));
 $("buypages").addEventListener("input", showTotal);
 keyInput.addEventListener("change", setupPayPal);

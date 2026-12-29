@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from functools import cached_property
 from types import ModuleType
 from typing import Any
 
@@ -29,9 +30,11 @@ class SchemaSpec:
     def input_json_schema(self) -> dict[str, Any]:
         return self.root_model.model_json_schema(mode="validation")
 
-    @property
+    @cached_property
     def fingerprint(self) -> str:
-        """Changes whenever the schema shape or version changes -> invalidates cache entries."""
+        """Changes whenever the schema shape or version changes -> invalidates cache entries.
+
+        Cached: building the pydantic JSON schema costs milliseconds and the cache keys of every parse use it."""
         blob = json.dumps({"v": self.version, "s": self.input_json_schema()}, sort_keys=True)
         return hashlib.sha256(blob.encode()).hexdigest()[:16]
 

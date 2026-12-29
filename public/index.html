@@ -419,20 +419,97 @@
   :root { --duo-a:#1f33c9; --duo-a2:#16259a; --duo-b:#ffd23f;
           --form:#1f33c9; --form-2:#16259a; --form-line:#b7bff0; --form-faint:rgba(31,51,201,.07);
           --tint:#e8ebfc; --marker:#ffd23f; --marker-soft:#fff1b8; }
+
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  /* Skip link and the mobile menu */
+  .skip { position:absolute; left:12px; top:-60px; z-index:50; background:var(--ink); color:#fff; padding:10px 14px; border-radius:3px; font-weight:600; text-decoration:none; transition:top .15s; }
+  .skip:focus { top:10px; color:#fff; }
+  .menu-btn { display:none; margin-left:auto; align-items:center; gap:8px; padding:9px 12px; background:var(--paper); color:var(--form); border:1.5px solid var(--form); border-radius:3px; font:600 15px var(--text); cursor:pointer; }
+  .menu-btn i { width:18px; height:2px; background:currentColor; box-shadow:0 -6px 0 currentColor, 0 6px 0 currentColor; }
+  .mnav { display:none; }
+  @media (max-width:980px) {
+    .menu-btn { display:inline-flex; }
+    .nav .btn.small { margin-left:0; }
+    .mnav.open { display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; padding:10px 28px 16px; border-top:1px solid var(--form-line); background:var(--paper); }
+    .mnav a { padding:10px 0; color:var(--ink); text-decoration:none; font-weight:600; border-bottom:1px dashed var(--form-line); }
+  }
+  @media (max-width:520px) { .nav .btn.small { display:none; } .mnav.open { grid-template-columns:1fr; } }
+
+  /* Playground: a real sample read live, no key */
+  .eyebrow { display:inline-block; margin:0 0 14px; padding:5px 11px; background:var(--marker); color:var(--ink); font:700 13.5px/1.2 var(--text); letter-spacing:.02em; border-radius:2px; transform:rotate(-1deg); }
+  .pg-picks { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:0 0 22px; }
+  .pg-picks button { text-align:left; padding:14px 16px 15px; background:var(--paper); border:1.5px solid var(--form-line); border-radius:3px; cursor:pointer; font:15px/1.4 var(--text); color:var(--ink-2); transition:border-color .15s, background .15s, transform .15s; }
+  .pg-picks button b { display:block; margin-bottom:3px; color:var(--ink); font-size:17px; }
+  .pg-picks button:hover { border-color:var(--form); transform:translateY(-1px); }
+  .pg-picks button[aria-checked="true"] { border-color:var(--form); background:var(--tint); box-shadow:inset 0 4px 0 var(--form); }
+  .pg-picks button[aria-checked="true"] b::after { content:" \2713"; color:var(--form); }
+  .pg-grid { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.25fr); gap:26px; align-items:start; }
+  .pg-doc { margin:0; position:sticky; top:84px; }
+  .pg-doc .sheetimg { display:block; width:100%; aspect-ratio:595/400; object-fit:cover; object-position:top; background:#fff; border:1.5px solid var(--form); border-radius:3px; box-shadow:0 18px 36px -22px rgba(24,32,44,.6); }
+  .pg-doc figcaption { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:14px; color:var(--ink-2); }
+  .pg-bar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 16px; }
+  .pg-bar .status { font-size:15px; color:var(--ink-2); }
+  .pg-sum { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:center; padding:14px 16px; margin:0 0 14px; border:1.5px solid var(--form); border-radius:3px; background:var(--paper); }
+  .meter { position:relative; width:84px; height:84px; border-radius:50%; background:conic-gradient(var(--check) calc(var(--v,0) * 1%), var(--form-line) 0); display:grid; place-items:center; grid-row:span 2; }
+  .meter::before { content:""; position:absolute; inset:9px; border-radius:50%; background:var(--paper); }
+  .meter b { position:relative; font:600 20px var(--mono); color:var(--ink); }
+  .meter span { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:11.5px; color:var(--ink-2); white-space:nowrap; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font:600 13.5px var(--text); border:1.5px solid var(--form-line); background:var(--paper-2); color:var(--ink); }
+  .badge.good { border-color:var(--check); color:var(--check); background:rgba(31,122,77,.07); }
+  .badge.warn { border-color:var(--stamp); color:var(--stamp); background:#fff4f2; }
+  .badge.mark { border-color:#e3b341; background:var(--marker-soft, #fff1b8); }
+  .hdr { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--ink-2); }
+  .hdr b { color:var(--ink); font-weight:600; }
+  .pg-views { display:flex; gap:4px; margin:0 0 -1.5px; position:relative; z-index:2; }
+  .pg-views button { font:600 14.5px/1 var(--text); padding:10px 15px 9px; background:var(--paper-2); color:var(--ink-2); border:1.5px solid var(--form-line); border-bottom:0; border-radius:4px 4px 0 0; cursor:pointer; }
+  .pg-views button[aria-selected="true"] { background:var(--paper); color:var(--form); border-color:var(--form); box-shadow:inset 0 3px 0 var(--form); }
+  .pg-out pre { max-height:420px; border-top-left-radius:0; }
+  .pg-table td.n { white-space:nowrap; }
+  .pg-table tr.wrong td { background:var(--marker-soft, #fff1b8); }
+  .pg-table tr.wrong td.n:last-of-type { color:var(--stamp); font-weight:700; }
+  .pg-table .why { display:block; font:600 12.5px var(--text); color:var(--stamp); }
+  .pg-table .okc { color:var(--check); font-weight:700; }
+  .pg-empty { padding:40px 20px; text-align:center; color:var(--ink-2); border:1.5px dashed var(--form-line); border-radius:3px; background:var(--paper); }
+  .pg-actions { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 0; }
+  .skeleton { height:14px; margin:10px 0; border-radius:2px; background:linear-gradient(90deg, var(--paper-2), var(--tint), var(--paper-2)); background-size:200% 100%; animation:shimmer 1.1s linear infinite; }
+  @keyframes shimmer { to { background-position:-200% 0; } }
+  @media (prefers-reduced-motion:reduce) { .skeleton { animation:none; } .pg-picks button { transition:none; } }
+  @media (max-width:980px) { .pg-grid { grid-template-columns:1fr; } .pg-doc { position:static; max-width:520px; } }
+  @media (max-width:620px) { .pg-picks { grid-template-columns:1fr; } .pg-sum { grid-template-columns:1fr; } .meter { grid-row:auto; } }
+
+  /* Cost estimate under the price */
+  .estimate { margin:18px 0 0; padding:14px 0 0; border-top:1px dashed var(--form-line); }
+  .estimate legend { padding:0; font:600 13.5px var(--text); color:var(--form); margin-bottom:8px; }
+  .estimate .row > div { flex:1 1 120px; }
+  .estimate p { margin:8px 0 0; font-size:15px; color:var(--ink-2); }
+  .estimate p b { color:var(--ink); font-family:var(--mono); }
+  .estimate .linkbtn { margin-top:6px; background:none; border:0; padding:0; color:var(--form); font:600 14.5px var(--text); border-bottom:1px solid currentColor; cursor:pointer; }
+
+  /* A payment problem, said plainly */
+  .payproblem { margin-top:12px; padding:14px 16px; border:1.5px solid var(--stamp); border-left-width:5px; border-radius:3px; background:#fff8f6; color:var(--ink); font-size:15px; }
+  .payproblem b { display:block; color:var(--stamp); margin-bottom:4px; }
+  .payproblem .btn { margin-top:10px; }
+  .tabs { flex-wrap:wrap; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="logo" href="/"><b></b>StructuraMCP</a>
     <nav aria-label="Sections">
-      <a href="#how">How it works</a><a href="#features">Features</a><a href="#try">Try it</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Quick start</a><a href="#faq">Questions</a>
+      <a href="#how">How it works</a><a href="#playground">Try a sample</a><a href="#features">Features</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Developers</a><a href="#faq">Questions</a>
     </nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav"><i aria-hidden="true"></i>Menu</button>
     <a class="btn small" href="/app">Open the app</a>
   </div>
+  <nav class="mnav" id="mnav" aria-label="Sections (menu)">
+    <a href="#how">How it works</a><a href="#playground">Try a sample</a><a href="#features">Features</a><a href="#try">Check the sums</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Developers</a><a href="#faq">Questions</a><a href="/app">Open the app</a><a href="/trust">Your files</a>
+  </nav>
 </header>
 
-<main class="paper">
+<main class="paper" id="main" tabindex="-1">
 <div class="hero">
   <div class="ledger" aria-hidden="true">
     <p>Item &nbsp;Description &nbsp;Qty &nbsp;Rate &nbsp;Amount</p>
@@ -473,7 +550,7 @@
         </fieldset>
         <p class="add-msg" id="add-msg" role="status"></p>
       </form>
-      <p class="fine">{FREE_TRIAL_PAGES} free pages with a free key, then ${PRICE_PER_PAGE} a page. No subscription. Checks, comparisons and Excel downloads are free.</p>
+      <p class="fine">{FREE_TRIAL_PAGES} free pages with a free key, then ${PRICE_PER_PAGE} a page. No subscription. Checks, comparisons and Excel downloads are free. <a href="#playground">Or try a sample PDF first, no sign-up.</a></p>
     </div>
 
     <figure class="demo" aria-label="Short demo: a scanned bill is read, every sum is checked, and an Excel workbook comes out" style="margin:0">
@@ -551,6 +628,45 @@
     <div class="duotools two">
       <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pay with a card or with PayPal" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></svg></span><figcaption><b>Card or PayPal</b>No PayPal account needed</figcaption></figure>
       <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span><figcaption><b>Lost your key?</b>Sign in with Google, keep your pages</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="playground" class="pg" aria-labelledby="pg-h">
+  <div class="wrap">
+    <p class="eyebrow">No sign-up. No key. The real parser.</p>
+    <h2 id="pg-h">Read a real PDF right now.</h2>
+    <p class="intro">Pick a sample and press Read. It goes through the same parser as your own files: every line becomes a row, every quantity &times; rate and every total is checked, and you can take the result away as Excel, CSV or JSON.</p>
+    <div class="pg-picks" role="radiogroup" aria-label="Sample document" id="pg-picks">
+      <button type="button" role="radio" aria-checked="true" data-sample="boq"><b>Bill of Quantities</b>Six lines. One of them doesn't add up.</button>
+      <button type="button" role="radio" aria-checked="false" data-sample="invoice"><b>Tax invoice</b>Item and HS codes, VAT and total due.</button>
+      <button type="button" role="radio" aria-checked="false" data-sample="quote"><b>Supplier quote</b>Brands, unit prices and lead times.</button>
+    </div>
+    <div class="pg-grid">
+      <figure class="pg-doc">
+        <img class="sheetimg" id="pg-img" src="/v1/samples/boq/preview.png" width="900" height="605" alt="The sample Bill of Quantities: a ruled table of six lines with item, description, unit, quantity, rate and amount" loading="lazy" decoding="async">
+        <figcaption><span id="pg-cap">Sample Bill of Quantities, 1 page</span><a id="pg-pdf" href="/v1/samples/boq.pdf" target="_blank" rel="noopener">Open the PDF</a></figcaption>
+      </figure>
+      <div class="pg-out">
+        <div class="pg-bar">
+          <button class="btn" type="button" id="pg-run">Read this PDF</button>
+          <span class="status" id="pg-status" role="status" aria-live="polite">Free. Takes a second.</span>
+        </div>
+        <div id="pg-sum" class="pg-sum" hidden></div>
+        <div class="pg-views" role="tablist" aria-label="Show the result as">
+          <button type="button" role="tab" aria-selected="true" aria-controls="pg-table" id="pg-v-table" data-view="table">Table</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="pg-json" id="pg-v-json" data-view="json">JSON</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="pg-csv" id="pg-v-csv" data-view="csv">CSV</button>
+        </div>
+        <div id="pg-table" class="tablewrap pg-table" role="tabpanel" aria-labelledby="pg-v-table"><div class="pg-empty">Press <b>Read this PDF</b> to see every line it finds.</div></div>
+        <pre id="pg-json" role="tabpanel" aria-labelledby="pg-v-json" hidden tabindex="0"><code></code></pre>
+        <pre id="pg-csv" role="tabpanel" aria-labelledby="pg-v-csv" hidden tabindex="0"><code></code></pre>
+        <div class="pg-actions">
+          <button type="button" class="btn light small" id="pg-xlsx" disabled>Download Excel</button>
+          <button type="button" class="btn light small" id="pg-curl">Copy the API call</button>
+          <a class="btn small mark" href="#start">Read your own files: {FREE_TRIAL_PAGES} pages free</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -674,6 +790,8 @@
       <tr><td>Up to 500 files in one Excel workbook with a summary sheet</td><td class="ok">Free</td><td>You merge the files</td></tr>
       <tr><td>Pages left, monthly use and spend in the app</td><td class="ok">Built in</td><td>Often only in a billing console</td></tr>
       <tr><td>MCP server for Claude, Cursor and VS Code</td><td class="ok">Included</td><td>Sometimes</td></tr>
+      <tr><td>Read a real sample PDF before you sign up</td><td class="ok">Free, no key</td><td>Often after sign-up</td></tr>
+      <tr><td>Up to 20 files per background job, with a signed webhook</td><td class="ok">Included</td><td>Sometimes, at a higher tier</td></tr>
     </table>
     </div>
   </div>
@@ -707,6 +825,15 @@
           <li>Checks, comparisons, takeoff exports and Excel are free</li>
           <li>Pages from a failed read go back to your balance</li>
         </ul>
+        <fieldset class="estimate">
+          <legend>What would a month cost?</legend>
+          <div class="row">
+            <div><label for="est-docs">Documents a month</label><input id="est-docs" type="number" min="1" step="1" value="40" inputmode="numeric"></div>
+            <div><label for="est-pages">Pages each</label><input id="est-pages" type="number" min="1" step="1" value="3" inputmode="numeric"></div>
+          </div>
+          <p id="est-out" aria-live="polite"></p>
+          <button type="button" class="linkbtn" id="est-use">Buy this many pages</button>
+        </fieldset>
       </div>
       <div>
         <form id="buy">
@@ -759,13 +886,57 @@
         </div>
       </div>
       <div>
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" aria-selected="true" data-tab="rest">REST</button>
+        <div class="tabs" role="tablist" aria-label="Code examples">
+          <button type="button" role="tab" aria-selected="true" data-tab="rest">curl</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="python">Python</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="node">JavaScript</button>
           <button type="button" role="tab" aria-selected="false" data-tab="mcp">MCP client</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="jobs">Batches &amp; webhooks</button>
         </div>
 <pre data-pane="rest"><code>curl -X POST {BASE_URL}/v1/parse \
   -H "Authorization: Bearer YOUR_KEY" \
-  -F file=@boq.pdf -F schema=boq</code></pre>
+  -F file=@boq.pdf -F schema=boq
+
+<span class="c"># no key yet? read a built-in sample for free</span>
+curl -X POST {BASE_URL}/v1/samples/boq/parse</code></pre>
+<pre data-pane="python" hidden><code>import requests
+
+r = requests.post(
+    "{BASE_URL}/v1/parse",
+    headers={"Authorization": "Bearer YOUR_KEY"},
+    files={"file": open("boq.pdf", "rb")},
+    data={"schema": "boq"},
+)
+result = r.json()
+print(result["confidence"], result["document"]["totals_reconcile"])
+for line in result["document"]["items"]:
+    if line["arithmetic_ok"] is False:
+        print(line["item_code"], "qty x rate does not match")</code></pre>
+<pre data-pane="node" hidden><code><span class="c">// Node 18+ (fetch and FormData built in)</span>
+import { readFile } from "node:fs/promises";
+
+const form = new FormData();
+form.append("schema", "invoice");
+form.append("file", new Blob([await readFile("invoice.pdf")]), "invoice.pdf");
+
+const r = await fetch("{BASE_URL}/v1/parse", {
+  method: "POST",
+  headers: { Authorization: "Bearer YOUR_KEY" },
+  body: form,
+});
+const { document, confidence, needs_review } = await r.json();
+console.log(document.invoice_number, document.total, confidence, needs_review);</code></pre>
+<pre data-pane="jobs" hidden><code><span class="c"># up to 20 files in one call: 202 at once, results later</span>
+curl -X POST {BASE_URL}/v1/jobs \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -F schema=invoice -F files=@jan.pdf -F files=@feb.pdf \
+  -F webhook_url=https://example.com/hooks/structura
+
+<span class="c"># poll if you like, or wait for the signed job.completed webhook</span>
+curl {BASE_URL}/v1/jobs/JOB_ID -H "Authorization: Bearer YOUR_KEY"
+
+<span class="c"># the secret that signs webhooks (Structura-Signature header)</span>
+curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</code></pre>
 <pre data-pane="mcp" hidden><code>{
   "mcpServers": {
     "structura": {
@@ -783,6 +954,8 @@
 <section id="faq">
   <div class="wrap">
     <h2>Questions</h2>
+    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">Try a sample</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. Your own files need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
+    <details><summary>Can I send many files and be told when they're done?</summary><p>Yes. Send up to 20 files in one background job. You get a job number at once, and when the job ends we send a signed message to your web address with each file's result. One bad file doesn't stop the others, and you pay only for the pages read.</p></details>
     <details><summary>Which documents can it read?</summary><p>Bills of Quantities, supplier quotations, purchase orders, delivery notes, invoices and tax invoices, technical data sheets, CAD and scanned floor plans for takeoff, and Bluebeam or Acrobat markups.</p></details>
     <details><summary>Which file types can I send?</summary><p>PDF, Excel (.xlsx), Word (.docx), CSV and TSV, and pictures (JPEG, PNG, TIFF, GIF, BMP, WebP). Excel, Word and CSV files are read directly, without AI. Photos and scans need the AI reader. Drawing takeoff works on PDF drawings.</p></details>
     <details><summary>Can it match an invoice to the purchase order and delivery note?</summary><p>Yes. Read the order and the delivery note as supplier quotations and the invoice as an invoice, then check them together. You see lines that were not ordered or not delivered, lines billed for more than was ordered or delivered, prices above the order, and the amount that is payable. It is free.</p></details>
@@ -794,7 +967,7 @@
     <details><summary>Can I read many files at once?</summary><p>Yes. Drop up to 500 files in the app. If one file has a problem, the others still get read, and you can download them all in one Excel workbook with a summary sheet.</p></details>
     <details><summary>How do I see how many pages I have left?</summary><p>The app shows your pages left, the pages used and money spent this month, and the last six months. The API has the same at /v1/usage and /v1/usage/history.</p></details>
     <details><summary>Can my AI agent use it?</summary><p>Yes. Add the MCP server to Claude, Cursor, VS Code or any MCP client, with your key in the Authorization header. Comparing revisions and checking quotes are tools the agent can call.</p></details>
-    <details><summary>How do I pay?</summary><p>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account. Both run on PayPal's secure checkout, and your pages are added as soon as the payment completes.</p></details>
+    <details><summary>How do I pay?</summary><p>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account. Your pages are added as soon as the payment completes. If PayPal is having trouble, the page says so plainly and offers card checkout instead where it's available. Nothing is charged until you confirm on the checkout page.</p></details>
     <details><summary>I lost my key. What now?</summary><p id="faq-lost">Keys can't be recovered, because only you hold them. Download the key file when you sign up and keep it somewhere safe.</p></details>
   </div>
 </section>
@@ -822,6 +995,8 @@ async function post(path, body, key) {
     const e = data.error || data;
     const err = new Error((e && (e.message || e.detail)) || ("Request failed (" + r.status + ")"));
     err.code = e && e.code;
+    err.status = r.status;
+    err.data = e || {};
     throw err;
   }
   return data;
@@ -911,15 +1086,49 @@ $("download-key").addEventListener("click", () => {
 });
 
 $("buy-key").value = localStorage.getItem("structura_key") || "";
+// Which ways to pay are on right now (public). With PayPal off and Stripe on, the card button goes to Stripe.
+let PAY = { paypal: true, stripe_card: false };
+fetch("/v1/credits/options").then((r) => r.ok ? r.json() : null).then((d) => {
+  if (!d || !d.methods) return;
+  PAY = d.methods;
+  if (!PAY.paypal && PAY.stripe_card) {
+    $("buy-btn").hidden = true;
+    $("buy-card").lastChild.textContent = "Pay by debit or credit card";
+    document.querySelector(".payfine").textContent = "Card payments run on Stripe's secure checkout. We never see your card number.";
+  }
+}).catch(() => {});
+// A payment provider that refuses or doesn't answer gets a plain message, never a raw error, and the
+// other way to pay when this server has it. Nothing is charged before the checkout page opens.
+function payProblem(e, key, pages) {
+  const box = $("buy-msg");
+  box.className = "msg"; box.textContent = "";
+  const div = document.createElement("div"); div.className = "payproblem"; div.setAttribute("role", "alert");
+  const head = document.createElement("b");
+  head.textContent = e.code === "paypal_unavailable" ? "PayPal checkout isn't available right now." : "The payment service didn't answer.";
+  const p = document.createElement("span");
+  const canStripe = PAY.stripe_card || (e.data && e.data.alternatives && e.data.alternatives.length);
+  p.textContent = "No money was taken. " + (canStripe ? "You can pay by card instead." : "Please try again in a little while. Your key and pages are safe.");
+  div.append(head, p);
+  if (canStripe) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn small pay-card"; b.textContent = "Pay by card instead";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await stripeCheckout(key, pages); } catch (err) { b.disabled = false; p.textContent = "Card checkout didn't open either. No money was taken. Please try again later."; }
+    });
+    div.append(document.createElement("br"), b);
+  }
+  box.append(div);
+}
 $("buy").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const method = ev.submitter && ev.submitter.value === "card" ? "card" : "paypal";
   const btns = [$("buy-btn"), $("buy-card")], msg = $("buy-msg");
   const btn = { set disabled(v) { btns.forEach((b) => { b.disabled = v; }); } };
   btn.disabled = true; say(msg, method === "card" ? "Opening the card form..." : "Opening PayPal...");
+  const key = $("buy-key").value.trim(), pages = parseInt($("buy-pages").value, 10);
   try {
-    const key = $("buy-key").value.trim(), pages = parseInt($("buy-pages").value, 10);
-    // PayPal first; Stripe only when PayPal isn't set up on this server. The server rounds small orders up.
+    if (method === "card" && !PAY.paypal && PAY.stripe_card) { await stripeCheckout(key, pages); return; }
+    // PayPal first; Stripe when PayPal isn't set up on this server. The server rounds small orders up.
     // /app finishes a PayPal payment when the buyer comes back.
     try {
       const d = await post("/v1/credits/paypal/order", { pages, method }, key);
@@ -929,10 +1138,150 @@ $("buy").addEventListener("submit", async (ev) => {
     } catch (e) {
       if (e.code !== "paypal_disabled") throw e;
     }
-    const d = await post("/v1/credits/checkout", { pages }, key);
-    window.location.href = d.checkout_url;
-  } catch (e) { say(msg, e.message, "err"); btn.disabled = false; }
+    await stripeCheckout(key, pages);
+  } catch (e) {
+    btn.disabled = false;
+    if (e.code === "paypal_unavailable" || e.code === "payment_provider_error" || (e.status && e.status >= 500)) payProblem(e, key, pages);
+    else say(msg, e.message, "err");
+  }
 });
+
+// Card checkout through Stripe: used when PayPal is off, or refused and the buyer picks card instead.
+async function stripeCheckout(key, pages) {
+  const d = await post("/v1/credits/checkout", { pages }, key);
+  localStorage.setItem("structura_key", key);
+  window.location.href = d.checkout_url;
+}
+
+// What would a month cost? Same price as the calculator above; nothing is bought here.
+(() => {
+  const docs = $("est-docs"), each = $("est-pages"), out = $("est-out"), FREE = parseInt("{FREE_TRIAL_PAGES}", 10) || 0;
+  const n = () => Math.max(0, parseInt(docs.value, 10) || 0) * Math.max(0, parseInt(each.value, 10) || 0);
+  const money = (v) => "US$" + (Math.round(v * 100) / 100).toFixed(2);
+  const show = () => {
+    const pages = n();
+    const perDoc = Math.max(1, parseInt(each.value, 10) || 1);
+    out.innerHTML = "<b>" + pages.toLocaleString() + "</b> pages a month, about <b>" + money(pages * PRICE) + "</b>."
+      + (FREE ? " Your " + FREE + " free pages cover about " + Math.floor(FREE / perDoc) + " documents." : "")
+      + " Reading a file again within 24 hours is free.";
+  };
+  docs.addEventListener("input", show); each.addEventListener("input", show); show();
+  $("est-use").addEventListener("click", () => {
+    const box = $("buy-pages"); box.value = Math.max(n(), MIN); box.dispatchEvent(new Event("input")); box.focus();
+  });
+})();
+
+// Mobile menu
+(() => {
+  const btn = $("menu-btn"), menu = $("mnav");
+  const set = (open) => { menu.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
+  btn.addEventListener("click", () => set(!menu.classList.contains("open")));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
+})();
+
+// Playground: read a built-in sample with the real parser. No key; the server only reads its own samples.
+(() => {
+  const picks = [...document.querySelectorAll("#pg-picks button")];
+  const COLS = {
+    boq: [["item_code", "Item"], ["description", "Description"], ["unit", "Unit"], ["qty", "Qty", 1], ["rate", "Rate", 1], ["amount", "Amount", 1]],
+    invoice: [["item_code", "Code"], ["description", "Description"], ["hs_code", "HS code"], ["qty", "Qty", 1], ["unit_price", "Unit price", 1], ["vat_rate", "VAT %", 1], ["net_amount", "Net", 1]],
+    quote: [["description", "Description"], ["brand_model", "Brand"], ["unit", "Unit"], ["qty", "Qty", 1], ["unit_price", "Unit price", 1], ["lead_time_days", "Lead (days)", 1], ["amount", "Amount", 1]],
+  };
+  const TITLES = { boq: "Sample Bill of Quantities", invoice: "Sample tax invoice", quote: "Sample supplier quote" };
+  const ALTS = { boq: "The sample Bill of Quantities: a ruled table of six lines with item, description, unit, quantity, rate and amount",
+                 invoice: "The sample tax invoice: seller, buyer, invoice number and dates above a table of four lines with VAT and a total due",
+                 quote: "The sample supplier quotation: four lines with brand, unit price, lead time and amount, and a grand total" };
+  let name = "boq", last = null;
+  const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const num = (v) => (v === null || v === undefined || v === "") ? "" : Number(v).toLocaleString(undefined, { maximumFractionDigits: 3 });
+  const status = $("pg-status");
+  function pick(n) {
+    name = n; last = null;
+    picks.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.sample === n)));
+    $("pg-img").src = "/v1/samples/" + n + "/preview.png"; $("pg-img").alt = ALTS[n];
+    $("pg-pdf").href = "/v1/samples/" + n + ".pdf"; $("pg-cap").textContent = TITLES[n] + ", 1 page";
+    $("pg-sum").hidden = true; $("pg-xlsx").disabled = true;
+    $("pg-table").innerHTML = '<div class="pg-empty">Press <b>Read this PDF</b> to see every line it finds.</div>';
+    $("pg-json").firstChild.textContent = ""; $("pg-csv").firstChild.textContent = "";
+    status.textContent = "Free. Takes a second.";
+  }
+  picks.forEach((b, i) => {
+    b.addEventListener("click", () => pick(b.dataset.sample));
+    b.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+      if (!d) return; e.preventDefault();
+      const next = picks[(i + d + picks.length) % picks.length]; next.focus(); pick(next.dataset.sample);
+    });
+  });
+  function render(r) {
+    const doc = r.document || {}, items = doc.items || doc.line_items || [];
+    const wrong = items.filter((it) => it.arithmetic_ok === false);
+    const pct = Math.round((r.confidence || 0) * 100);
+    const head = [];
+    if (doc.project_name) head.push(["Project", doc.project_name]);
+    if (doc.invoice_number) head.push(["Invoice", doc.invoice_number]);
+    if (doc.quote_number) head.push(["Quote", doc.quote_number]);
+    const party = (doc.seller || doc.supplier || {}).name; if (party) head.push([doc.seller ? "Seller" : "Supplier", party]);
+    if (doc.invoice_date || doc.quote_date) head.push(["Date", doc.invoice_date || doc.quote_date]);
+    if (doc.due_date) head.push(["Due", doc.due_date]);
+    if (doc.valid_until) head.push(["Valid until", doc.valid_until]);
+    const total = doc.stated_total ?? doc.total;
+    if (total != null) head.push(["Total", (doc.currency ? doc.currency + " " : "") + num(total)]);
+    const recon = doc.totals_reconcile;
+    $("pg-sum").innerHTML = '<div class="meter" style="--v:' + pct + '" aria-label="Confidence ' + pct + ' percent"><b>' + pct + '%</b><span>confidence</span></div>'
+      + '<div class="badges">'
+      + '<span class="badge">' + items.length + ' lines read</span>'
+      + (recon === true ? '<span class="badge good">&#10003; Total matches the lines</span>' : recon === false ? '<span class="badge warn">&#10007; Total doesn\'t match the lines</span>' : '')
+      + (wrong.length ? '<span class="badge warn">' + wrong.length + ' line' + (wrong.length > 1 ? 's' : '') + ' to check</span>' : '<span class="badge good">&#10003; Every line adds up</span>')
+      + '<span class="badge mark">' + (r.method === "deterministic" ? "Read without AI" : esc(r.method)) + '</span>'
+      + '<span class="badge">US$0.00 &middot; sample</span></div>'
+      + '<div class="hdr">' + head.map(([k, v]) => '<span>' + esc(k) + ': <b>' + esc(v) + '</b></span>').join("") + '</div>';
+    $("pg-sum").hidden = false;
+    const cols = COLS[r.schema] || COLS.boq;
+    const qtyF = "qty", rateF = r.schema === "boq" ? "rate" : "unit_price", amtF = r.schema === "boq" || r.schema === "quote" ? "amount" : "net_amount";
+    let html = '<table><caption class="sr">Lines read from the sample</caption><tr>'
+      + cols.map((c) => '<th scope="col"' + (c[2] ? ' class="n"' : '') + '>' + c[1] + '</th>').join("") + '<th scope="col">Check</th></tr>';
+    for (const it of items) {
+      const bad = it.arithmetic_ok === false;
+      const should = (it[qtyF] != null && it[rateF] != null) ? Number(it[qtyF]) * Number(it[rateF]) : null;
+      html += '<tr' + (bad ? ' class="wrong"' : '') + '>' + cols.map((c) => '<td' + (c[2] ? ' class="n"' : '') + '>' + esc(c[2] ? num(it[c[0]]) : it[c[0]]) + '</td>').join("")
+        + '<td>' + (bad ? '<span class="why">&#10007; ' + num(it[qtyF]) + ' &times; ' + num(it[rateF]) + ' is ' + num(should) + '</span>' : it.arithmetic_ok ? '<span class="okc">&#10003;</span>' : '') + '</td></tr>';
+    }
+    html += '</table>';
+    $("pg-table").innerHTML = html;
+    $("pg-json").firstChild.textContent = JSON.stringify({ schema: r.schema, confidence: r.confidence, needs_review: r.needs_review, method: r.method, warnings: r.warnings, document: r.document }, null, 2);
+    $("pg-csv").firstChild.textContent = r.csv || "";
+    $("pg-xlsx").disabled = false;
+    status.textContent = "Read " + items.length + " lines in " + r._ms + " ms" + (wrong.length ? ". The marked line doesn't add up." : ".");
+  }
+  $("pg-run").addEventListener("click", async () => {
+    const btn = $("pg-run"); btn.disabled = true; status.textContent = "Reading...";
+    $("pg-table").innerHTML = '<div style="padding:14px 16px"><div class="skeleton"></div><div class="skeleton" style="width:86%"></div><div class="skeleton" style="width:72%"></div><div class="skeleton" style="width:90%"></div></div>';
+    const t0 = performance.now();
+    try {
+      const r = await post("/v1/samples/" + name + "/parse", {});
+      r._ms = Math.max(1, Math.round(performance.now() - t0));
+      last = r; render(r);
+    } catch (e) { status.textContent = "Couldn't read the sample just now. Please try again."; $("pg-table").innerHTML = '<div class="pg-empty">Nothing to show yet.</div>'; }
+    btn.disabled = false;
+  });
+  document.querySelectorAll(".pg-views button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".pg-views button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    ["table", "json", "csv"].forEach((v) => { $("pg-" + v).hidden = v !== b.dataset.view; });
+  }));
+  $("pg-xlsx").addEventListener("click", async () => {
+    if (!last) return;
+    const r = await fetch("/v1/export/xlsx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ schema: last.schema, document: last.document }) });
+    if (!r.ok) { status.textContent = "The Excel file couldn't be made just now."; return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "sample-" + name + ".xlsx";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $("pg-curl").addEventListener("click", async () => {
+    const cmd = "curl -X POST " + location.origin + "/v1/samples/" + name + "/parse";
+    try { await navigator.clipboard.writeText(cmd); status.textContent = "Copied: " + cmd; } catch (e) { status.textContent = cmd; }
+  });
+})();
 
 // Header turns light once the dark hero has scrolled away.
 (() => {

@@ -20,6 +20,20 @@ Base URL: {BASE_URL}
 - compare_boq_revisions(old, new): free. What changed between two parsed `boq` documents: lines added, removed, changed (qty, rate, amount, unit, wording), total before and after.
 - check_quote_against_boq(boq, quote): free. Bill lines missing from the quote, extra quote lines, qty and unit differences, coverage %, quote priced at bill quantities.
 
+## Try it first (free, no key)
+
+- GET {BASE_URL}/v1/samples lists built-in sample documents (a Bill of Quantities with one wrong line, a VAT invoice, a supplier quote).
+- POST {BASE_URL}/v1/samples/{name}/parse reads one with the real parser and returns the same result shape as /v1/parse (billing.pages_charged = 0). GET /v1/samples/{name}.pdf downloads it.
+- Only the built-in samples can be read without a key.
+
+## Background jobs and webhooks
+
+- POST /v1/jobs (multipart: files (1-20), schema, output_format, allow_llm, webhook_url?, metadata? as a JSON object) -> 202 {job_id, status, status_url}. JSON variant: POST /v1/jobs/url {"schema": "invoice", "documents": [{"pdf_url": "https://..."} | {"pdf_base64": "...", "file_name": "a.pdf"}], "webhook_url": "https://...", "metadata": {"batch": "dec"}}.
+- GET /v1/jobs/{job_id} -> status queued | running | succeeded | partial | failed | interrupted, counts, pages_charged, and files[{name, status, result | error}]. GET /v1/jobs lists the last 24 hours.
+- Billing is the same as /v1/parse: each file is charged when read, a failed file is refunded, the same file again within 24h is free. One bad file doesn't stop the others.
+- Webhook: POST to webhook_url with {"id": "evt_...", "type": "job.completed", "job": {...same as GET /v1/jobs/{id}...}} (results left out above 256 KB; then fetch status_url). Headers: Structura-Event-Id, Structura-Event-Type, Structura-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>"> keyed with your secret from POST /v1/webhooks/secret (rotate=true for a new one). Check the signature and that t is within 5 minutes; de-duplicate on Structura-Event-Id. Up to 3 attempts; any 2xx within 10 s counts.
+- webhook_url must be a public https address.
+
 ## REST endpoints
 
 - POST /v1/parse  (multipart: file, schema, output_format, allow_llm)
@@ -36,6 +50,7 @@ Base URL: {BASE_URL}
 - POST /v1/takeoff/markups (same fields) -> markups already on the drawing from Bluebeam/Acrobat (counts, lengths, areas, by subject and colour, using each markup's calibration). Billed per page. POST /v1/export/xlsx/markups -> Excel (free)
 - POST /v1/export/xlsx {schema, document} -> Excel workbook with live totals; POST /v1/export/xlsx/compare [quotes] -> comparison workbook; POST /v1/export/xlsx/batch {files: [{name, schema, document}]} -> one workbook for up to 500 documents  (free)
 - POST /v1/keys {"email": "..."}  (free API key with trial pages)
+- GET /v1/credits/options (public): price per page, smallest order, and which ways to pay this server has right now (paypal, paypal_card, stripe_card).
 - GET  /v1/usage, GET /v1/usage/history?months=6, GET /v1/credits/purchases (receipts), POST /v1/credits/checkout {"pages": 500}  (Stripe card checkout)
 - PayPal top-up (PayPal balance or debit/credit card): POST /v1/credits/paypal/order {"pages": 500, "method": "paypal" | "card"} -> {order_id, approve_url} ("card" opens the debit/credit card form, no PayPal account needed) (smallest order 100 pages; fewer is rounded up to 100); open approve_url and pay; then POST /v1/credits/paypal/capture {"order_id": "..."} -> {status, pages_added, credit_balance_pages}. Capturing twice never adds pages twice. GET /v1/credits/paypal/config shows whether PayPal is on.
 - Replace a key: POST /v1/keys/rotate (with the key) -> a new key; pages and receipts move to it and the old key stops working.
@@ -74,6 +89,8 @@ All errors are JSON: {"error": {"code", "message", "hint", "retryable", ...}}. F
 - invalid_api_key (401), account_suspended (403), payment_required / insufficient_credits / payment_not_settled (402): see payment_options.
 - invalid_payment_proof / payment_proof_reused: send a fresh succeeded PaymentIntent id.
 - use_paypal (400): Stripe checkout is off on this server; use the PayPal endpoints in `paypal`. paypal_disabled (503): PayPal isn't set up.
+- paypal_unavailable (503): PayPal refused or didn't answer before any payment started; no money was taken. Try later, or follow `alternatives` (card checkout through Stripe) when present.
+- invalid_webhook_url (400): use a public https address. busy (429): too many jobs running for this key; wait for one to finish.
 - payment_not_approved (409): open approve_url and pay first. payment_declined / payment_not_completed (402): pay again with a new order. payment_amount_mismatch (409): contact support.
 - invalid_request (422): `fields` lists what to fix.
 
