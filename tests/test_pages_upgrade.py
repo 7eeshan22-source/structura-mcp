@@ -19,3 +19,11 @@ def test_app_page_handles_a_paypal_refusal(env):  # noqa: F811  (pytest fixture)
     _, client = env
     html = client.get("/app").text
     assert "paypal_unavailable" in html and "/v1/credits/options" in html and 'class="skip"' in html
+
+
+def test_phone_menu_and_empty_summary_stay_hidden(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    page = client.get("/", headers={"accept": "text/html"}).text
+    # ".nav nav" sets display:flex, so the phone menu's own rule has to be at least as specific
+    assert ".nav .mnav { display:none; }" in page
+    assert ".pg-sum[hidden] { display:none; }" in page
