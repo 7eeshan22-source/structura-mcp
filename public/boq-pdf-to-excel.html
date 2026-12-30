@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill of Quantities PDF to Excel, with the sums checked | StructuraMCP</title>
+<meta name="description" content="Turn a Bill of Quantities PDF into an Excel sheet with item, description, unit, quantity, rate and amount in their own columns, and every sum checked.">
+<link rel="canonical" href="{BASE_URL}/boq-pdf-to-excel">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StructuraMCP">
+<meta property="og:title" content="Bill of Quantities PDF to Excel, with the sums checked">
+<meta property="og:description" content="Turn a Bill of Quantities PDF into an Excel sheet with item, description, unit, quantity, rate and amount in their own columns, and every sum checked.">
+<meta property="og:url" content="{BASE_URL}/boq-pdf-to-excel">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#2a4a9a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f3ede1; --panel:#fbf8f1; --line:#cdbfa6; --line-2:#a8977a; --text:#211c16; --muted:#5e5547; --accent:#211c16;
+          --linen:#1d211e; --cream:#efe7d6; --cream-2:#bdb3a0; --oxblood:#8b2a22; --brass:#b08a3e; --brass-2:#d2b06a;
+          --marker:#e9c95a; --marker-soft:#f6e6a8;
+          --ok:#2f6b45; --err:#8b2a22; --warn:#7a5a12; --blue:#8b2a22;
+          --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .17 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          --weave:repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+          --head:"Libre Caslon Display", Georgia, "Times New Roman", serif; --body:"Source Serif 4", Georgia, "Times New Roman", serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.55 var(--body); background:var(--paper) var(--grain); color:var(--text); }
+  a { color:var(--oxblood); text-underline-offset:3px; }
+  :focus-visible { outline:3px solid var(--brass); outline-offset:2px; }
+  .top { position:sticky; top:0; z-index:10; background-color:var(--linen); background-image:var(--grain-light), var(--weave); border-bottom:3px double rgba(210,176,106,.55); }
+  .top .in { max-width:1180px; margin:0 auto; padding:0 20px; height:60px; display:flex; align-items:center; gap:18px; }
+  .brand { font:400 24px/1 var(--head); color:var(--cream); text-decoration:none; display:flex; align-items:center; }
+  .brand b { display:inline-block; width:12px; height:12px; margin-right:10px; border:1.5px solid var(--brass-2); transform:rotate(45deg); box-shadow:inset 0 0 0 5px var(--brass); }
+  .top nav { margin-left:auto; display:flex; gap:18px; }
+  .top nav a { color:var(--cream-2); text-decoration:none; font-size:16px; }
+  .top nav a:hover { color:var(--cream); text-decoration:underline; }
+  main { max-width:1180px; margin:0 auto; padding:30px 20px 80px; }
+  h1 { font:400 clamp(32px,4.2vw,50px)/1.08 var(--head); margin:8px 0 8px; }
+  .muted { color:var(--muted); }
+  .panel { background:var(--panel) var(--grain); border:1px solid var(--line-2); border-radius:2px; padding:22px; margin-top:18px; }
+  .panel.main { border-color:var(--text); outline:1px solid var(--line-2); outline-offset:5px; margin:24px 6px 0; box-shadow:0 24px 50px -30px rgba(33,28,22,.45); }
+  .trust { max-width:780px; }
+  .trust h2 { font:400 28px/1.15 var(--head); margin:34px 0 8px; }
+  .trust p, .trust li { max-width:70ch; }
+  .trust dl { display:grid; grid-template-columns:minmax(150px,220px) 1fr; gap:0; margin:12px 0 0; border-top:1px solid var(--line-2); }
+  .trust dt, .trust dd { margin:0; padding:12px 0; border-bottom:1px solid var(--line); }
+  .trust dt { font-weight:700; padding-right:18px; }
+  @media (max-width:620px) { .trust dl { grid-template-columns:1fr; } .trust dt { border-bottom:0; padding-bottom:0; } }
+  footer { border-top:3px double var(--line-2); margin-top:50px; padding:20px 0; color:var(--muted); font-size:15px; }
+
+  /* ===== Invoice look, shared with the home page: invoice paper on a desk blotter ===== */
+  :root { --desk:#c3ccc8; --paper:#fdfdfb; --panel:#fdfdfb; --tint:#e9eef9; --line:#b9c6e4; --line-2:#2a4a9a; --text:#18202c; --muted:#4a5466;
+          --form:#2a4a9a; --form-2:#1f3a7d; --stamp:#c4302a; --check:#1f7a4d; --marker:#fff27a; --marker-soft:#fffbd6;
+          --oxblood:#c4302a; --red:#c4302a; --blue:#2a4a9a; --mblue:#2a4a9a; --brass:#2a4a9a; --brass-2:#2a4a9a; --gold:#2a4a9a; --yellow:#fff27a; --yellow-soft:#fffbd6;
+          --ok:#1f7a4d; --err:#c4302a; --warn:#7a5a12; --accent:#2a4a9a; --edge:44px;
+          --head:"Archivo", "Helvetica Neue", Arial, sans-serif; --body:"Archivo", "Helvetica Neue", Arial, sans-serif;
+          --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+  body { background:var(--desk) repeating-linear-gradient(90deg, transparent 0 3px, rgba(255,255,255,.05) 3px 4px); color:var(--text); font-family:var(--body); }
+  a { color:var(--form); }
+  :focus-visible { outline:3px solid var(--stamp); outline-offset:2px; }
+  .top { background:var(--paper); background-image:none; border-bottom:3px double var(--form); }
+  .top::after { content:none; }
+  .top .in { max-width:1220px; }
+  .brand { font:800 22px/1 var(--head); font-stretch:82%; color:var(--text); gap:10px; }
+  .brand b { width:22px; height:26px; margin:0; transform:none; outline:0; box-shadow:none; border:2px solid var(--form); border-radius:2px;
+             background:linear-gradient(var(--form) 0 0) 4px 6px/10px 2px no-repeat, linear-gradient(var(--form) 0 0) 4px 11px/8px 2px no-repeat, linear-gradient(var(--stamp) 0 0) 4px 16px/11px 2px no-repeat; }
+  .top nav a { color:var(--muted); font-weight:500; font-size:15px; }
+  .top nav a:hover { color:var(--form); }
+  main { max-width:1220px; margin:22px auto 40px; padding:34px calc(var(--edge) + 18px) 60px; background-color:var(--paper);
+         background-image:radial-gradient(circle, var(--desk) 0 5.5px, transparent 6px), radial-gradient(circle, var(--desk) 0 5.5px, transparent 6px),
+           repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px), repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px);
+         background-size:24px 24px, 24px 24px, 1px 100%, 1px 100%; background-position:left 0 top 0, right 0 top 0, left var(--edge) top 0, right var(--edge) top 0; background-repeat:repeat-y;
+         box-shadow:0 26px 50px -24px rgba(24,32,44,.45); }
+  h1 { font:750 clamp(30px,3.8vw,46px)/1.06 var(--head); font-stretch:88%; letter-spacing:-.015em; padding-bottom:14px; border-bottom:2px solid var(--form); }
+  h2 { font:700 22px/1.2 var(--head); color:var(--text); }
+  h2::before { content:none !important; }
+  h3 { font:700 17px/1.25 var(--head); color:var(--form); }
+  .panel, .panel.main { background:var(--paper); background-image:none; border:1.5px solid var(--form); border-radius:3px; outline:0; box-shadow:none; margin-left:0; margin-right:0; }
+  .panel.main { border-width:2px; }
+  label { color:var(--form); }
+  input, select { border:1.5px solid var(--line); border-radius:2px; background:var(--paper); font-family:var(--body); }
+  input:focus, select:focus { border-color:var(--form); box-shadow:0 0 0 3px rgba(42,74,154,.2); }
+  input[type=checkbox], input[type=radio] { accent-color:var(--form); }
+  button, button:hover, button:active { border:2px solid var(--form); border-radius:3px; background:var(--form); color:#fff; box-shadow:none; transform:none; font:650 15px var(--body); }
+  button:hover { background:var(--form-2); border-color:var(--form-2); }
+  button.ghost, button.ghost:hover { background:transparent; color:var(--form); }
+  button.ghost:hover { background:var(--tint); }
+  #drop { border:2px dashed var(--form); border-radius:3px; background:var(--paper); background-image:none; font-style:normal; color:var(--muted); }
+  #drop.over { border-color:var(--stamp); background-color:var(--marker-soft); }
+  .tablewrap, .source, .chip { border-radius:3px; border-color:var(--line); background:var(--paper); }
+  .tablewrap { border:1.5px solid var(--form); }
+  th { background:var(--tint); color:var(--form); font-style:normal; font-variant:normal; letter-spacing:0; border-bottom:1.5px solid var(--form); }
+  td.num { font-family:var(--mono); font-size:14px; }
+  .stat, .stats > div .stat { font:600 34px/1.05 var(--mono); color:var(--text); text-decoration:none; }
+  .tabbar { border-bottom:1.5px solid var(--form); }
+  .tabbar button, .tabbar button:hover { background:#f4f6fa; color:var(--muted); border:1.5px solid var(--line); border-bottom:0; border-radius:4px 4px 0 0; font-weight:600; }
+  .tabbar button[aria-selected="true"] { background:var(--paper); color:var(--form); border-color:var(--form); box-shadow:inset 0 3px 0 var(--form); }
+  .new { color:var(--stamp); background:transparent; border:1.5px solid var(--stamp); border-radius:2px; font-style:normal; font-weight:700; }
+  .source { top:84px; }
+  footer { border-top:3px double var(--form); }
+  @media (max-width:620px) {
+    main { --edge:10px; padding:24px 22px 48px; background-image:repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px), repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px);
+           background-size:1px 100%, 1px 100%; background-position:left var(--edge) top 0, right var(--edge) top 0; }
+  }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can it read a scanned bill?", "acceptedAnswer": {"@type": "Answer", "text": "Clear printed scans can be read, and pages the reader is unsure about come back marked for review. A PDF made straight from Excel, Word or estimating software gives the best result."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "The first {FREE_TRIAL_PAGES} pages are free. After that it is ${PRICE_PER_PAGE} for each page read, with a smallest order of {MIN_PAGES} pages. There is no subscription."}}, {"@type": "Question", "name": "Is my bill kept?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read in memory and not saved. The table read from it is kept for up to 30 days, so sending the same file again is instant and free."}}, {"@type": "Question", "name": "Can it compare two versions of a bill?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Give it the old and the new bill and it lists the lines that were added, removed or changed, with the total before and after."}}]}</script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/"><b></b>StructuraMCP</a>
+  <nav aria-label="Site"><a href="/app">App</a><a href="/#pricing">Pricing</a><a href="/docs">API docs</a></nav>
+</div></header>
+<main class="trust">
+  <h1>Bill of Quantities PDF to Excel</h1>
+  <p class="muted">Copying a priced bill out of a PDF loses the columns, splits long descriptions over several rows and turns numbers into text. StructuraMCP reads the bill as a table and checks the arithmetic before you get it.</p>
+  <p><a href="/app"><b>Upload a bill</b></a>, or <a href="/#playground">see one read on the home page</a>, free and without an account.</p>
+
+  <h2>How it works</h2>
+  <dl>
+    <dt>1. Upload</dt><dd>Choose the PDF in the <a href="/app">app</a>. Excel, Word and CSV bills work too.</dd>
+    <dt>2. Check</dt><dd>Lines where quantity times rate doesn't equal the amount are listed, along with totals that don't add up.</dd>
+    <dt>3. Download</dt><dd>Take the table as Excel or CSV, with real numbers you can price and sum.</dd>
+  </dl>
+
+  <h2>What you get for each line</h2>
+  <dl>
+    <dt>Item number</dt><dd>As printed in the bill, with the section it belongs to.</dd>
+    <dt>Description</dt><dd>One cell, even when the bill spreads it over several lines.</dd>
+    <dt>Unit, quantity, rate, amount</dt><dd>Separate columns, as numbers.</dd>
+  </dl>
+
+  <h2>After the bill is in Excel</h2>
+  <p>Read the supplier quotes the same way and compare them line by line, or check a quote against your bill to find missing items, different units and different quantities.</p>
+
+  <h2>Questions</h2>
+  <dl>
+    <dt>Can it read a scanned bill?</dt><dd>Clear printed scans can be read, and pages the reader is unsure about come back marked for review. A PDF made straight from Excel, Word or estimating software gives the best result.</dd>
+    <dt>What does it cost?</dt><dd>The first {FREE_TRIAL_PAGES} pages are free. After that it is ${PRICE_PER_PAGE} for each page read, with a smallest order of {MIN_PAGES} pages. There is no subscription.</dd>
+    <dt>Is my bill kept?</dt><dd>No. The file is read in memory and not saved. The table read from it is kept for up to 30 days, so sending the same file again is instant and free.</dd>
+    <dt>Can it compare two versions of a bill?</dt><dd>Yes. Give it the old and the new bill and it lists the lines that were added, removed or changed, with the total before and after.</dd>
+  </dl>
+
+  <footer>Read <a href="/trust">how we handle your files</a>, or go back to the <a href="/">home page</a>.</footer>
+</main>
+</body>
+</html>

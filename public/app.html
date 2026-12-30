@@ -1079,6 +1079,8 @@ async function capturePayPal(orderId) {
 }
 // Which ways to pay are on right now (public, no key needed): PayPal, and card checkout through Stripe.
 let payMethods = { paypal: false, stripe_card: false };
+// PayPal is set up but refuses this server: say so before anyone presses a button that can't work.
+let paypalDown = false;
 async function setupPayPal() {
   const key = keyInput.value.trim();
   if (!key || paypalLoaded) return;
@@ -1087,6 +1089,7 @@ async function setupPayPal() {
     if (!r.ok) return;
     const o = await r.json();
     payMethods = o.methods || payMethods;
+    paypalDown = o.paypal_ready === false && !!payMethods.paypal;
     paypalCfg = { enabled: true, min_pages: o.min_pages, price_per_page_usd: o.price_per_page_usd };
   } catch (e) { return; }
   if (!payMethods.paypal && !payMethods.stripe_card) return;
@@ -1098,6 +1101,10 @@ async function setupPayPal() {
   $("buy").style.display = "";
   $("buypages").min = paypalCfg.min_pages;
   showTotal();
+  if (paypalDown) {
+    $("pay-pp").disabled = true; $("pay-card").disabled = true;
+    payProblem({ code: "paypal_unavailable" }, paypalCfg.min_pages);
+  }
 }
 async function stripeCheckout(n) {
   const d = await keyPost("/v1/credits/checkout", { pages: n });

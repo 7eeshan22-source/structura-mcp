@@ -345,6 +345,23 @@ def create_app(services: Services | None = None) -> FastAPI:
         # What happens to an uploaded file: what is kept, for how long, and who sees it.
         return HTMLResponse(_render_public("trust.html"))
 
+    @app.get("/boq-pdf-to-excel", response_class=HTMLResponse, include_in_schema=False)
+    async def boq_guide() -> HTMLResponse:
+        # A plain-language page for people searching for a way to get a Bill of Quantities out of a PDF.
+        return HTMLResponse(_render_public("boq-pdf-to-excel.html"))
+
+    @app.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
+    async def robots() -> str:
+        base = get_services().settings.public_base_url.rstrip("/")
+        return f"User-agent: *\nAllow: /\nDisallow: /v1/\nDisallow: /admin/\nDisallow: /mcp\n\nSitemap: {base}/sitemap.xml\n"
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    async def sitemap() -> Response:
+        base = get_services().settings.public_base_url.rstrip("/")
+        urls = "".join(f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/boq-pdf-to-excel", "/trust"))
+        return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                        f"{urls}</urlset>\n", media_type="application/xml")
+
     @app.get("/llms.txt", response_class=PlainTextResponse, tags=["discovery"])
     async def llms_txt() -> str:
         return _render_public("llms.txt")
@@ -927,7 +944,9 @@ def create_app(services: Services | None = None) -> FastAPI:
         return {"price_per_page_usd": price, "min_pages": MIN_PAGES, "min_order_usd": round(MIN_PAGES * price, 2),
                 "free_trial_pages": svc.settings.free_trial_pages,
                 "methods": {"paypal": svc.paypal.enabled, "paypal_card": svc.paypal.enabled,
-                            "stripe_card": bool(svc.billing.gateway.enabled)}}
+                            "stripe_card": bool(svc.billing.gateway.enabled)},
+                # False when PayPal refuses this server's credentials, so a page can say so before anyone tries to pay.
+                "paypal_ready": await svc.paypal.ready()}
 
     @app.post("/v1/credits/checkout", tags=["billing"], summary="Create a Stripe Checkout link to buy page credits")
     async def credits_checkout(body: CheckoutRequest, account: Account = Depends(keyed_account),

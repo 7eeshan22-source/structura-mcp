@@ -91,6 +91,7 @@ class PayPalService:
         self.transport = transport
         self._token: tuple[str, float, str] | None = None  # (value, expires_at, cache key)
         self._credit_once = redis.register_script(CREDIT_LIVE_KEY_LUA)
+        self._ready: tuple[bool, float] | None = None  # (sign-in works, checked at)
 
     # -- configuration -------------------------------------------------------------
     @property
@@ -120,6 +121,22 @@ class PayPalService:
             "min_pages": MIN_PAGES,
             "max_pages": MAX_PAGES,
         }
+
+    async def ready(self) -> bool:
+        """Whether PayPal accepts this server's credentials. No payment is made; the answer is kept for ten
+        minutes (one minute after a refusal), so a public page can ask without calling PayPal every time."""
+        cfg = self.config
+        if cfg is None:
+            return False
+        if self._ready and time.time() - self._ready[1] < (600 if self._ready[0] else 60):
+            return self._ready[0]
+        try:
+            await self._access_token(cfg)
+            ok = True
+        except BillingError:
+            ok = False
+        self._ready = (ok, time.time())
+        return ok
 
     # -- HTTP --------------------------------------------------------------------------
     def _client(self) -> httpx.AsyncClient:

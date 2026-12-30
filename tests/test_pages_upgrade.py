@@ -27,3 +27,16 @@ def test_phone_menu_and_empty_summary_stay_hidden(env):  # noqa: F811  (pytest f
     # ".nav nav" sets display:flex, so the phone menu's own rule has to be at least as specific
     assert ".nav .mnav { display:none; }" in page
     assert ".pg-sum[hidden] { display:none; }" in page
+
+
+def test_search_engines_get_a_page_list_and_the_guide(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    robots = client.get("/robots.txt").text
+    assert "Sitemap: " in robots and "Disallow: /v1/" in robots
+    listing = client.get("/sitemap.xml")
+    assert listing.headers["content-type"].startswith("application/xml")
+    assert listing.text.count("<loc>") == 3 and "/boq-pdf-to-excel</loc>" in listing.text
+    for path in ("/", "/boq-pdf-to-excel", "/trust"):
+        page = client.get(path, headers={"accept": "text/html"}).text
+        assert 'rel="canonical"' in page and 'property="og:title"' in page and page.count("<h1") == 1, path
+        assert "{BASE_URL}" not in page and "{MIN_PAGES}" not in page and "{PRICE_PER_PAGE}" not in page, path

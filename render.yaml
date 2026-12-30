@@ -1,0 +1,28 @@
+# Runs StructuraMCP on Render's free plan, with its data in a free Upstash Redis.
+# In Render: New, Blueprint, choose this repository, then fill in the values marked "sync: false".
+# The free service sleeps after 15 minutes without visitors and takes about a minute to wake.
+services:
+  - type: web
+    name: structura-mcp
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: false
+    healthCheckPath: /healthz
+    envVars:
+      - key: WEB_CONCURRENCY
+        value: "1"          # the free plan has little memory
+      - key: STRUCTURA_IDLE_SLEEP
+        value: "true"       # no background loops, so Redis commands stay within the free allowance
+      - key: STRUCTURA_PUBLIC_BASE_URL
+        sync: false         # this service's own address, https://...onrender.com
+      - key: REDIS_URL
+        sync: false         # Upstash: the "TCP" address, starting with rediss://
+      - key: STRUCTURA_ADMIN_TOKEN
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
+        sync: false

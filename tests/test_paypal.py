@@ -347,3 +347,23 @@ def test_stripe_checkout_unchanged_when_stripe_missing_and_no_paypal(tmp_path, p
         resp = client.post("/v1/credits/checkout", json={"pages": 500}, headers=key["headers"])
         assert resp.status_code == 400 and resp.json()["error"]["code"] == "payments_unavailable"
     set_services(None)
+
+
+def test_options_say_whether_paypal_accepts_the_credentials(tmp_path, paypal, client):
+    assert client.get("/v1/credits/options").json()["paypal_ready"] is True
+    client.get("/v1/credits/options")
+    assert paypal.token_calls == 1  # the answer is kept, PayPal isn't asked on every page view
+
+    class Refusing(FakePayPal):
+        def handle(self, request):
+            self.token_calls += 1
+            return httpx.Response(401, json={"error": "invalid_client"})
+
+    refusing = Refusing()
+    with _client(tmp_path, refusing) as c:
+        options = c.get("/v1/credits/options").json()
+        assert options["paypal_ready"] is False and options["methods"]["paypal"] is True
+        c.get("/v1/credits/options")
+        assert refusing.token_calls == 1
+    with _client(tmp_path, paypal, env={}) as c:
+        assert c.get("/v1/credits/options").json()["paypal_ready"] is False

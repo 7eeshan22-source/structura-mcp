@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#2a4a9a">
 <title>StructuraMCP: read and check Bills of Quantities, quotes, invoices and drawings</title>
 <meta name="description" content="Turn Bills of Quantities, supplier quotes, invoices, spec sheets and drawings into checked Excel, CSV or JSON. Compare bill revisions and quotes. REST API and MCP server. {FREE_TRIAL_PAGES} free pages, then ${PRICE_PER_PAGE} per page.">
+<link rel="canonical" href="{BASE_URL}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StructuraMCP">
+<meta property="og:title" content="StructuraMCP: Bills of Quantities, quotes and invoices into Excel">
+<meta property="og:description" content="Turn construction PDFs into checked Excel, CSV or JSON. {FREE_TRIAL_PAGES} free pages to start.">
+<meta property="og:url" content="{BASE_URL}/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"StructuraMCP","url":"{BASE_URL}/","applicationCategory":"BusinessApplication","operatingSystem":"Any","description":"Reads Bills of Quantities, supplier quotes, invoices and spec sheets into checked Excel, CSV or JSON.","offers":{"@type":"Offer","price":"{PRICE_PER_PAGE}","priceCurrency":"USD","description":"Per page, after {FREE_TRIAL_PAGES} free pages"}}</script>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -976,7 +984,8 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
 <footer>
   <div class="wrap">
     <p class="thanks">Thank you for your business.</p>
-    <span>StructuraMCP is open source under AGPL-3.0. <a href="/trust">How we handle your files</a></span>
+    <span>StructuraMCP is open source under AGPL-3.0. <a href="/boq-pdf-to-excel">Bill of Quantities PDF to Excel</a>, <a href="/trust">how we handle your files</a></span>
+    <span>Also from 7ee Studio: <a href="https://statement2sheet.pages.dev/">Statement2Sheet</a>, bank statement PDFs to Excel in your browser</span>
     <span>For agents and developers: <a href="/llms.txt">llms.txt</a>, <a href="/docs">API docs</a>, <a href="/openapi.json">OpenAPI</a>, <a href="/.well-known/mcp.json">MCP manifest</a></span>
     <span>Listed on <a href="https://glama.ai/mcp/connectors/io.github.7eeeshan/structura-mcp">Glama</a> and the official MCP Registry</span>
   </div>
@@ -1092,6 +1101,10 @@ let PAY = { paypal: true, stripe_card: false };
 fetch("/v1/credits/options").then((r) => r.ok ? r.json() : null).then((d) => {
   if (!d || !d.methods) return;
   PAY = d.methods;
+  if (d.paypal_ready === false && PAY.paypal) {  // PayPal refuses this server: say so before anyone presses
+    $("buy-btn").disabled = true; $("buy-card").disabled = true;
+    payProblem({ code: "paypal_unavailable" }, $("buy-key").value, MIN);
+  }
   if (!PAY.paypal && PAY.stripe_card) {
     $("buy-btn").hidden = true;
     $("buy-card").lastChild.textContent = "Pay by debit or credit card";
