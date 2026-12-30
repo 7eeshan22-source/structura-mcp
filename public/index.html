@@ -1100,8 +1100,11 @@ $("buy-key").value = localStorage.getItem("structura_key") || "";
 let PAY = { paypal: true, stripe_card: false };
 fetch("/v1/credits/options").then((r) => r.ok ? r.json() : null).then((d) => {
   if (!d || !d.methods) return;
-  PAY = d.methods;
-  if (d.paypal_ready === false && PAY.paypal) {  // PayPal refuses this server: say so before anyone presses
+  // Only offer what works right now; with neither working, say so before anyone presses.
+  const pp = d.methods.paypal && d.paypal_ready !== false, st = d.methods.stripe_card && d.stripe_ready !== false;
+  const down = !pp && !st && (d.methods.paypal || d.methods.stripe_card);
+  PAY = { paypal: pp || down, stripe_card: st };
+  if (down) {
     $("buy-btn").disabled = true; $("buy-card").disabled = true;
     payProblem({ code: "paypal_unavailable" }, $("buy-key").value, MIN);
   }
@@ -1118,7 +1121,7 @@ function payProblem(e, key, pages) {
   box.className = "msg"; box.textContent = "";
   const div = document.createElement("div"); div.className = "payproblem"; div.setAttribute("role", "alert");
   const head = document.createElement("b");
-  head.textContent = e.code === "paypal_unavailable" ? "PayPal checkout isn't available right now." : "The payment service didn't answer.";
+  head.textContent = e.code === "paypal_unavailable" ? "Checkout isn't available right now." : "The payment service didn't answer.";
   const p = document.createElement("span");
   const canStripe = PAY.stripe_card || (e.data && e.data.alternatives && e.data.alternatives.length);
   p.textContent = "No money was taken. " + (canStripe ? "You can pay by card instead." : "Please try again in a little while. Your key and pages are safe.");

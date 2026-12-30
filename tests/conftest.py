@@ -47,6 +47,9 @@ class FakeGateway:
         self.meter_events: list[tuple[str, int, str, int]] = []
         self.intents: dict[str, dict[str, Any]] = {}
 
+    async def ready(self) -> bool:
+        return bool(self.enabled)
+
     async def verify_payment_intent(self, pi_id: str) -> dict[str, Any]:
         if pi_id not in self.intents:
             raise RuntimeError("no such payment intent")

@@ -1089,7 +1089,10 @@ async function setupPayPal() {
     if (!r.ok) return;
     const o = await r.json();
     payMethods = o.methods || payMethods;
-    paypalDown = o.paypal_ready === false && !!payMethods.paypal;
+    // Only offer what works right now; with neither working, say so.
+    const pp = payMethods.paypal && o.paypal_ready !== false, st = payMethods.stripe_card && o.stripe_ready !== false;
+    paypalDown = !pp && !st && !!(payMethods.paypal || payMethods.stripe_card);
+    payMethods = { paypal: pp || paypalDown, stripe_card: st };
     paypalCfg = { enabled: true, min_pages: o.min_pages, price_per_page_usd: o.price_per_page_usd };
   } catch (e) { return; }
   if (!payMethods.paypal && !payMethods.stripe_card) return;
@@ -1117,7 +1120,7 @@ function payProblem(e, n) {
   const box = $("buymsg"); box.className = "msg"; box.textContent = "";
   const div = document.createElement("div"); div.className = "payproblem"; div.setAttribute("role", "alert");
   const head = document.createElement("b");
-  head.textContent = e.code === "paypal_unavailable" ? "PayPal checkout isn't available right now." : "The payment service didn't answer.";
+  head.textContent = e.code === "paypal_unavailable" ? "Checkout isn't available right now." : "The payment service didn't answer.";
   const p = document.createElement("span");
   const canStripe = payMethods.stripe_card || ((e.data || {}).alternatives || []).length > 0;
   p.textContent = "No money was taken. " + (canStripe ? "You can pay by card instead." : "Please try again in a little while. Your key and pages are safe.");

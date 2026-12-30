@@ -204,10 +204,33 @@ class StripeGateway:
 
         self.settings = settings
         self.client = stripe.StripeClient(settings.stripe_secret_key) if settings.stripe_secret_key else None
+        self._ready: tuple[bool, float] | None = None  # (key works for real payments, checked at)
 
     @property
     def enabled(self) -> bool:
         return self.client is not None
+
+    async def ready(self) -> bool:
+        """Whether Stripe accepts this server's key for real payments: a refused or test-mode key can't take
+        money. Nothing is charged; the answer is kept for ten minutes (one minute after a refusal)."""
+        if not self.client:
+            return False
+        if self._ready and time.time() - self._ready[1] < (600 if self._ready[0] else 60):
+            return self._ready[0]
+        import stripe
+
+        try:
+            balance = await asyncio.to_thread(self.client.v1.balance.retrieve)
+            ok = bool(balance.livemode)
+            if not ok:
+                logger.warning("stripe key is in test mode: card checkout can't take real payments")
+        except stripe.PermissionError:
+            ok = True  # a restricted key that may still create checkouts
+        except stripe.StripeError as exc:
+            logger.warning("stripe key check failed: %s", type(exc).__name__)
+            ok = False
+        self._ready = (ok, time.time())
+        return ok
 
     async def verify_payment_intent(self, pi_id: str) -> dict[str, Any]:
         if not self.client:

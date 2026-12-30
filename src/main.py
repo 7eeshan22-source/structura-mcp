@@ -945,8 +945,9 @@ def create_app(services: Services | None = None) -> FastAPI:
                 "free_trial_pages": svc.settings.free_trial_pages,
                 "methods": {"paypal": svc.paypal.enabled, "paypal_card": svc.paypal.enabled,
                             "stripe_card": bool(svc.billing.gateway.enabled)},
-                # False when PayPal refuses this server's credentials, so a page can say so before anyone tries to pay.
-                "paypal_ready": await svc.paypal.ready()}
+                # False when the provider refuses this server's credentials (or the Stripe key is a test key),
+                # so a page can offer the way that works, or say so before anyone tries to pay.
+                "paypal_ready": await svc.paypal.ready(), "stripe_ready": await svc.billing.gateway.ready()}
 
     @app.post("/v1/credits/checkout", tags=["billing"], summary="Create a Stripe Checkout link to buy page credits")
     async def credits_checkout(body: CheckoutRequest, account: Account = Depends(keyed_account),

@@ -367,3 +367,25 @@ def test_options_say_whether_paypal_accepts_the_credentials(tmp_path, paypal, cl
         assert refusing.token_calls == 1
     with _client(tmp_path, paypal, env={}) as c:
         assert c.get("/v1/credits/options").json()["paypal_ready"] is False
+
+
+@pytest.mark.parametrize("answer, expected", [("live", True), ("test", False), ("refused", False)])
+async def test_stripe_ready_only_with_a_working_live_key(tmp_path, answer, expected):
+    import stripe
+    from types import SimpleNamespace
+
+    from src.billing.metering import StripeGateway
+
+    calls = []
+
+    def retrieve():
+        calls.append(1)
+        if answer == "refused":
+            raise stripe.AuthenticationError("Invalid API Key provided")
+        return SimpleNamespace(livemode=answer == "live")
+
+    gateway = StripeGateway(_settings(tmp_path))
+    assert await gateway.ready() is False  # no key at all
+    gateway.client = SimpleNamespace(v1=SimpleNamespace(balance=SimpleNamespace(retrieve=retrieve)))
+    assert await gateway.ready() is expected
+    assert await gateway.ready() is expected and len(calls) == 1
