@@ -41,7 +41,7 @@ from src.extractors.pipeline import PIPELINE_VERSION
 from src.idle import IdleMiddleware, IdleTracker, make_idle_hook
 from src.mcp_tools import TOOL_NAMES, mcp
 from src.schemas import resolve_schema, schema_catalog
-from src.services import Services, get_services, run_parse, run_takeoff
+from src.services import Services, get_services, run_parse, run_takeoff, run_try
 
 logger = logging.getLogger("structura")
 ROOT = Path(__file__).resolve().parent.parent
@@ -440,6 +440,14 @@ def create_app(services: Services | None = None) -> FastAPI:
         data = await as_pdf(data, file.filename, file.content_type)
         result = await run_parse(svc, data, schema_name, account, output_format, allow_llm)
         return _respond(result, output_format)
+
+    @app.post("/v1/try", tags=["parse"], summary="Read one small file of your own without a key (up to 3 pages, twice a day)")
+    async def try_file(request: Request, file: UploadFile = File(...), schema_name: str = Form("boq", alias="schema"),
+                       svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        data = await file.read(svc.settings.try_max_mb * 1024 * 1024 + 1)
+        check_size(data, svc.settings)
+        data = await as_pdf(data, file.filename, file.content_type)
+        return await run_try(svc, data, schema_name, request.client.host if request.client else "unknown")
 
     @app.post("/v1/takeoff", tags=["takeoff"],
               summary="Measure a vector drawing PDF: rooms, areas, lengths, symbol counts and tags")

@@ -674,7 +674,7 @@
         <div class="pg-actions">
           <button type="button" class="btn light small" id="pg-xlsx" disabled>Download Excel</button>
           <button type="button" class="btn light small" id="pg-curl">Copy the API call</button>
-          <a class="btn small mark" href="#start">Read your own files: {FREE_TRIAL_PAGES} pages free</a>
+          <a class="btn small mark" href="/app">Read your own file now, no sign-up</a>
         </div>
       </div>
     </div>
@@ -964,7 +964,7 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
 <section id="faq">
   <div class="wrap">
     <h2>Questions</h2>
-    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">Try a sample</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. Your own files need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
+    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">Try a sample</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. You can also <a href="/app">read one of your own files</a> of up to 3 pages, twice a day, with no key. Longer files, scans, drawings and batches need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
     <details><summary>Can I send many files and be told when they're done?</summary><p>Yes. Send up to 20 files in one background job. You get a job number at once, and when the job ends we send a signed message to your web address with each file's result. One bad file doesn't stop the others, and you pay only for the pages read.</p></details>
     <details><summary>Which documents can it read?</summary><p>Bills of Quantities, supplier quotations, purchase orders, delivery notes, invoices and tax invoices, technical data sheets, CAD and scanned floor plans for takeoff, and Bluebeam or Acrobat markups.</p></details>
     <details><summary>Which file types can I send?</summary><p>PDF, Excel (.xlsx), Word (.docx), CSV and TSV, and pictures (JPEG, PNG, TIFF, GIF, BMP, WebP). Excel, Word and CSV files are read directly, without AI. Photos and scans need the AI reader. Drawing takeoff works on PDF drawings.</p></details>
@@ -1044,7 +1044,7 @@ $("signup").addEventListener("submit", async (ev) => {
     $("key").textContent = d.api_key;
     $("keybox").style.display = "block";
     $("buy-key").value = d.api_key;
-    localStorage.setItem("structura_key", d.api_key);
+    rememberKey(d.api_key, false);
     say(msg, "Done. You have " + (d.credits_pages ?? "{FREE_TRIAL_PAGES}") + " free pages.", "ok");
   } catch (e) { say(msg, e.message, "err"); }
   btn.disabled = false;
@@ -1055,7 +1055,7 @@ function showKey(d, note) {
   $("key").textContent = d.api_key;
   $("keybox").style.display = "block";
   $("buy-key").value = d.api_key;
-  localStorage.setItem("structura_key", d.api_key);
+  rememberKey(d.api_key, false);
   say($("signup-msg"), note, "ok");
 }
 (async () => {
@@ -1081,6 +1081,7 @@ function showKey(d, note) {
 })();
 
 $("copy-key").addEventListener("click", async () => {
+  localStorage.setItem("structura_key_saved", "1");
   const msg = $("signup-msg");
   try { await navigator.clipboard.writeText($("key").textContent); say(msg, "Key copied.", "ok"); }
   catch (e) { say(msg, "Select the key above and copy it.", "err"); }
@@ -1096,6 +1097,16 @@ $("download-key").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
+// Signed out after 30 minutes without use, as on /app. A key that was never copied or typed in is kept.
+if (localStorage.getItem("structura_key_saved") === "1" && Number(localStorage.getItem("structura_seen")) > 0
+    && Date.now() - Number(localStorage.getItem("structura_seen")) > 30 * 60 * 1000)
+  for (const k of ["structura_key", "structura_key_saved", "structura_seen"]) localStorage.removeItem(k);
+function rememberKey(key, typed) {
+  if (typed) localStorage.setItem("structura_key_saved", "1");
+  else localStorage.removeItem("structura_key_saved");
+  localStorage.setItem("structura_key", key);
+  localStorage.setItem("structura_seen", String(Date.now()));
+}
 $("buy-key").value = localStorage.getItem("structura_key") || "";
 // Which ways to pay are on right now (public). With PayPal off and Stripe on, the card button goes to Stripe.
 let PAY = { paypal: true, stripe_card: false };
@@ -1153,7 +1164,7 @@ $("buy").addEventListener("submit", async (ev) => {
     // /app finishes a PayPal payment when the buyer comes back.
     try {
       const d = await post("/v1/credits/paypal/order", { pages, method }, key);
-      localStorage.setItem("structura_key", key);
+      rememberKey(key, true);
       window.location.href = d.approve_url;
       return;
     } catch (e) {
@@ -1170,7 +1181,7 @@ $("buy").addEventListener("submit", async (ev) => {
 // Card checkout through Stripe: used when PayPal is off, or refused and the buyer picks card instead.
 async function stripeCheckout(key, pages) {
   const d = await post("/v1/credits/checkout", { pages }, key);
-  localStorage.setItem("structura_key", key);
+  rememberKey(key, true);
   window.location.href = d.checkout_url;
 }
 

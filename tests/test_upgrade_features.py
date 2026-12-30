@@ -396,3 +396,50 @@ async def test_mcp_sample_tool_needs_no_key(services):
         out = await c.call_tool("read_sample_document", {"name": "invoice"})
     data = out.structured_content or json.loads(out.content[0].text)
     assert data["document"]["invoice_number"] == "NBS-2026-1182" and data["billing"]["pages_charged"] == 0
+
+
+# -- one file of your own, without a key ----------------------------------------------------
+def try_file(client: TestClient, data: bytes, schema: str = "boq", name: str = "bill.pdf") -> Any:
+    return client.post("/v1/try", files={"file": (name, data, "application/pdf")}, data={"schema": schema})
+
+
+def test_a_visitor_can_read_one_small_file_without_a_key(env):
+    _, client = env
+    resp = try_file(client, samples.sample_pdf("boq"))
+    assert resp.status_code == 200, resp.text
+    result = resp.json()
+    assert len(result["document"]["items"]) == 6
+    assert result["billing"] == {"pages_charged": 0, "amount_usd": 0.0, "free_try": True}
+
+
+def test_the_free_try_is_limited_per_day_and_points_to_a_key(env):
+    svc, client = env
+    for _ in range(svc.settings.try_per_ip_per_day):
+        assert try_file(client, samples.sample_pdf("boq")).status_code == 200
+    resp = try_file(client, samples.sample_pdf("boq"))
+    assert resp.status_code == 429
+    assert resp.json()["error"]["code"] == "try_limit_reached" and resp.json()["error"]["needs_key"] is True
+
+
+def test_the_free_try_refuses_long_files_before_counting(env):
+    svc, client = env
+    svc.settings.try_max_pages = 0
+    resp = try_file(client, samples.sample_pdf("boq"))
+    assert resp.status_code == 402 and resp.json()["error"]["needs_key"] is True
+    svc.settings.try_max_pages = 3
+    assert try_file(client, samples.sample_pdf("boq")).status_code == 200
+
+
+def test_the_free_try_never_uses_the_paid_reader(env):
+    svc, client = env
+    before = len(svc.pipeline.llm.calls) if svc.pipeline.llm else 0
+    try_file(client, samples.sample_pdf("invoice"), "invoice")
+    assert (len(svc.pipeline.llm.calls) if svc.pipeline.llm else 0) == before
+
+
+def test_the_app_page_opens_without_a_key_and_signs_out_when_idle(env):
+    _, client = env
+    page = client.get("/app").text
+    assert "Try one of your own files now. No sign-up." in page
+    assert 'id="signout"' in page and "30 * 60 * 1000" in page
+    assert "Enter your access key first.\", \"err\"" not in page

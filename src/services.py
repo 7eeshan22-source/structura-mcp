@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from redis.asyncio import Redis
 
 from src.billing.google_auth import GoogleAuth
-from src.billing.guardrails import Guardrails
+from src.billing.guardrails import PREFIX, Guardrails
 from src.billing.metering import Account, BillingService, StripeGateway, StripeReporter
 from src.billing.paypal import PayPalService
 from src.config import Settings, get_settings
@@ -134,6 +135,41 @@ async def run_parse(services: Services, pdf: bytes, schema: str, account: Accoun
         "repeat_within_24h_free": charge.free,
         "credit_balance_pages": charge.balance_after,
     }
+    return result
+
+
+async def run_try(services: Services, pdf: bytes, schema: str, client_ip: str) -> dict[str, Any]:
+    """Read one small file without a key. Counted per visitor and per day; deterministic reader only."""
+    settings = services.settings
+    spec = resolve_schema(schema)
+    if spec is None:
+        raise AgentError("unsupported_schema", f"Unknown schema '{schema}'.",
+                         "Use one of valid_schemas.", **schema_suggestion(schema))
+    if len(pdf) > settings.try_max_mb * 1024 * 1024:
+        raise AgentError("file_too_large", f"Without a key, files can be up to {settings.try_max_mb} MB.",
+                         "Get a free key for bigger files.", status=413, needs_key=True)
+    try:
+        pages = count_pages(pdf, settings)
+    except ExtractionError as exc:
+        raise AgentError(exc.code, exc.message, exc.hint) from exc
+    if pages > settings.try_max_pages:
+        raise AgentError("needs_key", f"This file has {pages} pages. Without a key, up to {settings.try_max_pages} pages can be read.",
+                         "Get a free key to read it.", status=402, needs_key=True, pages=pages)
+    day = datetime.now(UTC).strftime("%Y%m%d")
+    for key, limit in ((f"{PREFIX}try:ip:{day}:{client_ip}", settings.try_per_ip_per_day),
+                       (f"{PREFIX}try:all:{day}", settings.try_global_per_day)):
+        used = await services.redis.incr(key)
+        if used == 1:
+            await services.redis.expire(key, 60 * 60 * 26)
+        if used > limit:
+            raise AgentError("try_limit_reached", "That was today's free try without a key.",
+                             "Get a free key to keep reading.", status=429, needs_key=True)
+    try:
+        outcome = await services.pipeline.parse(pdf, spec.name, key_id=None, allow_llm=False)
+    except ExtractionError as exc:
+        raise AgentError(exc.code, exc.message, exc.hint) from exc
+    result = result_payload(outcome, spec.name, "json")
+    result["billing"] = {"pages_charged": 0, "amount_usd": 0.0, "free_try": True}
     return result
 
 
