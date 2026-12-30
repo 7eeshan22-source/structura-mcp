@@ -371,8 +371,9 @@ def test_options_say_whether_paypal_accepts_the_credentials(tmp_path, paypal, cl
 
 @pytest.mark.parametrize("answer, expected", [("live", True), ("test", False), ("refused", False)])
 async def test_stripe_ready_only_with_a_working_live_key(tmp_path, answer, expected):
-    import stripe
     from types import SimpleNamespace
+
+    import stripe
 
     from src.billing.metering import StripeGateway
 
