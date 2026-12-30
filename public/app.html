@@ -910,7 +910,7 @@ $("go").onclick = async () => {
   $("go").disabled = true;
   $("queue").innerHTML = "";
   const lines = files.map(f => queueLine("Waiting: " + f.name));
-  let done = 0, failed = 0, stopped = false, next = 0;
+  let done = 0, failed = 0, stopped = false, asked = false, next = 0;
   // Read three files at a time (drawings one at a time); each result shows as soon as it is ready.
   const readOneFile = async (i) => {
     const file = files[i];
@@ -934,7 +934,7 @@ $("go").onclick = async () => {
     } catch (e) {
       failed++;
       lines[i].textContent = file.name + ": " + e.message; lines[i].className = "err";
-      if (e.needsKey) askForKey(e.message);
+      if (e.needsKey) { asked = true; askForKey(e.message); }
       if (e.noPages) {
         stopped = true;
         $("buy").style.display = "";
@@ -948,7 +948,7 @@ $("go").onclick = async () => {
   const skipped = files.length - done - failed;
   busy = false;
   store("structura_seen", String(Date.now()));
-  if (key || done) setMsg(`Done: ${done} of ${files.length} file${files.length === 1 ? "" : "s"} read`
+  if (!asked) setMsg(`Done: ${done} of ${files.length} file${files.length === 1 ? "" : "s"} read`
          + (failed ? `, ${failed} with a problem (see the list below)` : "")
          + (skipped ? `, ${skipped} not read yet` : "") + ".", failed ? "warn" : "ok");
   $("go").disabled = false;
