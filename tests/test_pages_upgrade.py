@@ -3,6 +3,8 @@ message when PayPal refuses."""
 
 from __future__ import annotations
 
+import re
+
 from tests.test_upgrade_features import _public_hosts, env, receiver  # noqa: F401  (fixtures)
 
 
@@ -46,3 +48,18 @@ def test_hidden_buttons_really_are_hidden(env):  # noqa: F811  (pytest fixture)
     _, client = env
     for path in ("/", "/app"):  # ".btn" sets display, which would otherwise win over the hidden attribute
         assert "[hidden] { display:none !important; }" in client.get(path, headers={"accept": "text/html"}).text
+
+
+def test_paypal_is_named_only_where_it_can_be_hidden(env):  # noqa: F811  (pytest fixture)
+    """Until the page knows PayPal works, no visible sentence promises it."""
+    _, client = env
+    for path in ("/", "/app"):
+        page = client.get(path, headers={"accept": "text/html"}).text
+        body = page[page.index("<body"):]
+        body = re.sub(r"<script.*?</script>", "", body, flags=re.S)
+        body = re.sub(r'<(g|b|span) data-pay="paypal" hidden>.*?</\1>', "", body, flags=re.S)
+        body = re.sub(r'<button[^>]*(?:pay-pp|buy-btn).*?</button>', "", body, flags=re.S)  # hidden by the script
+        body = re.sub(r'<p[^>]*payfine.*?</p>', "", body, flags=re.S)  # rewritten by the script
+        assert "PayPal" not in body, path
+        assert 'data-pay="card"' in page and "showPayWords(!!pp)" in page
+    assert "Stripe for cards" in client.get("/trust").text

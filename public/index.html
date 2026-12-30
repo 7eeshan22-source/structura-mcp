@@ -636,7 +636,7 @@
     </div>
     <h3 class="duosub">Pay and keep your pages</h3>
     <div class="duotools two">
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pay with a card or with PayPal" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></svg></span><figcaption><b>Card or PayPal</b>No PayPal account needed</figcaption></figure>
+      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><figcaption><span data-pay="card"><b>Pay by card</b>On a secure checkout page</span><span data-pay="paypal" hidden><b>Card or PayPal</b>No PayPal account needed</span></figcaption></figure>
       <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span><figcaption><b>Lost your key?</b>Sign in with Google, keep your pages</figcaption></figure>
     </div>
   </div>
@@ -824,7 +824,7 @@
   <div class="wallpaper" aria-hidden="true"><span style="top:14%;right:-2%">per page</span><span style="bottom:2%;left:-2%">no subscription</span></div>
   <div class="wrap">
     <h2>Pay for the pages you read. Nothing else.</h2>
-    <p class="intro">Start with {FREE_TRIAL_PAGES} free pages. After that, buy pages when you need them with PayPal or a debit or credit card. No subscription.</p>
+    <p class="intro">Start with {FREE_TRIAL_PAGES} free pages. After that, buy pages when you need them with <span data-pay="paypal" hidden>PayPal or </span>a debit or credit card. No subscription.</p>
     <div class="price">
       <p class="paid-stamp" aria-hidden="true">No subscription</p>
       <div>
@@ -977,7 +977,7 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
     <details><summary>Can I read many files at once?</summary><p>Yes. Drop up to 500 files in the app. If one file has a problem, the others still get read, and you can download them all in one Excel workbook with a summary sheet.</p></details>
     <details><summary>How do I see how many pages I have left?</summary><p>The app shows your pages left, the pages used and money spent this month, and the last six months. The API has the same at /v1/usage and /v1/usage/history.</p></details>
     <details><summary>Can my AI agent use it?</summary><p>Yes. Add the MCP server to Claude, Cursor, VS Code or any MCP client, with your key in the Authorization header. Comparing revisions and checking quotes are tools the agent can call.</p></details>
-    <details><summary>How do I pay?</summary><p>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account. Your pages are added as soon as the payment completes. If PayPal is having trouble, the page says so plainly and offers card checkout instead where it's available. Nothing is charged until you confirm on the checkout page.</p></details>
+    <details><summary>How do I pay?</summary><p><span data-pay="card">Pay by debit or credit card on Stripe's secure checkout page.</span><span data-pay="paypal" hidden>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account.</span> Your pages are added as soon as the payment completes. If payment isn't working, the page says so plainly. Nothing is charged until you confirm on the checkout page.</p></details>
     <details><summary>I lost my key. What now?</summary><p id="faq-lost">Keys can't be recovered, because only you hold them. Download the key file when you sign up and keep it somewhere safe.</p></details>
   </div>
 </section>
@@ -1099,12 +1099,15 @@ $("download-key").addEventListener("click", () => {
 $("buy-key").value = localStorage.getItem("structura_key") || "";
 // Which ways to pay are on right now (public). With PayPal off and Stripe on, the card button goes to Stripe.
 let PAY = { paypal: true, stripe_card: false };
+// PayPal is named on the page only while it really works; the plain card wording is the default.
+const showPayWords = (paypal) => document.querySelectorAll("[data-pay]").forEach((el) => el.toggleAttribute("hidden", (el.dataset.pay === "paypal") !== paypal));
 fetch("/v1/credits/options").then((r) => r.ok ? r.json() : null).then((d) => {
   if (!d || !d.methods) return;
   // Only offer what works right now; with neither working, say so before anyone presses.
   const pp = d.methods.paypal && d.paypal_ready !== false, st = d.methods.stripe_card && d.stripe_ready !== false;
   const down = !pp && !st && (d.methods.paypal || d.methods.stripe_card);
   PAY = { paypal: pp || down, stripe_card: st };
+  showPayWords(!!pp);
   if (down) {
     $("buy-btn").disabled = true; $("buy-card").disabled = true;
     payProblem({ code: "paypal_unavailable" }, $("buy-key").value, MIN);

@@ -384,7 +384,7 @@
 
   <div id="buy" class="panel" style="display:none">
     <h2>Buy pages</h2>
-    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pay with a card or with PayPal" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></svg></span><p class="muted"><b>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
+    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><p class="muted"><b data-pay="card">Pay by card.</b><b data-pay="paypal" hidden>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
     <div class="row">
       <label style="flex:0 1 200px">Pages
         <input id="buypages" type="number" min="1" step="1" value="{MIN_PAGES}">
@@ -1082,6 +1082,8 @@ async function capturePayPal(orderId) {
 let payMethods = { paypal: false, stripe_card: false };
 // PayPal is set up but refuses this server: say so before anyone presses a button that can't work.
 let paypalDown = false;
+// PayPal is named on the page only while it really works; the plain card wording is the default.
+const showPayWords = (paypal) => document.querySelectorAll("[data-pay]").forEach((el) => el.toggleAttribute("hidden", (el.dataset.pay === "paypal") !== paypal));
 async function setupPayPal() {
   const key = keyInput.value.trim();
   if (!key || paypalLoaded) return;
@@ -1094,6 +1096,7 @@ async function setupPayPal() {
     const pp = payMethods.paypal && o.paypal_ready !== false, st = payMethods.stripe_card && o.stripe_ready !== false;
     paypalDown = !pp && !st && !!(payMethods.paypal || payMethods.stripe_card);
     payMethods = { paypal: pp || paypalDown, stripe_card: st };
+    showPayWords(!!pp);
     paypalCfg = { enabled: true, min_pages: o.min_pages, price_per_page_usd: o.price_per_page_usd };
   } catch (e) { return; }
   if (!payMethods.paypal && !payMethods.stripe_card) return;
