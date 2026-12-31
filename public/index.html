@@ -408,7 +408,7 @@
     html { scroll-behavior:auto; }
   }
   @media (max-width:980px) {
-    .hero > .wrap:not(.inv-head), .split, .price { grid-template-columns:1fr; }
+    .hero > .wrap:not(.inv-head), .split, .price { grid-template-columns:minmax(0, 1fr); }
     .price > div + div { border-left:0; border-top:1.5px solid var(--form); }
     .stage { height:420px; }
     .nav nav { display:none; }
