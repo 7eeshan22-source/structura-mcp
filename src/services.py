@@ -162,7 +162,7 @@ async def run_try(services: Services, pdf: bytes, schema: str, client_ip: str) -
         if used == 1:
             await services.redis.expire(key, 60 * 60 * 26)
         if used > limit:
-            raise AgentError("try_limit_reached", "That was today's free try without a key.",
+            raise AgentError("try_limit_reached", "You've used today's free reads without a key.",
                              "Get a free key to keep reading.", status=429, needs_key=True)
     try:
         outcome = await services.pipeline.parse(pdf, spec.name, key_id=None, allow_llm=False)

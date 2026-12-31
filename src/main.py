@@ -458,7 +458,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         result = await run_parse(svc, data, schema_name, account, output_format, allow_llm)
         return _respond(result, output_format)
 
-    @app.post("/v1/try", tags=["parse"], summary="Read one small file of your own without a key (up to 3 pages, twice a day)")
+    @app.post("/v1/try", tags=["parse"], summary="Read one small file of your own without a key (up to 3 pages, three times a day)")
     async def try_file(request: Request, file: UploadFile = File(...), schema_name: str = Form("boq", alias="schema"),
                        svc: Services = Depends(services_dep)) -> dict[str, Any]:
         data = await file.read(svc.settings.try_max_mb * 1024 * 1024 + 1)
@@ -914,6 +914,12 @@ def create_app(services: Services | None = None) -> FastAPI:
                                    "Buy more pages with POST /v1/credits/checkout or "
                                    "POST /v1/credits/paypal/order."}
 
+    @app.post("/v1/keys/buyer", tags=["billing"], summary="An empty key to buy pages on, without an email (no free pages)")
+    async def buyer_key(request: Request, svc: Services = Depends(services_dep)) -> dict[str, Any]:
+        created = await svc.billing.buyer_key(request.client.host if request.client else "unknown")
+        return {**created, "next": "Save this key now: it is shown once and will hold the pages you buy. "
+                                   "Then POST /v1/credits/checkout with it."}
+
     @app.get("/v1/auth/config", tags=["billing"], summary="Which sign-in options this server offers (public)")
     async def auth_config(svc: Services = Depends(services_dep)) -> dict[str, Any]:
         return svc.google.public_config()
@@ -1037,7 +1043,9 @@ def create_app(services: Services | None = None) -> FastAPI:
             return HTMLResponse(f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>StructuraMCP</title>"
                                 f"<meta name='viewport' content='width=device-width, initial-scale=1'></head>"
                                 f"<body style='font-family:system-ui;max-width:560px;margin:80px auto;padding:0 24px'>"
-                                f"<h1>Thank you</h1><p>{status}</p><p><a href='/'>Back to StructuraMCP</a></p></body></html>")
+                                f"<h1>Thank you</h1><p>{status}</p><p>Your pages are on the key you paid with. This browser remembers it, so you can start now.</p>"
+                                f"<p><a href='/app' style='display:inline-block;background:#ffd23f;color:#18202c;font-weight:700;padding:14px 24px;border-radius:4px;text-decoration:none'>Read your files</a></p>"
+                                f"<p>A question? <a href='mailto:7eeshan.22@gmail.com?subject=StructuraMCP'>7eeshan.22@gmail.com</a></p></body></html>")
         return {"status": status}
 
     @app.post("/billing/stripe/webhook", tags=["billing"], include_in_schema=False)

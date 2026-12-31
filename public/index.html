@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2a4a9a">
-<title>StructuraMCP: read and check Bills of Quantities, quotes, invoices and drawings</title>
+<title>BOQ, quote and invoice PDF to Excel, with every sum checked | StructuraMCP</title>
 <meta name="description" content="Turn Bills of Quantities, supplier quotes, invoices, spec sheets and drawings into checked Excel, CSV or JSON. Compare bill revisions and quotes. REST API and MCP server. {FREE_TRIAL_PAGES} free pages, then ${PRICE_PER_PAGE} per page.">
 <link rel="canonical" href="{BASE_URL}/">
 <meta property="og:type" content="website">
@@ -100,6 +100,22 @@
   .ledger p { margin:0; white-space:nowrap; font:400 clamp(34px,4.8vw,70px)/1.25 var(--mono); color:rgba(42,74,154,.045); transform:rotate(-2deg) translateX(-3%); }
   .ledger p:nth-child(even) { transform:rotate(-2deg) translateX(-11%); }
   .ledger p b { font-weight:400; color:rgba(196,48,42,.08); }
+
+  /* The first screen: site-sign blue and yellow, one clear thing to press */
+  .hero { background:radial-gradient(760px 420px at 82% 12%, #2b45e6 0, transparent 66%), #101a55; color:#fff; padding-top:58px; }
+  .hero h1 { color:#fff; font:800 clamp(42px,6.3vw,84px)/.94 var(--text); font-stretch:76%; letter-spacing:-.02em; max-width:9.5em; margin-bottom:22px; }
+  .hero .lead { color:#e4e8ff; font-size:clamp(18px,1.6vw,21px); }
+  .hero .fine { color:#e4e8ff; font-size:15px; } .hero .fine a { color:#fff; font-weight:650; }
+  .hero .ledger { inset:0; } .hero .ledger p { color:rgba(255,255,255,.055); } .hero .ledger p b { color:rgba(255,210,63,.14); }
+  .hero .steps-cap li { color:#dfe4ff; border-top-color:rgba(255,255,255,.4); } .hero .steps-cap li::before { color:var(--duo-b, #ffd23f); }
+  .hero .steps-cap li.on { color:#fff; border-top-color:var(--duo-b, #ffd23f); }
+  .hero .btn.mark { background:var(--duo-b, #ffd23f); border-color:var(--duo-b, #ffd23f); color:#18202c; font-size:20px; font-weight:800; padding:19px 30px; }
+  .hero .btn.mark:hover { background:#ffe07a; border-color:#ffe07a; color:#18202c; }
+  .hero form.add { border:0; padding:22px 22px 18px; box-shadow:0 26px 54px -22px rgba(0,0,0,.65); color:var(--ink); }
+  .hero form.add::before { content:none; } .hero form.add.over { outline:4px dashed var(--duo-b, #ffd23f); outline-offset:4px; }
+  .hero :focus-visible { outline-color:var(--duo-b, #ffd23f); } .hero form.add :focus-visible { outline-color:var(--stamp); }
+  .nav .btn.small { background:var(--duo-b, #ffd23f); border-color:var(--duo-b, #ffd23f); color:#18202c; font-weight:700; }
+  .nav .btn.small:hover { background:#ffe07a; border-color:#ffe07a; color:#18202c; }
 
   /* Add files: a form box on the invoice */
   form.add { position:relative; background:var(--paper); border:1.5px solid var(--form); border-radius:3px; padding:20px 20px 16px; transition:background-color .15s, border-color .15s; }
@@ -512,7 +528,7 @@
       <a href="#how">How it works</a><a href="#playground">Try a sample</a><a href="#features">Features</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Developers</a><a href="#faq">Questions</a>
     </nav>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav"><i aria-hidden="true"></i>Menu</button>
-    <a class="btn small" href="/app">Open the app</a>
+    <a class="btn small" href="/app">Read a file free</a>
   </div>
   <nav class="mnav" id="mnav" aria-label="Sections (menu)">
     <a href="#how">How it works</a><a href="#playground">Try a sample</a><a href="#features">Features</a><a href="#try">Check the sums</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Developers</a><a href="#faq">Questions</a><a href="/app">Open the app</a><a href="/trust">Your files</a>
@@ -529,24 +545,15 @@
     <p>B2.1 Blockwork 1,240 &times; 2.150 = 2,666.000</p>
     <p>Carried to summary &nbsp;quantity &times; rate = amount</p>
   </div>
-  <div class="wrap inv-head">
-    <div class="inv-from"><b>StructuraMCP</b><span>Reads, checks and compares Bills of Quantities, quotes, invoices and drawings.</span></div>
-    <dl class="inv-meta" aria-label="Invoice details">
-      <div><dt>Invoice no.</dt><dd>SMCP-0001</dd></div>
-      <div><dt>Date</dt><dd id="inv-date">Today</dd></div>
-      <div><dt>Bill to</dt><dd>You and your project team</dd></div>
-      <div><dt>Terms</dt><dd>Pay per page, no subscription</dd></div>
-    </dl>
-  </div>
   <div class="wrap">
     <div>
-      <h1>Your bills, quotes and drawings, read and checked line by line.</h1>
-      <p class="lead">Drop in a Bill of Quantities, supplier quotes, invoices or plans. StructuraMCP turns them into tables you can trust, checks every quantity &times; rate and every total, and shows what changed between revisions. Download Excel, or let your AI agent use it over MCP.</p>
+      <h1>Find the mistake in the bill before it costs you.</h1>
+      <p class="lead">Drop in a Bill of Quantities, a supplier quote or an invoice. Every line comes back in Excel, with each quantity &times; rate and each total checked. Compare quotes and revisions side by side.</p>
 
       <form class="add" id="add" aria-label="Add files to read">
         <div class="add-row">
-          <button class="btn mark" type="button" id="add-btn">Add files</button>
-          <p>or <b>drop files here</b>: PDF, Excel, Word, CSV or pictures. Up to 500 at a time, then download one Excel workbook.</p>
+          <button class="btn mark" type="button" id="add-btn">Read my file free</button>
+          <p>or <b>drop it here</b>. No sign-up for three files a day, up to 3 pages each. PDF, Excel, Word or CSV. Scans and photos need a free key.</p>
           <input id="add-files" type="file" accept="application/pdf,.pdf,image/*,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple hidden>
         </div>
         <fieldset class="types">
@@ -560,7 +567,7 @@
         </fieldset>
         <p class="add-msg" id="add-msg" role="status"></p>
       </form>
-      <p class="fine">{FREE_TRIAL_PAGES} free pages with a free key, then ${PRICE_PER_PAGE} a page. No subscription. Checks, comparisons and Excel downloads are free. <a href="#playground">Or try a sample PDF first, no sign-up.</a></p>
+      <p class="fine">{FREE_TRIAL_PAGES} free pages with a free key, then ${PRICE_PER_PAGE} a page. No subscription. Checks, comparisons and Excel downloads are free. <a href="#playground">No file to hand? Read a sample.</a></p>
     </div>
 
     <figure class="demo" aria-label="Short demo: a scanned bill is read, every sum is checked, and an Excel workbook comes out" style="margin:0">
@@ -851,8 +858,8 @@
           <input id="buy-pages" type="number" min="1" step="1" value="{MIN_PAGES}" required>
           <div class="rangewrap"><input id="buy-range" type="range" min="{MIN_PAGES}" max="5000" step="50" value="{MIN_PAGES}" aria-label="Pages to buy"><div class="marks"><span>{MIN_PAGES}</span><span>2,500</span><span>5,000 pages</span></div></div>
           <div id="calc" class="calc" aria-live="polite"></div>
-          <label for="buy-key">Your API key</label>
-          <input id="buy-key" type="password" required placeholder="sk_struct_..." autocomplete="off">
+          <label for="buy-key">Your access key, if you have one</label>
+          <input id="buy-key" type="password" placeholder="Leave empty to buy without signing up" autocomplete="off">
           <div class="paywith" role="group" aria-label="Pay with">
             <button id="buy-btn" class="btn pay-pp" type="submit" value="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
             <button id="buy-card" class="btn pay-card" type="submit" value="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
@@ -860,6 +867,12 @@
           <p class="payfine">Card payments run on PayPal's secure checkout. No PayPal account needed, and we never see your card number.</p>
         </form>
         <p class="payfine">A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
+        <div id="buy-newkey" class="keybox" hidden>
+          <p style="margin:0 0 6px"><b>Save this key first.</b> It will hold the pages you buy, and it is shown only once.</p>
+          <p style="margin:0 0 10px"><code id="buy-newkey-text"></code></p>
+          <button id="buy-newkey-save" class="btn small light" type="button">Download the key</button>
+          <button id="buy-newkey-go" class="btn small pay-card" type="button">Continue to payment</button>
+        </div>
         <div id="buy-msg" class="msg" role="status"></div>
       </div>
     </div>
@@ -1087,8 +1100,11 @@ $("copy-key").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("key").textContent); say(msg, "Key copied.", "ok"); }
   catch (e) { say(msg, "Select the key above and copy it.", "err"); }
 });
-$("download-key").addEventListener("click", () => {
-  const key = $("key").textContent;
+$("download-key").addEventListener("click", () => saveKeyFile($("key").textContent));
+// A key made at checkout stays in this browser until the buyer has saved it: the 30-minute sign-out must not lose paid pages.
+let unsavedKey = "";
+$("buy-newkey-save").addEventListener("click", () => { saveKeyFile($("buy-newkey-text").textContent); unsavedKey = ""; localStorage.setItem("structura_key_saved", "1"); });
+function saveKeyFile(key) {
   const text = "StructuraMCP API key\n\n" + key + "\n\nKeep this file safe. The key holds your pages.\n"
     + "Use it on " + location.origin + "/app or send 'Authorization: Bearer <key>' to the API.\n";
   const a = document.createElement("a");
@@ -1096,7 +1112,7 @@ $("download-key").addEventListener("click", () => {
   a.download = "structuramcp-key.txt";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
+}
 
 // Signed out after 30 minutes without use, as on /app. A key that was never copied or typed in is kept.
 if (localStorage.getItem("structura_key_saved") === "1" && Number(localStorage.getItem("structura_seen")) > 0
@@ -1158,14 +1174,32 @@ $("buy").addEventListener("submit", async (ev) => {
   const btns = [$("buy-btn"), $("buy-card")], msg = $("buy-msg");
   const btn = { set disabled(v) { btns.forEach((b) => { b.disabled = v; }); } };
   btn.disabled = true; say(msg, method === "card" ? "Opening the card form..." : "Opening PayPal...");
-  const key = $("buy-key").value.trim(), pages = parseInt($("buy-pages").value, 10);
+  let key = $("buy-key").value.trim();
+  const pages = parseInt($("buy-pages").value, 10);
+  if (!key) {
+    // Buying without an account: an empty key is made and shown, and payment opens only after "Continue".
+    try {
+      say(msg, "Making your key...");
+      const made = await post("/v1/keys/buyer", {});
+      $("buy-newkey-text").textContent = made.api_key;
+      $("buy-key").value = made.api_key;
+      rememberKey(made.api_key, false);
+      unsavedKey = made.api_key;
+      $("buy-newkey").hidden = false; $("buy-newkey").style.display = "block";
+      $("buy-newkey-go").onclick = () => { $("buy-newkey-go").disabled = true; $("buy").requestSubmit(method === "card" ? $("buy-card") : $("buy-btn")); };
+      say(msg, "");
+      $("buy-newkey-save").focus();
+    } catch (e) { say(msg, e.message, "err"); }
+    btn.disabled = false;
+    return;
+  }
   try {
     if (method === "card" && !PAY.paypal && PAY.stripe_card) { await stripeCheckout(key, pages); return; }
     // PayPal first; Stripe when PayPal isn't set up on this server. The server rounds small orders up.
     // /app finishes a PayPal payment when the buyer comes back.
     try {
       const d = await post("/v1/credits/paypal/order", { pages, method }, key);
-      rememberKey(key, true);
+      rememberKey(key, key !== unsavedKey);
       window.location.href = d.approve_url;
       return;
     } catch (e) {
@@ -1173,7 +1207,7 @@ $("buy").addEventListener("submit", async (ev) => {
     }
     await stripeCheckout(key, pages);
   } catch (e) {
-    btn.disabled = false;
+    btn.disabled = false; $("buy-newkey-go").disabled = false;
     if (e.code === "paypal_unavailable" || e.code === "payment_provider_error" || (e.status && e.status >= 500)) payProblem(e, key, pages);
     else say(msg, e.message, "err");
   }
@@ -1182,7 +1216,7 @@ $("buy").addEventListener("submit", async (ev) => {
 // Card checkout through Stripe: used when PayPal is off, or refused and the buyer picks card instead.
 async function stripeCheckout(key, pages) {
   const d = await post("/v1/credits/checkout", { pages }, key);
-  rememberKey(key, true);
+  rememberKey(key, key !== unsavedKey);
   window.location.href = d.checkout_url;
 }
 

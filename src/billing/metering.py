@@ -376,6 +376,21 @@ class BillingService:
         await self._count_signup(limits, email_hash)
         return await self._new_signup_key(email, email_hash, "email")
 
+    async def buyer_key(self, client_ip: str) -> dict[str, Any]:
+        """An empty key for someone who wants to pay without giving an email. No free pages: those stay one per email."""
+        day = datetime.now(UTC).strftime("%Y%m%d")
+        for key, limit in ((f"{PREFIX}buyer:ip:{day}:{client_ip}", self.settings.buyer_keys_per_ip_per_day),
+                           (f"{PREFIX}buyer:all:{day}", self.settings.buyer_keys_global_per_day)):
+            used = int(await self.redis.incr(key))
+            if used == 1:
+                await self.redis.expire(key, 60 * 60 * 26)
+            if used > limit:
+                err = BillingError("signup_rate_limited", "Too many new keys today.",
+                                   "Pay with the key you already have, or try again tomorrow.")
+                err.status_code = 429
+                raise err
+        return await self.create_api_key("buyer", "prepaid", 0)
+
     async def google_signin(self, email: str, client_ip: str) -> dict[str, Any]:
         """Key for a Google-verified email: a new key with the free pages the first time; after that a
         replacement key that keeps the pages and purchases (the old key stops working)."""
