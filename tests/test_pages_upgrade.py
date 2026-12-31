@@ -44,6 +44,7 @@ def test_search_engines_get_a_page_list_and_the_guide(env):  # noqa: F811  (pyte
     assert listing.text.count("<loc>") == 4 + len(guides()) and "/boq-pdf-to-excel</loc>" in listing.text
     for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"):
         page = client.get(path, headers={"accept": "text/html"}).text
+        assert "noindex" not in page, path  # a page in the list must be allowed in search results
         assert 'rel="canonical"' in page and 'property="og:title"' in page and len(re.findall(r"<h1[ >]", re.sub(r"<script.*?</script>", "", page, flags=re.S))) == 1, path
         assert "{BASE_URL}" not in page and "{MIN_PAGES}" not in page and "{PRICE_PER_PAGE}" not in page, path
 
