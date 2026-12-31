@@ -24,30 +24,37 @@
     "Does it work in Google Sheets?",
     "Yes. Upload the file to Google Drive and open it with Google Sheets."
    ]
-  ]
+  ],
+  "updated": "2027-01-01"
  },
  {
   "path": "/compare-supplier-quotes-excel",
-  "title": "Compare supplier quotes in Excel: free template",
-  "h1": "Compare three supplier quotes side by side",
-  "desc": "Free Excel template to compare supplier quotes line by line. Marks the lowest rate, unusual rates and missing items. No email needed.",
-  "intro": "The lowest total is often the quote that left something out. This sheet shows who is cheapest on each line, who skipped an item, and which rate looks wrong.",
-  "cta": "<a href=\"/files/supplier-quote-comparison-template.xlsx\" download><b>Download the comparison sheet (.xlsx)</b></a> No email, no account.",
-  "body": "<h2>What it does for you</h2><dl><dt>Lowest rate</dt><dd>Marked in yellow on every line, with the supplier's name beside it.</dd><dt>Odd rates</dt><dd>A rate more than half above or below the middle one turns red, so you can ask about it before you order.</dd><dt>Missing items</dt><dd>Counts what each supplier left out.</dd><dt>A fair total</dt><dd>Adds up only the lines that all three priced, so you compare the same work.</dd></dl><h2>Before you choose the cheapest</h2><dl><dt>Same specification?</dt><dd>Check brand, grade and thickness. A cheaper rate is often for a thinner sheet or another brand.</dd><dt>Same unit?</dt><dd>One supplier prices a bag and another a tonne. Convert first.</dd><dt>Delivery and VAT</dt><dd>Find out whether they are in the rate or added at the end.</dd><dt>How long it holds</dt><dd>Look for the date the quote runs out, and the lead time.</dd></dl><h2>Skip the typing</h2><p>Quotes arrive as PDFs. <a href=\"/app\">Read them into tables</a>, then compare them with each other or against your bill, with missing items and changed quantities listed for you.</p>",
+  "title": "Compare supplier quotes: free calculator and Excel",
+  "h1": "Compare supplier quotes side by side",
+  "desc": "Free quote comparison calculator. See who is cheapest once the lines a supplier left out are counted, then download it as Excel. No email needed.",
+  "intro": "The lowest total is often the quote that left something out. Type or paste the prices, and see who is cheapest for the same work.",
+  "cta": "<a href=\"/app\">Read my quote PDFs free</a> No typing: the app reads up to three quotes a day and lines them up like this.",
+  "body": "<h2>How the same work is worked out</h2><p>When a supplier leaves a line out, we add the highest price the others gave for it. That is the careful guess: if they still win with that added, they are cheapest. Ask them for a real price before you order.</p><h2>Prefer a spreadsheet?</h2><p><a href=\"/files/supplier-quote-comparison-template.xlsx\" download>Download the comparison sheet (.xlsx)</a>. It holds three suppliers, works on unit rates, and turns a rate red when it is more than half above or below the middle one.</p><h2>Before you choose the cheapest</h2><dl><dt>Same specification?</dt><dd>Check brand, grade and thickness. A cheaper rate is often for a thinner sheet or another brand.</dd><dt>Same unit?</dt><dd>One supplier prices a bag and another a tonne. Convert first.</dd><dt>Delivery and VAT</dt><dd>Find out whether they are in the rate or added at the end.</dd><dt>How long it holds</dt><dd>Look for the date the quote runs out, and the lead time.</dd></dl><h2>Skip the typing</h2><p>Quotes arrive as PDFs. <a href=\"/app\">Read them into tables</a>, then compare them with each other or against your bill, with missing items and changed quantities listed for you.</p>",
   "faq": [
    [
     "How do I compare quotes with different items?",
-    "Use the total on items that all three priced, then ask each supplier for the lines they left out."
+    "Give each item its own line and leave the box empty where a supplier didn't price it. The calculator adds the highest price the others gave for that line, so you compare totals for the same work."
    ],
    [
     "Can I compare more than three suppliers?",
-    "The template holds three. For more, read the quotes in the app and compare as many as you like."
+    "Yes. The calculator holds six suppliers and 60 lines. The Excel sheet holds three. In the app you can compare as many quotes as you have read."
+   ],
+   [
+    "Do you keep my prices?",
+    "The calculator runs on this page, and nothing leaves it while you type. When you press Download as Excel, the figures are sent to make the file and aren't kept."
    ],
    [
     "What counts as an odd rate?",
-    "One that is more than 50% away from the middle rate on that line. It isn't always a mistake, but it is worth a call."
+    "In the Excel sheet, one that is more than 50% away from the middle rate on that line. It isn't always a mistake, but it is worth a call."
    ]
-  ]
+  ],
+  "tool": "compare-tool.html",
+  "updated": "2027-01-01"
  },
  {
   "path": "/check-boq-for-errors",
@@ -70,7 +77,8 @@
     "Does it check my prices?",
     "No. It checks the arithmetic and what is missing. Whether a rate is right for the job is yours to judge."
    ]
-  ]
+  ],
+  "updated": "2027-01-01"
  },
  {
   "path": "/invoice-pdf-to-excel",
@@ -93,7 +101,8 @@
     "Can it send the result to my accounting software?",
     "It gives you Excel, CSV or JSON, which most accounting software can import."
    ]
-  ]
+  ],
+  "updated": "2027-01-01"
  },
  {
   "path": "/pdf-markups-to-excel",
@@ -116,6 +125,7 @@
     "Does it change my drawing?",
     "No. Your file is read in memory and not saved."
    ]
-  ]
+  ],
+  "updated": "2027-01-01"
  }
 ]

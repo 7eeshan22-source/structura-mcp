@@ -144,6 +144,10 @@ def test_comparison_workbook() -> None:
     c1 = row_of(find(cs, "C1"))
     lowest = next(c for r, c in cs.items() if row_of(r) == c1 and c["f"] and "MIN(" in c["f"] and "MAX" not in c["f"])
     assert float(lowest["v"]) == 1.6
+    # the supplier that left R12 out gets the highest other price for it: 16 + 2650
+    same = row_of(find(cs, "Total for the same work, before tax"))
+    values = sorted(float(c["v"]) for r, c in cs.items() if row_of(r) == same and c["v"] not in ("", None) and str(c["v"]).replace(".", "").isdigit())
+    assert values == [2597, 2666, 2666.5]
 
 
 @pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice not installed")

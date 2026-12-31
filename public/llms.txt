@@ -16,7 +16,7 @@ Base URL: {BASE_URL}
 - parse_document(schema, pdf_url | pdf_base64, file_name?, output_format=json|csv|both, allow_llm=true): extract a PDF, picture, Excel, Word or CSV file into a schema (file_name helps detect the type of base64 input). Read purchase orders and delivery notes with schema=quote. Returns `document`, optional `csv`, `confidence` (0-1), `confidence_breakdown`, `needs_review`, `method` (deterministic | hybrid | llm), `warnings`, `billing`.
 - validate_boq_schema(document): free. Strict-schema validation plus qty x rate = amount and totals reconciliation for a BoQ.
 - list_schemas(include_json_schema=false): free. Schema names, versions, CSV columns, JSON Schemas.
-- compare_supplier_quotes(quotes): free. Item-by-item comparison of parsed `quote` documents, cheapest supplier per line.
+- compare_supplier_quotes(quotes): free. Item-by-item comparison of parsed `quote` documents: cheapest supplier per line, the lines each one left out, and who is cheapest for the same work.
 - compare_boq_revisions(old, new): free. What changed between two parsed `boq` documents: lines added, removed, changed (qty, rate, amount, unit, wording), total before and after.
 - check_quote_against_boq(boq, quote): free. Bill lines missing from the quote, extra quote lines, qty and unit differences, coverage %, quote priced at bill quantities.
 

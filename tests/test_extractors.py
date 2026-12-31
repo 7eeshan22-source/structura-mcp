@@ -250,6 +250,66 @@ def test_compare_quotes():
     assert result.currency_mismatch is False
 
 
+def _q(name, lines, **more):
+    return SupplierQuote.model_validate({"supplier": {"name": name}, "currency": "OMR", **more, "items": [
+        {"description": d, "qty": 1, "unit_price": p, "amount": p} for d, p in lines]})
+
+
+def test_same_work_totals():
+    """The lowest total can be the quote that left a line out."""
+    a = _q("Northgate", [("Door supply", 40500), ("Frames", 17200), ("Hardware", 16400)])
+    b = _q("Carter", [("Door supply", 43200), ("Frames", 18900), ("Hardware", 14100)])
+    c = _q("Kelham", [("Door supply", 39800), ("Hardware", 15300)])
+    r = compare_quotes([a, b, c])
+    assert r.cheapest_supplier == "Kelham"
+    assert r.not_quoted == {"Northgate": 0, "Carter": 0, "Kelham": 1}
+    assert float(r.added_for_missing["Kelham"]) == 18900
+    assert {k: float(v) for k, v in r.same_work_totals.items()} == {"Northgate": 74100, "Carter": 76200, "Kelham": 74000}
+    assert r.cheapest_on_same_work == "Kelham"
+    # an amount that isn't printed is worked out from quantity and rate
+    d = SupplierQuote.model_validate({"supplier": {"name": "D"}, "currency": "OMR", "items": [
+        {"description": "Door supply", "qty": 2, "unit_price": 100}]})
+    assert float(compare_quotes([a, d]).same_work_totals["D"]) == 200 + 17200 + 16400
+
+
+def test_same_work_needs_shared_lines_and_one_currency():
+    a, b = _q("A", [("Door supply", 10)]), _q("B", [("Steel beam", 20)])
+    r = compare_quotes([a, b])
+    assert r.same_work_totals is None and r.cheapest_on_same_work is None and r.not_quoted == {}
+    assert compare_quotes([a, _q("B", [("Door supply", 9)], currency="AED")]).same_work_totals is None
+
+
+def test_lines_worded_a_little_differently_are_paired_but_sizes_must_agree():
+    a = _q("A", [("Supply and fix steel bar 12 mm", 10), ("Supply and fix steel bar 16 mm", 14)])
+    b = _q("B", [("Supply & fix steel bars 16 mm", 13), ("Supply & fix steel bars 12 mm", 9)])
+    r = compare_quotes([a, b])
+    assert len(r.rows) == 2 and r.not_quoted == {"A": 0, "B": 0}
+    assert [o.unit_price for o in r.rows[0].offers] == [10, 9]
+
+
+def test_similar_items_are_not_taken_for_the_same():
+    floor, wall = "Supply and fix ceramic floor tiles 300x300 to bathroom", "Supply and fix ceramic wall tiles 300x300 to bathroom"
+    r = compare_quotes([_q("A", [(floor, 10)]), _q("B", [(wall, 12)])])
+    assert len(r.rows) == 2 and r.same_work_totals is None
+
+
+def test_line_numbers_that_differ_between_quotes_do_not_mix_items():
+    def numbered(name, lines):
+        return SupplierQuote.model_validate({"supplier": {"name": name}, "items": [
+            {"item_code": str(n), "description": d, "qty": 1, "unit_price": p, "amount": p} for n, d, p in lines]})
+    r = compare_quotes([numbered("A", [(1, "Doors", 10), (2, "Frames", 5)]), numbered("B", [(1, "Frames", 6), (2, "Doors", 9)])])
+    assert [{o.supplier: float(o.unit_price) for o in row.offers} for row in r.rows] == [{"A": 10, "B": 9}, {"A": 5, "B": 6}]
+    # different words, same code: still the same line of the bill
+    r = compare_quotes([numbered("A", [("2.01", "Door supply", 10)]), numbered("B", [("2.01", "Wooden doorsets", 9)])])
+    assert len(r.rows) == 1
+
+
+def test_two_quotes_from_one_supplier_stay_apart():
+    r = compare_quotes([_q("Al Noor", [("Tiles", 10)]), _q("Al Noor", [("Tiles", 8)])])
+    assert list(r.supplier_totals) == ["Al Noor", "Al Noor (2)"]
+    assert r.cheapest_supplier == "Al Noor (2)" and r.rows[0].best_supplier == "Al Noor (2)"
+
+
 def test_csv_export(sample_pdfs):
     spec = SCHEMAS["boq"]
     data, _, _ = sample_pdfs["boq_grid_multipage"]

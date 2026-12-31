@@ -44,6 +44,7 @@ def test_search_engines_get_a_page_list_and_the_guide(env):  # noqa: F811  (pyte
     assert listing.text.count("<loc>") == 4 + len(guides()) and "/boq-pdf-to-excel</loc>" in listing.text
     for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"):
         page = client.get(path, headers={"accept": "text/html"}).text
+        assert "noindex" not in page, path  # a page in the list must be allowed in search results
         assert 'rel="canonical"' in page and 'property="og:title"' in page and len(re.findall(r"<h1[ >]", re.sub(r"<script.*?</script>", "", page, flags=re.S))) == 1, path
         assert "{BASE_URL}" not in page and "{MIN_PAGES}" not in page and "{PRICE_PER_PAGE}" not in page, path
 
@@ -82,6 +83,27 @@ def test_guides_are_complete_and_their_links_work(env):  # noqa: F811  (pytest f
         for link in set(re.findall(r'href="(/[^"#]*)', page)):
             if link not in ("/docs",):
                 assert client.get(link, headers={"accept": "text/html"}).status_code == 200, (path, link)
+
+
+def test_the_upload_box_comes_first_and_results_come_right_under_it(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    page = client.get("/app").text
+    order = [page.index(x) for x in ('id="drop"', 'id="compare"', 'id="results"', 'id="tools"', 'id="signup"', 'id="buy"', 'class="appsteps"')]
+    assert order == sorted(order)
+
+
+def test_quote_calculator_page_and_shared_picture(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    page = client.get("/compare-supplier-quotes-excel").text
+    for needle in ('id="cq"', "/v1/export/xlsx/compare", "supplier-quote-comparison-template.xlsx", "BreadcrumbList", "<time datetime="):
+        assert needle in page, needle
+    png = client.get("/share.png")
+    assert png.headers["content-type"] == "image/png" and png.content[:4] == b"\x89PNG" and len(png.content) < 120_000
+    for path in ("/", "/app", "/trust", "/boq-pdf-to-excel", *guides()):
+        html = client.get(path, headers={"accept": "text/html"}).text
+        assert re.search(r'property="og:image" content="http[^"{]*/share.png"', html), path
+        assert html.count('name="twitter:card"') == 1, path
+    assert "<lastmod>2027-" in client.get("/sitemap.xml").text
 
 
 def test_templates_download_as_working_workbooks(env):  # noqa: F811  (pytest fixture)
