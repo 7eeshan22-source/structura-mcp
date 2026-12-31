@@ -270,7 +270,7 @@
   .chart text { font:500 11px var(--mono, monospace); fill:var(--muted); }
   .chart .base { stroke:var(--line); stroke-width:1.5; }
   @media (max-width:820px) { .appsteps { grid-template-columns:repeat(2, 1fr); } }
-  @media (max-width:560px) { .appsteps { grid-template-columns:1fr; } .toolexplain { flex-direction:column; align-items:stretch; } .toolexplain .draw { flex:none; max-width:220px; } .paywith { grid-template-columns:1fr; } }
+  @media (max-width:560px) { .appsteps { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px 12px; } .toolexplain { flex-direction:column; align-items:stretch; } .toolexplain .draw { flex:none; max-width:220px; } .paywith { grid-template-columns:1fr; } }
   /* Two colours: cobalt and sunflower. Red stays for errors only. */
   :root { --duo-a:#1f33c9; --duo-a2:#16259a; --duo-b:#ffd23f;
           --form:#1f33c9; --form-2:#16259a; --form-line:#b7bff0; --form-faint:rgba(31,51,201,.07);
