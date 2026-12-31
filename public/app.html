@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StructuraMCP: upload a BoQ, quote or invoice</title>
+<title>Bill, quote or invoice PDF to Excel, free first file | StructuraMCP</title>
+<meta name="description" content="Upload a Bill of Quantities, supplier quote or invoice and get a checked Excel table. One file of up to 3 pages is free with no sign-up.">
+<link rel="canonical" href="{BASE_URL}/app">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StructuraMCP">
+<meta property="og:title" content="Read a bill, quote or invoice PDF into Excel">
+<meta property="og:description" content="One file of up to 3 pages is free with no sign-up. Every sum is checked.">
+<meta property="og:url" content="{BASE_URL}/app">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2a4a9a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -290,6 +297,11 @@
   .payproblem b { display:block; color:var(--stamp); margin-bottom:4px; }
   .payproblem button { margin-top:10px; }
   .trybox { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0 0; font-size:15px; }
+  .tryline { margin:0 0 14px; font-size:16px; }
+  .small { padding:4px 12px; min-height:0; font-size:14px; }
+  .keybox { margin-top:14px; }
+  .keybox summary { cursor:pointer; }
+  .keybox label { display:block; max-width:420px; margin:10px 0 6px; }
 </style>
 </head>
 <body>
@@ -310,10 +322,9 @@
   </ol>
 
   <div class="panel main">
+    <p id="tryline" class="tryline"><b>Try one of your own files now. No sign-up.</b> Up to 3 pages, one file at a time. Your file is read, not stored.</p>
+    <p id="signedline" class="tryline" hidden><span class="chip ok">Signed in with your key</span> <button id="signout" type="button" class="ghost small">Sign out</button> <span id="signnote" class="muted"></span></p>
     <div class="row">
-      <label>Your access key
-        <input id="key" type="password" autocomplete="off" placeholder="sk_struct_...">
-      </label>
       <label>Document type
         <select id="schema">
           <option value="boq">Bill of Quantities</option>
@@ -333,8 +344,14 @@
       <button id="go">Read files</button>
     </div>
     <div id="drop" tabindex="0">Drop files here, or click to choose: PDF, Excel, Word, CSV or pictures. Read up to 500 at once and download them all as one Excel workbook.</div>
-    <div id="msg" class="msg muted">Each page read uses one page from your balance. The same file again within 24 hours is free.</div>
+    <div id="msg" class="msg muted"></div>
     <ul id="queue"></ul>
+    <details id="keybox" class="keybox"><summary>I have an access key</summary>
+      <label>Your access key
+        <input id="key" type="password" autocomplete="off" placeholder="sk_struct_...">
+      </label>
+      <p class="muted">Signed in, you can read long files, up to 500 at once, scans and drawings. For your safety this page signs you out after 30 minutes without use.</p>
+    </details>
   </div>
 
   <div id="account" class="panel" style="display:none">
@@ -359,8 +376,8 @@
   </div>
 
   <div id="signup" class="panel">
-    <h2>No access key yet?</h2>
-    <p class="muted" style="margin:0 0 8px">Get a free key with your email. One key per email. Want to see a result first? <a href="/#playground">Read a sample PDF</a>, no key needed.</p>
+    <h2 id="signup-title">Longer files, scans or many files at once?</h2>
+    <p id="signup-intro" class="muted" style="margin:0 0 8px">Get a free key with your email, with free pages to start. One key per email. No card. No file to hand? <a href="/#playground">Read a sample PDF</a>.</p>
     <form id="signupform" class="row">
       <label>Email
         <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
@@ -384,7 +401,7 @@
 
   <div id="buy" class="panel" style="display:none">
     <h2>Buy pages</h2>
-    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pay with a card or with PayPal" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></svg></span><p class="muted"><b>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
+    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><p class="muted"><b data-pay="card">Pay by card.</b><b data-pay="paypal" hidden>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
     <div class="row">
       <label style="flex:0 1 200px">Pages
         <input id="buypages" type="number" min="1" step="1" value="{MIN_PAGES}">
@@ -396,6 +413,7 @@
       <button id="pay-card" class="pay-card" type="button" data-method="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
     </div>
     <p class="muted" id="payfine" style="font-size:14px;margin:8px 0 0">Both open PayPal's secure checkout and bring you back here. We never see your card number.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">One payment, no subscription, and pages don't expire. A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
     <div id="buymsg" class="msg muted"></div>
   </div>
 
@@ -463,8 +481,75 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const keyInput = $("key");
-keyInput.value = localStorage.getItem("structura_key") || "";
-keyInput.addEventListener("change", () => localStorage.setItem("structura_key", keyInput.value.trim()));
+
+// -- Signed in or not. The key stays in this browser, so the page signs out after 30 minutes without use.
+// A key that was only just made and never copied, downloaded or typed in is kept: removing it would lose its pages.
+const IDLE_MS = 30 * 60 * 1000;
+const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const stored = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const canStore = (() => { try { localStorage.setItem("structura_t", "1"); localStorage.removeItem("structura_t"); return true; } catch (e) { return false; } })();
+let busy = false;
+function idleTooLong(now = Date.now()) {
+  const seen = Number(stored("structura_seen")) || 0;
+  return stored("structura_key_saved") === "1" && seen > 0 && now - seen > IDLE_MS;
+}
+function showSession() {
+  const key = keyInput.value.trim();
+  $("tryline").hidden = !!key;
+  $("signedline").hidden = !key;
+  $("signnote").textContent = stored("structura_key_saved") === "1" ? "Signs out by itself after 30 minutes without use."
+    : "Copy or download your key first, so signing out can't lose your pages.";
+  const unsaved = !!key && stored("structura_key_saved") !== "1";
+  $("keysave").style.display = unsaved ? "" : "none";
+  $("signup").style.display = key && !unsaved ? "none" : "";
+  $("signup-title").textContent = unsaved ? "Save your key" : "Longer files, scans or many files at once?";
+  $("signup-intro").hidden = $("signupform").hidden = !!key;
+  $("msg").textContent = $("msg").textContent || (key ? "Each page read uses one page from your balance. The same file again within 24 hours is free." : "");
+}
+function signIn(key, saved) {
+  keyInput.value = key;
+  store("structura_key", key);
+  if (saved) store("structura_key_saved", "1"); else store("structura_key_saved", null);
+  store("structura_seen", String(Date.now()));
+  showSession();
+}
+function markSaved() { store("structura_key_saved", "1"); showSession(); }
+function signOut(message) {
+  for (const k of ["structura_key", "structura_key_saved", "structura_seen"]) store(k, null);
+  keyInput.value = "";
+  for (const id of ["results", "queue", "acct-table"]) $(id).innerHTML = "";
+  for (const id of ["account", "batch", "compare", "buy"]) $(id).style.display = "none";
+  parsed.length = 0;
+  signupMsg("");
+  setMsg(message);
+  showSession();
+  refreshTools();
+}
+function checkIdle() {
+  if (busy || !keyInput.value.trim()) return;
+  if (!stored("structura_key")) return stored("structura_seen") === null && canStore ? signOut("You signed out in another tab.") : undefined;
+  if (idleTooLong()) signOut("You were signed out after 30 minutes without use. Open “I have an access key” to sign in again. Your pages are still on your key.");
+}
+function touch() {
+  if (!keyInput.value.trim()) return;
+  checkIdle();
+  if (keyInput.value.trim() && Date.now() - (Number(stored("structura_seen")) || 0) > 15000) store("structura_seen", String(Date.now()));
+}
+["pointerdown", "keydown", "scroll"].forEach((t) => window.addEventListener(t, touch, { passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
+setInterval(() => { if (busy) store("structura_seen", String(Date.now())); else checkIdle(); }, 30000);
+$("signout").onclick = () => {
+  if (stored("structura_key_saved") !== "1" && !confirm("Your key hasn't been copied or downloaded yet. If you sign out now, you could lose its pages. Sign out anyway?")) return;
+  signOut("You are signed out. Your pages stay on your key.");
+};
+let expiredOnLoad = false;
+if (idleTooLong()) { for (const k of ["structura_key", "structura_key_saved", "structura_seen"]) store(k, null); expiredOnLoad = true; }
+keyInput.value = stored("structura_key") || "";
+if (keyInput.value && !stored("structura_seen")) store("structura_seen", String(Date.now()));
+keyInput.addEventListener("change", () => {
+  const key = keyInput.value.trim();
+  if (key) signIn(key, true); else signOut("You are signed out.");
+});
 
 // -- Free key sign-up on this page, with copy and download so the key isn't lost --------------
 function saveKeyFile(key) {
@@ -477,7 +562,6 @@ function saveKeyFile(key) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function signupMsg(text, cls) { $("signupmsg").textContent = text; $("signupmsg").className = "msg " + (cls || "muted"); }
-if (keyInput.value) $("signup").style.display = "none";
 $("signupform").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   $("signup-btn").disabled = true; signupMsg("Creating your key...");
@@ -486,10 +570,9 @@ $("signupform").addEventListener("submit", async (ev) => {
                                         body: JSON.stringify({ email: $("email").value.trim() }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const e = d.error || d; throw new Error((e && (e.message || e.detail)) || ("Request failed (" + r.status + ")")); }
-    keyInput.value = d.api_key;
-    localStorage.setItem("structura_key", d.api_key);
+    signIn(d.api_key, false);
     $("keysave").style.display = "";
-    signupMsg("Done. Your key is filled in above" + (d.credits_pages ? " with " + d.credits_pages + " free pages" : "") + ".", "ok");
+    signupMsg("Done. You are signed in" + (d.credits_pages ? " with " + d.credits_pages + " free pages" : "") + ".", "ok");
     if (typeof setupPayPal === "function") setupPayPal();
   } catch (e) { signupMsg(e.message, "err"); }
   $("signup-btn").disabled = false;
@@ -509,11 +592,10 @@ $("signupform").addEventListener("submit", async (ev) => {
                                                   body: JSON.stringify({ credential: resp.credential }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(((d.error || {}).message) || ("Request failed (" + r.status + ")"));
-        keyInput.value = d.api_key;
-        localStorage.setItem("structura_key", d.api_key);
+        signIn(d.api_key, false);
         $("keysave").style.display = "";
-        signupMsg(d.recovered ? "Welcome back. Your new key is filled in above with your " + d.credits_pages + " pages. The old key no longer works."
-                              : "Done. Your key is filled in above with " + d.credits_pages + " free pages.", "ok");
+        signupMsg(d.recovered ? "Welcome back. You are signed in with a new key and your " + d.credits_pages + " pages. The old key no longer works."
+                              : "Done. You are signed in with " + d.credits_pages + " free pages.", "ok");
         loadAccount(); setupPayPal();
       } catch (e) { signupMsg(e.message, "err"); }
     } });
@@ -523,10 +605,10 @@ $("signupform").addEventListener("submit", async (ev) => {
   document.head.appendChild(sc);
 })();
 $("copykey").onclick = async () => {
-  try { await navigator.clipboard.writeText(keyInput.value.trim()); signupMsg("Key copied.", "ok"); }
+  try { await navigator.clipboard.writeText(keyInput.value.trim()); markSaved(); signupMsg("Key copied. Keep it somewhere safe.", "ok"); }
   catch (e) { keyInput.type = "text"; keyInput.select(); signupMsg("Select the key above and copy it.", "warn"); }
 };
-$("downloadkey").onclick = () => saveKeyFile(keyInput.value.trim());
+$("downloadkey").onclick = () => { saveKeyFile(keyInput.value.trim()); markSaved(); };
 
 const parsed = [];        // {name, schema, result}
 const columnsCache = {};
@@ -571,6 +653,7 @@ const PICTURE = /\.(png|jpe?g|tiff?|gif|bmp|webp)$/i;
 
 function failure(r, data) {
   const e = data.error || data;
+  if (e.needs_key) { const err = new Error(e.message); err.needsKey = true; return err; }
   if (r.status === 402) {
     const err = new Error("Not enough pages left on this key (" + (e.pages_required || "?") + " needed). Buy pages below, then read the rest.");
     err.noPages = true;
@@ -659,7 +742,8 @@ function renderTakeoff(name, result, file, key, scale) {
 async function readOne(file, schema, key) {
   const body = new FormData();
   body.append("file", file); body.append("schema", schema); body.append("output_format", "json");
-  const r = await fetch("/v1/parse", { method:"POST", headers:{ "Authorization":"Bearer " + key }, body });
+  const r = key ? await fetch("/v1/parse", { method:"POST", headers:{ "Authorization":"Bearer " + key }, body })
+                : await fetch("/v1/try", { method:"POST", body });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw failure(r, data);
   return data;
@@ -688,7 +772,7 @@ async function render(entry) {
   const byIdx = {};
   for (const loc of result.locations || []) byIdx[loc.index] = loc;
   const toCheck = result.cells_to_check || 0;
-  const canShow = !!entry.file && Object.keys(byIdx).length > 0;
+  const canShow = !!entry.file && !!keyInput.value.trim() && Object.keys(byIdx).length > 0;
   const card = document.createElement("div");
   card.className = "panel";
   card.innerHTML = `
@@ -815,20 +899,26 @@ function queueLine(text, cls) {
   $("queue").appendChild(li); return li;
 }
 
+function askForKey(why) {
+  setMsg(why + " Get one below with your email, no card.", "warn");
+  $("signup").style.display = "";
+  $("signup").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 $("go").onclick = async () => {
   const key = keyInput.value.trim();
   const files = [...$("files").files].slice(0, 500);
   const schema = $("schema").value;
-  if (!key) return setMsg("Enter your access key first.", "err");
   if (!files.length) return setMsg("Choose at least one file.", "err");
   const drawing = schema === "takeoff" || schema === "markups";
+  if (!key && (drawing || files.length > 1)) return askForKey(drawing ? "Drawings need a free key." : "Several files at once need a free key. Without one, choose one file.");
   if (drawing && files.some(f => !(f.type === "application/pdf" || /\.pdf$/i.test(f.name))))
     return setMsg("Drawing takeoff and markups need PDF drawings.", "err");
-  localStorage.setItem("structura_key", key);
+  busy = true;
   $("go").disabled = true;
   $("queue").innerHTML = "";
   const lines = files.map(f => queueLine("Waiting: " + f.name));
-  let done = 0, failed = 0, stopped = false, next = 0;
+  let done = 0, failed = 0, stopped = false, asked = false, next = 0;
   // Read three files at a time (drawings one at a time); each result shows as soon as it is ready.
   const readOneFile = async (i) => {
     const file = files[i];
@@ -852,6 +942,7 @@ $("go").onclick = async () => {
     } catch (e) {
       failed++;
       lines[i].textContent = file.name + ": " + e.message; lines[i].className = "err";
+      if (e.needsKey) { asked = true; askForKey(e.message); }
       if (e.noPages) {
         stopped = true;
         $("buy").style.display = "";
@@ -863,7 +954,9 @@ $("go").onclick = async () => {
   const worker = async () => { while (next < files.length) await readOneFile(next++); };
   await Promise.all(Array.from({ length: drawing ? 1 : Math.min(3, files.length) }, worker));
   const skipped = files.length - done - failed;
-  setMsg(`Done: ${done} of ${files.length} file${files.length === 1 ? "" : "s"} read`
+  busy = false;
+  store("structura_seen", String(Date.now()));
+  if (!asked) setMsg(`Done: ${done} of ${files.length} file${files.length === 1 ? "" : "s"} read`
          + (failed ? `, ${failed} with a problem (see the list below)` : "")
          + (skipped ? `, ${skipped} not read yet` : "") + ".", failed ? "warn" : "ok");
   $("go").disabled = false;
@@ -917,7 +1010,7 @@ $("go").onclick = async () => {
         $("schema").value = h.schema; $("schema").dispatchEvent(new Event("change"));
       }
       const n = h.files.length, ready = `${n} file${n === 1 ? "" : "s"} from the home page ${n === 1 ? "is" : "are"} ready.`;
-      setMsg(keyInput.value.trim() ? `${ready} Press Read files.` : `${ready} Enter your access key, or get a free one below, then press Read files.`);
+      setMsg(keyInput.value.trim() ? `${ready} Press Read files.` : `${ready} Press Read files.`);
       $("drop").scrollIntoView({ block: "center" });
     };
   };
@@ -968,8 +1061,7 @@ $("acct-rotate").onclick = async () => {
   if (!confirm("Make a new key? Your pages and receipts move to it, and the current key stops working everywhere you use it.")) return;
   try {
     const d = await keyPost("/v1/keys/rotate", {});
-    keyInput.value = d.api_key;
-    localStorage.setItem("structura_key", d.api_key);
+    signIn(d.api_key, false);
     $("signup").style.display = "";
     $("signupform").style.display = "none";
     $("keysave").style.display = "";
@@ -1082,6 +1174,8 @@ async function capturePayPal(orderId) {
 let payMethods = { paypal: false, stripe_card: false };
 // PayPal is set up but refuses this server: say so before anyone presses a button that can't work.
 let paypalDown = false;
+// PayPal is named on the page only while it really works; the plain card wording is the default.
+const showPayWords = (paypal) => document.querySelectorAll("[data-pay]").forEach((el) => el.toggleAttribute("hidden", (el.dataset.pay === "paypal") !== paypal));
 async function setupPayPal() {
   const key = keyInput.value.trim();
   if (!key || paypalLoaded) return;
@@ -1094,6 +1188,7 @@ async function setupPayPal() {
     const pp = payMethods.paypal && o.paypal_ready !== false, st = payMethods.stripe_card && o.stripe_ready !== false;
     paypalDown = !pp && !st && !!(payMethods.paypal || payMethods.stripe_card);
     payMethods = { paypal: pp || paypalDown, stripe_card: st };
+    showPayWords(!!pp);
     paypalCfg = { enabled: true, min_pages: o.min_pages, price_per_page_usd: o.price_per_page_usd };
   } catch (e) { return; }
   if (!payMethods.paypal && !payMethods.stripe_card) return;
@@ -1112,7 +1207,7 @@ async function setupPayPal() {
 }
 async function stripeCheckout(n) {
   const d = await keyPost("/v1/credits/checkout", { pages: n });
-  localStorage.setItem("structura_key", keyInput.value.trim());
+  touch();
   window.location.href = d.checkout_url;
 }
 // PayPal refusing (or not answering) gets a plain message, never a raw error, and the card checkout
@@ -1147,7 +1242,7 @@ document.querySelectorAll(".paywith button").forEach((b) => b.addEventListener("
   try {
     if (method === "card" && !payMethods.paypal && payMethods.stripe_card) { await stripeCheckout(n); return; }
     const d = await keyPost("/v1/credits/paypal/order", { pages: n, method });
-    localStorage.setItem("structura_key", keyInput.value.trim());
+    touch();
     window.location.href = d.approve_url;
   } catch (e) {
     all.forEach((x) => { x.disabled = false; });
@@ -1158,6 +1253,8 @@ document.querySelectorAll(".paywith button").forEach((b) => b.addEventListener("
 }));
 $("buypages").addEventListener("input", showTotal);
 keyInput.addEventListener("change", setupPayPal);
+showSession();
+if (expiredOnLoad) setMsg("You were signed out after 30 minutes without use. Open “I have an access key” to sign in again. Your pages are still on your key.");
 setupPayPal();
 // Back from PayPal's own page (approve_url): finish the payment here.
 (() => {

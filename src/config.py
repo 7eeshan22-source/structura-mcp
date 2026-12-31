@@ -58,6 +58,12 @@ class Settings(BaseSettings):
     free_trial_pages: int = Field(25, alias="STRUCTURA_FREE_TRIAL_PAGES")
     signup_per_ip_per_day: int = Field(3, alias="STRUCTURA_SIGNUP_PER_IP_PER_DAY")
     signup_global_per_day: int = Field(200, alias="STRUCTURA_SIGNUP_GLOBAL_PER_DAY")
+    # One small file of the visitor's own, read without a key (POST /v1/try), so they see it work on their
+    # document before they sign up. Never uses the paid AI reader. 0 files a day turns it off.
+    try_max_pages: int = Field(3, alias="STRUCTURA_TRY_MAX_PAGES")
+    try_max_mb: int = Field(8, alias="STRUCTURA_TRY_MAX_MB")
+    try_per_ip_per_day: int = Field(2, alias="STRUCTURA_TRY_PER_IP_PER_DAY")
+    try_global_per_day: int = Field(150, alias="STRUCTURA_TRY_GLOBAL_PER_DAY")
     # Sleep-friendly mode for serverless hosts (e.g. Railway Free): no background loops, and
     # Redis connections are closed after this many idle seconds so the container can sleep.
     idle_sleep: bool = Field(False, alias="STRUCTURA_IDLE_SLEEP")

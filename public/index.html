@@ -636,7 +636,7 @@
     </div>
     <h3 class="duosub">Pay and keep your pages</h3>
     <div class="duotools two">
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pay with a card or with PayPal" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></svg></span><figcaption><b>Card or PayPal</b>No PayPal account needed</figcaption></figure>
+      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><figcaption><span data-pay="card"><b>Pay by card</b>On a secure checkout page</span><span data-pay="paypal" hidden><b>Card or PayPal</b>No PayPal account needed</span></figcaption></figure>
       <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span><figcaption><b>Lost your key?</b>Sign in with Google, keep your pages</figcaption></figure>
     </div>
   </div>
@@ -674,7 +674,7 @@
         <div class="pg-actions">
           <button type="button" class="btn light small" id="pg-xlsx" disabled>Download Excel</button>
           <button type="button" class="btn light small" id="pg-curl">Copy the API call</button>
-          <a class="btn small mark" href="#start">Read your own files: {FREE_TRIAL_PAGES} pages free</a>
+          <a class="btn small mark" href="/app">Read your own file now, no sign-up</a>
         </div>
       </div>
     </div>
@@ -824,7 +824,7 @@
   <div class="wallpaper" aria-hidden="true"><span style="top:14%;right:-2%">per page</span><span style="bottom:2%;left:-2%">no subscription</span></div>
   <div class="wrap">
     <h2>Pay for the pages you read. Nothing else.</h2>
-    <p class="intro">Start with {FREE_TRIAL_PAGES} free pages. After that, buy pages when you need them with PayPal or a debit or credit card. No subscription.</p>
+    <p class="intro">Start with {FREE_TRIAL_PAGES} free pages. After that, buy pages when you need them with <span data-pay="paypal" hidden>PayPal or </span>a debit or credit card. No subscription.</p>
     <div class="price">
       <p class="paid-stamp" aria-hidden="true">No subscription</p>
       <div>
@@ -859,6 +859,7 @@
           </div>
           <p class="payfine">Card payments run on PayPal's secure checkout. No PayPal account needed, and we never see your card number.</p>
         </form>
+        <p class="payfine">A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
         <div id="buy-msg" class="msg" role="status"></div>
       </div>
     </div>
@@ -964,7 +965,7 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
 <section id="faq">
   <div class="wrap">
     <h2>Questions</h2>
-    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">Try a sample</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. Your own files need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
+    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">Try a sample</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. You can also <a href="/app">read one of your own files</a> of up to 3 pages, twice a day, with no key. Longer files, scans, drawings and batches need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
     <details><summary>Can I send many files and be told when they're done?</summary><p>Yes. Send up to 20 files in one background job. You get a job number at once, and when the job ends we send a signed message to your web address with each file's result. One bad file doesn't stop the others, and you pay only for the pages read.</p></details>
     <details><summary>Which documents can it read?</summary><p>Bills of Quantities, supplier quotations, purchase orders, delivery notes, invoices and tax invoices, technical data sheets, CAD and scanned floor plans for takeoff, and Bluebeam or Acrobat markups.</p></details>
     <details><summary>Which file types can I send?</summary><p>PDF, Excel (.xlsx), Word (.docx), CSV and TSV, and pictures (JPEG, PNG, TIFF, GIF, BMP, WebP). Excel, Word and CSV files are read directly, without AI. Photos and scans need the AI reader. Drawing takeoff works on PDF drawings.</p></details>
@@ -977,7 +978,7 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
     <details><summary>Can I read many files at once?</summary><p>Yes. Drop up to 500 files in the app. If one file has a problem, the others still get read, and you can download them all in one Excel workbook with a summary sheet.</p></details>
     <details><summary>How do I see how many pages I have left?</summary><p>The app shows your pages left, the pages used and money spent this month, and the last six months. The API has the same at /v1/usage and /v1/usage/history.</p></details>
     <details><summary>Can my AI agent use it?</summary><p>Yes. Add the MCP server to Claude, Cursor, VS Code or any MCP client, with your key in the Authorization header. Comparing revisions and checking quotes are tools the agent can call.</p></details>
-    <details><summary>How do I pay?</summary><p>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account. Your pages are added as soon as the payment completes. If PayPal is having trouble, the page says so plainly and offers card checkout instead where it's available. Nothing is charged until you confirm on the checkout page.</p></details>
+    <details><summary>How do I pay?</summary><p><span data-pay="card">Pay by debit or credit card on Stripe's secure checkout page.</span><span data-pay="paypal" hidden>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account.</span> Your pages are added as soon as the payment completes. If payment isn't working, the page says so plainly. Nothing is charged until you confirm on the checkout page.</p></details>
     <details><summary>I lost my key. What now?</summary><p id="faq-lost">Keys can't be recovered, because only you hold them. Download the key file when you sign up and keep it somewhere safe.</p></details>
   </div>
 </section>
@@ -985,7 +986,7 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
 <footer>
   <div class="wrap">
     <p class="thanks">Thank you for your business.</p>
-    <span>StructuraMCP is open source under AGPL-3.0. <a href="/boq-pdf-to-excel">Bill of Quantities PDF to Excel</a>, <a href="/trust">how we handle your files</a></span>
+    <span>StructuraMCP is open source under AGPL-3.0. <a href="/boq-pdf-to-excel">Bill of Quantities PDF to Excel</a>, <a href="/boq-template-excel">free BOQ template</a>, <a href="/compare-supplier-quotes-excel">free quote comparison sheet</a>, <a href="/check-boq-for-errors">check a bill for errors</a>, <a href="/invoice-pdf-to-excel">invoice PDF to Excel</a>, <a href="/pdf-markups-to-excel">PDF markups to Excel</a>, <a href="/trust">how we handle your files</a></span>
     <span>Also from 7ee Studio: <a href="https://statement2sheet.pages.dev/">Statement2Sheet</a>, bank statement PDFs to Excel in your browser</span>
     <span>For agents and developers: <a href="/llms.txt">llms.txt</a>, <a href="/docs">API docs</a>, <a href="/openapi.json">OpenAPI</a>, <a href="/.well-known/mcp.json">MCP manifest</a></span>
     <span>Listed on <a href="https://glama.ai/mcp/connectors/io.github.7eeeshan/structura-mcp">Glama</a> and the official MCP Registry</span>
@@ -1044,7 +1045,7 @@ $("signup").addEventListener("submit", async (ev) => {
     $("key").textContent = d.api_key;
     $("keybox").style.display = "block";
     $("buy-key").value = d.api_key;
-    localStorage.setItem("structura_key", d.api_key);
+    rememberKey(d.api_key, false);
     say(msg, "Done. You have " + (d.credits_pages ?? "{FREE_TRIAL_PAGES}") + " free pages.", "ok");
   } catch (e) { say(msg, e.message, "err"); }
   btn.disabled = false;
@@ -1055,7 +1056,7 @@ function showKey(d, note) {
   $("key").textContent = d.api_key;
   $("keybox").style.display = "block";
   $("buy-key").value = d.api_key;
-  localStorage.setItem("structura_key", d.api_key);
+  rememberKey(d.api_key, false);
   say($("signup-msg"), note, "ok");
 }
 (async () => {
@@ -1081,6 +1082,7 @@ function showKey(d, note) {
 })();
 
 $("copy-key").addEventListener("click", async () => {
+  localStorage.setItem("structura_key_saved", "1");
   const msg = $("signup-msg");
   try { await navigator.clipboard.writeText($("key").textContent); say(msg, "Key copied.", "ok"); }
   catch (e) { say(msg, "Select the key above and copy it.", "err"); }
@@ -1096,15 +1098,28 @@ $("download-key").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
+// Signed out after 30 minutes without use, as on /app. A key that was never copied or typed in is kept.
+if (localStorage.getItem("structura_key_saved") === "1" && Number(localStorage.getItem("structura_seen")) > 0
+    && Date.now() - Number(localStorage.getItem("structura_seen")) > 30 * 60 * 1000)
+  for (const k of ["structura_key", "structura_key_saved", "structura_seen"]) localStorage.removeItem(k);
+function rememberKey(key, typed) {
+  if (typed) localStorage.setItem("structura_key_saved", "1");
+  else localStorage.removeItem("structura_key_saved");
+  localStorage.setItem("structura_key", key);
+  localStorage.setItem("structura_seen", String(Date.now()));
+}
 $("buy-key").value = localStorage.getItem("structura_key") || "";
 // Which ways to pay are on right now (public). With PayPal off and Stripe on, the card button goes to Stripe.
 let PAY = { paypal: true, stripe_card: false };
+// PayPal is named on the page only while it really works; the plain card wording is the default.
+const showPayWords = (paypal) => document.querySelectorAll("[data-pay]").forEach((el) => el.toggleAttribute("hidden", (el.dataset.pay === "paypal") !== paypal));
 fetch("/v1/credits/options").then((r) => r.ok ? r.json() : null).then((d) => {
   if (!d || !d.methods) return;
   // Only offer what works right now; with neither working, say so before anyone presses.
   const pp = d.methods.paypal && d.paypal_ready !== false, st = d.methods.stripe_card && d.stripe_ready !== false;
   const down = !pp && !st && (d.methods.paypal || d.methods.stripe_card);
   PAY = { paypal: pp || down, stripe_card: st };
+  showPayWords(!!pp);
   if (down) {
     $("buy-btn").disabled = true; $("buy-card").disabled = true;
     payProblem({ code: "paypal_unavailable" }, $("buy-key").value, MIN);
@@ -1150,7 +1165,7 @@ $("buy").addEventListener("submit", async (ev) => {
     // /app finishes a PayPal payment when the buyer comes back.
     try {
       const d = await post("/v1/credits/paypal/order", { pages, method }, key);
-      localStorage.setItem("structura_key", key);
+      rememberKey(key, true);
       window.location.href = d.approve_url;
       return;
     } catch (e) {
@@ -1167,7 +1182,7 @@ $("buy").addEventListener("submit", async (ev) => {
 // Card checkout through Stripe: used when PayPal is off, or refused and the buyer picks card instead.
 async function stripeCheckout(key, pages) {
   const d = await post("/v1/credits/checkout", { pages }, key);
-  localStorage.setItem("structura_key", key);
+  rememberKey(key, true);
   window.location.href = d.checkout_url;
 }
 
