@@ -329,6 +329,14 @@ def comparison_sheet(comparison: QuoteComparison, quotes: list[SupplierQuote], t
     s.add(None, Cell("Quote total", LABEL),
           *(Cell(_num(comparison.supplier_totals.get(x)), money_bold) for x in suppliers),
           None, Cell(comparison.cheapest_supplier, LABEL))
+    if comparison.same_work_totals is not None:
+        added, same = comparison.added_for_missing or {}, comparison.same_work_totals
+        s.add(None, Cell("Lines not priced", LABEL), *(Cell(comparison.not_quoted.get(x, 0)) for x in suppliers))
+        s.add(None, Cell("Added for those lines", LABEL), *(Cell(_num(added.get(x)), money) for x in suppliers))
+        s.add(None, Cell("Total for the same work, before tax", LABEL),
+              *(Cell(_num(same.get(x)), money_bold) for x in suppliers), None, Cell(comparison.cheapest_on_same_work, LABEL))
+        s.add(None, Cell("A line that a supplier left out is priced at the highest other quote for it. Ask the supplier to confirm.",
+                         NOTE))
     return s
 
 

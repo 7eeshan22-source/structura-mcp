@@ -84,6 +84,27 @@ def test_guides_are_complete_and_their_links_work(env):  # noqa: F811  (pytest f
                 assert client.get(link, headers={"accept": "text/html"}).status_code == 200, (path, link)
 
 
+def test_the_upload_box_comes_first_and_results_come_right_under_it(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    page = client.get("/app").text
+    order = [page.index(x) for x in ('id="drop"', 'id="compare"', 'id="results"', 'id="tools"', 'id="signup"', 'id="buy"', 'class="appsteps"')]
+    assert order == sorted(order)
+
+
+def test_quote_calculator_page_and_shared_picture(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    page = client.get("/compare-supplier-quotes-excel").text
+    for needle in ('id="cq"', "/v1/export/xlsx/compare", "supplier-quote-comparison-template.xlsx", "BreadcrumbList", "<time datetime="):
+        assert needle in page, needle
+    png = client.get("/share.png")
+    assert png.headers["content-type"] == "image/png" and png.content[:4] == b"\x89PNG" and len(png.content) < 120_000
+    for path in ("/", "/app", "/trust", "/boq-pdf-to-excel", *guides()):
+        html = client.get(path, headers={"accept": "text/html"}).text
+        assert re.search(r'property="og:image" content="http[^"{]*/share.png"', html), path
+        assert html.count('name="twitter:card"') == 1, path
+    assert "<lastmod>2027-" in client.get("/sitemap.xml").text
+
+
 def test_templates_download_as_working_workbooks(env):  # noqa: F811  (pytest fixture)
     _, client = env
     for name in FILES:

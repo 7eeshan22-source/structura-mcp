@@ -7,6 +7,7 @@ style to keep. Each page has its own title, description, canonical address and q
 from __future__ import annotations
 
 import json
+from datetime import date
 from functools import cache
 from html import escape
 from pathlib import Path
@@ -41,6 +42,11 @@ def guide_html(path: str) -> str:
     title, desc = escape(g["title"]), escape(g["desc"])
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in g["faq"]]}
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "StructuraMCP", "item": "{BASE_URL}/"},
+        {"@type": "ListItem", "position": 2, "name": g["h1"], "item": "{BASE_URL}" + path}]}
+    tool = (PUBLIC / g["tool"]).read_text(encoding="utf-8") if g.get("tool") else ""
+    day = date.fromisoformat(g["updated"])
     questions = "".join(f"<dt>{escape(q)}</dt><dd>{escape(a)}</dd>" for q, a in g["faq"])
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -55,9 +61,11 @@ def guide_html(path: str) -> str:
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{{BASE_URL}}{path}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{{BASE_URL}}/share.png">
+<meta name="twitter:card" content="summary_large_image">
 {_style()}
 <script type="application/ld+json">{json.dumps(faq, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -67,6 +75,7 @@ def guide_html(path: str) -> str:
 <main class="trust">
   <h1>{escape(g["h1"])}</h1>
   <p class="muted">{g["intro"]}</p>
+  {tool}
   <p class="cta">{g["cta"]}</p>
   {g["body"]}
   <h2>Questions</h2>
@@ -75,7 +84,7 @@ def guide_html(path: str) -> str:
   <a href="/app">Read my file free</a></div>
   <h2>More free help</h2>
   <p>{see_also(path)}</p>
-  <footer>Read <a href="/trust">how we handle your files</a>, or go back to the <a href="/">home page</a>.</footer>
+  <footer>Updated <time datetime="{g["updated"]}">{day.day} {day:%B %Y}</time>. Read <a href="/trust">how we handle your files</a>, or go back to the <a href="/">home page</a>.</footer>
 </main>
 </body>
 </html>

@@ -367,6 +367,12 @@ def create_app(services: Services | None = None) -> FastAPI:
         return Response((ROOT / "public" / "files" / name).read_bytes(), media_type=XLSX,
                         headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "public, max-age=3600"})
 
+    @app.get("/share.png", include_in_schema=False)
+    async def share_picture() -> Response:
+        # The picture shown when someone passes on a link in WhatsApp, LinkedIn or Slack.
+        return Response((ROOT / "public" / "share.png").read_bytes(), media_type="image/png",
+                        headers={"Cache-Control": "public, max-age=86400"})
+
     @app.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
     async def robots() -> str:
         base = get_services().settings.public_base_url.rstrip("/")
@@ -375,7 +381,9 @@ def create_app(services: Services | None = None) -> FastAPI:
     @app.get("/sitemap.xml", include_in_schema=False)
     async def sitemap() -> Response:
         base = get_services().settings.public_base_url.rstrip("/")
-        urls = "".join(f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"))
+        updated = {path: f"<lastmod>{g['updated']}</lastmod>" for path, g in guides().items()}
+        urls = "".join(f"<url><loc>{base}{path}</loc>{updated.get(path, '')}</url>"
+                       for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"))
         return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                         f"{urls}</urlset>\n", media_type="application/xml")
 

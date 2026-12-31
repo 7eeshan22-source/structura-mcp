@@ -11,6 +11,8 @@
 <meta property="og:title" content="Read a bill, quote or invoice PDF into Excel">
 <meta property="og:description" content="One file of up to 3 pages is free with no sign-up. Every sum is checked.">
 <meta property="og:url" content="{BASE_URL}/app">
+<meta property="og:image" content="{BASE_URL}/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2a4a9a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -242,6 +244,8 @@
   .draw .ppf { fill:#ffc439; }
   .draw .pp { font:italic 800 24px "Archivo", "Helvetica Neue", Arial, sans-serif; fill:#11203f; }
 
+  .verdict-line { font-size:17px; margin:14px 0 10px; } .verdict-line b { display:block; font-size:24px; line-height:1.15; }
+  #steps-title { margin:44px 0 0; }
   .appsteps { list-style:none; counter-reset:st; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; padding:0; margin:20px 0 22px; }
   .appsteps li { counter-increment:st; position:relative; background:var(--panel); border:1.5px solid var(--line); border-radius:4px; padding:12px 12px 14px; font-size:14px; line-height:1.45; color:var(--muted); }
   .appsteps li::before { content:counter(st); position:absolute; top:-9px; left:-7px; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:var(--stamp); color:#fff; font:700 13px var(--mono, monospace); }
@@ -312,14 +316,7 @@
 </div></header>
 <main id="main" tabindex="-1">
   <h1>Read, check and compare construction documents</h1>
-  <p class="muted">Upload a Bill of Quantities, supplier quotes, invoices or drawings. Every line comes back as a table with qty &times; rate and total checks, ready for Excel. Then compare bill revisions, check quotes against the bill, or build a table with your own columns. Works with R.O./Bz. columns and 3-decimal amounts.</p>
-
-  <ol class="appsteps" aria-label="How it works">
-    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Drop your files in" focusable="false"><path class="ln pf" d="M18 14h34l10 10v46h-44z"/><path class="ln" d="M52 14v10h10"/><path class="ln thin" d="M25 32h30"/><path class="ln thin" d="M25 41h22"/><path class="ln thin" d="M25 50h30"/><path class="ln thin" d="M25 59h22"/><path class="ln pf" d="M30 24h34l10 10v46h-44z"/><path class="ln" d="M64 24v10h10"/><path class="ln thin" d="M37 42h30"/><path class="ln thin" d="M37 51h22"/><path class="ln thin" d="M37 60h30"/><path class="ln thin" d="M37 69h22"/><path class="ln" d="M96 82h46v14H96z"/><path class="ln thin" d="M100 89h38"/><path class="rd" d="M119 66V34"/><path class="rd" d="M111 42l8-8 8 8"/><text x="119" y="106" class="lbl" text-anchor="middle">PDF, Excel, photo</text></svg></span><b>Drop</b><span>Pick a type, add files</span></li>
-    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Each line becomes a table row" focusable="false"><path class="ln pf" d="M10 22h34l10 10v46h-44z"/><path class="ln" d="M44 22v10h10"/><path class="ln thin" d="M17 40h30"/><path class="ln thin" d="M17 49h22"/><path class="ln thin" d="M17 58h30"/><path class="ln thin" d="M17 67h22"/><path class="ln" d="M62 50L86 50"/><path class="ln" d="M81 46L86 50L81 54"/><rect class="ln pf" x="92" y="30" width="54" height="40" rx="1"/><rect class="tint" x="92" y="30" width="54" height="10"/><path class="ln thin" d="M110 30v40"/><path class="ln thin" d="M128 30v40"/><path class="ln thin" d="M92 40h54"/><path class="ln thin" d="M92 50h54"/><path class="ln thin" d="M92 60h54"/><rect class="ln" fill="none" x="92" y="30" width="54" height="40" rx="1"/><circle class="ln" cx="40" cy="58" r="13" fill="none"/><path class="ln" d="M49 67l10 10"/><text x="119" y="86" class="lbl" text-anchor="middle">every line a row</text></svg></span><b>Read</b><span>One page read, one page used</span></li>
-    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Totals are checked: qty times rate" focusable="false"><rect class="ln pf" x="12" y="26" width="136" height="22" rx="2"/><rect class="ln pf" x="12" y="58" width="136" height="22" rx="2"/><text x="20" y="41" class="mono">12×4.500=54.000</text><path class="ok" d="M128 34l4 4l8 -9"/><text x="20" y="73" class="mono">8×3.250=28.000</text><ellipse class="rd" cx="93" cy="69" rx="23" ry="11" fill="none"/><text x="80" y="100" class="lbl rdt" text-anchor="middle">should be 26.000</text></svg></span><b>Check</b><span>Quantity × rate, every line</span></li>
-    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Download as Excel" focusable="false"><rect class="ln pf" x="22" y="18" width="72" height="55" rx="1"/><rect class="tint" x="22" y="18" width="72" height="11"/><path class="ln thin" d="M40 18v55"/><path class="ln thin" d="M58 18v55"/><path class="ln thin" d="M76 18v55"/><path class="ln thin" d="M22 29h72"/><path class="ln thin" d="M22 40h72"/><path class="ln thin" d="M22 51h72"/><path class="ln thin" d="M22 62h72"/><rect class="ln" fill="none" x="22" y="18" width="72" height="55" rx="1"/><rect class="okf" x="22" y="18" width="18" height="55" opacity=".18"/><path class="ok" d="M126 40v34"/><path class="ok" d="M118 66l8 8 8-8"/><path class="ok" d="M112 86h28"/><text x="58" y="94" class="lbl" text-anchor="middle">.xlsx · CSV · JSON</text></svg></span><b>Download</b><span>Excel, CSV, JSON. Free.</span></li>
-  </ol>
+  <p class="muted">Upload a Bill of Quantities, supplier quotes, invoices or drawings. Every line comes back as a table with qty &times; rate and total checks, ready for Excel. Then compare bill revisions, check quotes against the bill, or <a href="/compare-supplier-quotes-excel">see who is really cheapest</a>. Works with R.O./Bz. columns and 3-decimal amounts.</p>
 
   <div class="panel main">
     <p id="tryline" class="tryline"><b>Read your own files now. No sign-up.</b> Three files a day, up to 3 pages each: enough to compare three supplier quotes. Files are read, not stored.</p>
@@ -354,75 +351,14 @@
     </details>
   </div>
 
-  <div id="account" class="panel" style="display:none">
-    <h2>Your account</h2>
-    <div class="stats">
-      <div><span class="stat" id="acct-left">-</span><span class="muted">pages left</span></div>
-      <div><span class="stat" id="acct-used">-</span><span class="muted">pages used this month</span></div>
-      <div><span class="stat" id="acct-spent">-</span><span class="muted">spent this month</span></div>
-      <div><span class="stat" id="acct-free">-</span><span class="muted">free repeat reads this month</span></div>
-    </div>
-    <div id="acct-low" class="lowbal" hidden></div>
-    <div id="acct-chart" class="chart" hidden></div>
-    <div class="actions"><button id="acct-refresh" class="ghost" type="button">Refresh</button><button id="acct-history" class="ghost" type="button">Show the last 6 months</button><button id="acct-receipts" class="ghost" type="button">Show purchases and receipts</button><button id="acct-rotate" class="ghost" type="button">Replace my key</button></div>
-    <div id="acct-table"></div>
-  </div>
-
-  <div id="batch" class="panel" style="display:none">
-    <h2>All documents in one workbook</h2>
-    <p class="muted">A Summary sheet lists every file with its line count, lines to check and whether the totals match, then each file gets its own sheet. Free.</p>
-    <div class="actions"><button id="batchxlsx">Download all as one Excel</button></div>
-    <div id="batchmsg" class="msg muted"></div>
-  </div>
-
-  <div id="signup" class="panel">
-    <h2 id="signup-title">Longer files, scans or many files at once?</h2>
-    <p id="signup-intro" class="muted" style="margin:0 0 8px">Get a free key with your email, with free pages to start. One key per email. No card. No file to hand? <a href="/#playground">Read a sample PDF</a>.</p>
-    <form id="signupform" class="row">
-      <label>Email
-        <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
-      </label>
-      <button id="signup-btn" type="submit">Get my key</button>
-    </form>
-    <div id="google-box" class="google-box" hidden>
-      <p class="or"><span>or</span></p>
-      <div class="gline"><div id="google-btn"></div><span class="draw small"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span></div>
-      <p class="muted" style="margin:6px 0 0">Lost your key? Sign in with Google using the same email. You get a new key with all your pages, and the old key stops working.</p>
-    </div>
-    <div id="signupmsg" class="msg muted"></div>
-    <div id="keysave" style="display:none">
-      <p class="warn" style="margin:4px 0">Save your key now. It is shown only once, and your pages belong to it.</p>
-      <div class="row">
-        <button id="copykey" type="button" class="ghost">Copy key</button>
-        <button id="downloadkey" type="button" class="ghost">Download key file</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="buy" class="panel" style="display:none">
-    <h2>Buy pages</h2>
-    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><p class="muted"><b data-pay="card">Pay by card.</b><b data-pay="paypal" hidden>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
-    <div class="row">
-      <label style="flex:0 1 200px">Pages
-        <input id="buypages" type="number" min="1" step="1" value="{MIN_PAGES}">
-      </label>
-      <div id="buytotal" class="muted" style="padding-bottom:10px"></div>
-    </div>
-    <div class="paywith" role="group" aria-label="Pay with">
-      <button id="pay-pp" class="pay-pp" type="button" data-method="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
-      <button id="pay-card" class="pay-card" type="button" data-method="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
-    </div>
-    <p class="muted" id="payfine" style="font-size:14px;margin:8px 0 0">Both open PayPal's secure checkout and bring you back here. We never see your card number.</p>
-    <p class="muted" style="font-size:14px;margin:6px 0 0">One payment, no subscription, and pages don't expire. A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
-    <div id="buymsg" class="msg muted"></div>
-  </div>
-
   <div id="compare" class="panel" style="display:none">
     <h2>Compare supplier quotes</h2>
-    <p class="muted">Lines up the quotes you just read and marks the cheapest unit price on each line.</p>
+    <p class="muted">Lines up the quotes you just read, marks the cheapest price on each line, and works out who is cheapest once the lines a supplier left out are counted.</p>
     <div class="actions"><button id="cmp" class="ghost">Compare quotes</button><button id="cmpcsv" class="ghost" style="display:none">Download comparison (Excel)</button></div>
     <div id="cmpout"></div>
   </div>
+
+  <div id="results"></div>
 
   <div id="tools" class="panel" style="display:none">
     <h2>Compare and build your own table</h2>
@@ -476,7 +412,76 @@
     </div>
   </div>
 
-  <div id="results"></div>
+  <div id="batch" class="panel" style="display:none">
+    <h2>All documents in one workbook</h2>
+    <p class="muted">A Summary sheet lists every file with its line count, lines to check and whether the totals match, then each file gets its own sheet. Free.</p>
+    <div class="actions"><button id="batchxlsx">Download all as one Excel</button></div>
+    <div id="batchmsg" class="msg muted"></div>
+  </div>
+
+  <div id="account" class="panel" style="display:none">
+    <h2>Your account</h2>
+    <div class="stats">
+      <div><span class="stat" id="acct-left">-</span><span class="muted">pages left</span></div>
+      <div><span class="stat" id="acct-used">-</span><span class="muted">pages used this month</span></div>
+      <div><span class="stat" id="acct-spent">-</span><span class="muted">spent this month</span></div>
+      <div><span class="stat" id="acct-free">-</span><span class="muted">free repeat reads this month</span></div>
+    </div>
+    <div id="acct-low" class="lowbal" hidden></div>
+    <div id="acct-chart" class="chart" hidden></div>
+    <div class="actions"><button id="acct-refresh" class="ghost" type="button">Refresh</button><button id="acct-history" class="ghost" type="button">Show the last 6 months</button><button id="acct-receipts" class="ghost" type="button">Show purchases and receipts</button><button id="acct-rotate" class="ghost" type="button">Replace my key</button></div>
+    <div id="acct-table"></div>
+  </div>
+
+  <div id="signup" class="panel">
+    <h2 id="signup-title">Longer files, scans or many files at once?</h2>
+    <p id="signup-intro" class="muted" style="margin:0 0 8px">Get a free key with your email, with free pages to start. One key per email. No card. No file to hand? <a href="/#playground">Read a sample PDF</a>.</p>
+    <form id="signupform" class="row">
+      <label>Email
+        <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
+      </label>
+      <button id="signup-btn" type="submit">Get my key</button>
+    </form>
+    <div id="google-box" class="google-box" hidden>
+      <p class="or"><span>or</span></p>
+      <div class="gline"><div id="google-btn"></div><span class="draw small"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span></div>
+      <p class="muted" style="margin:6px 0 0">Lost your key? Sign in with Google using the same email. You get a new key with all your pages, and the old key stops working.</p>
+    </div>
+    <div id="signupmsg" class="msg muted"></div>
+    <div id="keysave" style="display:none">
+      <p class="warn" style="margin:4px 0">Save your key now. It is shown only once, and your pages belong to it.</p>
+      <div class="row">
+        <button id="copykey" type="button" class="ghost">Copy key</button>
+        <button id="downloadkey" type="button" class="ghost">Download key file</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="buy" class="panel" style="display:none">
+    <h2>Buy pages</h2>
+    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><p class="muted"><b data-pay="card">Pay by card.</b><b data-pay="paypal" hidden>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
+    <div class="row">
+      <label style="flex:0 1 200px">Pages
+        <input id="buypages" type="number" min="1" step="1" value="{MIN_PAGES}">
+      </label>
+      <div id="buytotal" class="muted" style="padding-bottom:10px"></div>
+    </div>
+    <div class="paywith" role="group" aria-label="Pay with">
+      <button id="pay-pp" class="pay-pp" type="button" data-method="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
+      <button id="pay-card" class="pay-card" type="button" data-method="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
+    </div>
+    <p class="muted" id="payfine" style="font-size:14px;margin:8px 0 0">Both open PayPal's secure checkout and bring you back here. We never see your card number.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">One payment, no subscription, and pages don't expire. A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
+    <div id="buymsg" class="msg muted"></div>
+  </div>
+
+  <h2 id="steps-title">How it works</h2>
+  <ol class="appsteps" aria-label="How it works">
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Drop your files in" focusable="false"><path class="ln pf" d="M18 14h34l10 10v46h-44z"/><path class="ln" d="M52 14v10h10"/><path class="ln thin" d="M25 32h30"/><path class="ln thin" d="M25 41h22"/><path class="ln thin" d="M25 50h30"/><path class="ln thin" d="M25 59h22"/><path class="ln pf" d="M30 24h34l10 10v46h-44z"/><path class="ln" d="M64 24v10h10"/><path class="ln thin" d="M37 42h30"/><path class="ln thin" d="M37 51h22"/><path class="ln thin" d="M37 60h30"/><path class="ln thin" d="M37 69h22"/><path class="ln" d="M96 82h46v14H96z"/><path class="ln thin" d="M100 89h38"/><path class="rd" d="M119 66V34"/><path class="rd" d="M111 42l8-8 8 8"/><text x="119" y="106" class="lbl" text-anchor="middle">PDF, Excel, photo</text></svg></span><b>Drop</b><span>Pick a type, add files</span></li>
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Each line becomes a table row" focusable="false"><path class="ln pf" d="M10 22h34l10 10v46h-44z"/><path class="ln" d="M44 22v10h10"/><path class="ln thin" d="M17 40h30"/><path class="ln thin" d="M17 49h22"/><path class="ln thin" d="M17 58h30"/><path class="ln thin" d="M17 67h22"/><path class="ln" d="M62 50L86 50"/><path class="ln" d="M81 46L86 50L81 54"/><rect class="ln pf" x="92" y="30" width="54" height="40" rx="1"/><rect class="tint" x="92" y="30" width="54" height="10"/><path class="ln thin" d="M110 30v40"/><path class="ln thin" d="M128 30v40"/><path class="ln thin" d="M92 40h54"/><path class="ln thin" d="M92 50h54"/><path class="ln thin" d="M92 60h54"/><rect class="ln" fill="none" x="92" y="30" width="54" height="40" rx="1"/><circle class="ln" cx="40" cy="58" r="13" fill="none"/><path class="ln" d="M49 67l10 10"/><text x="119" y="86" class="lbl" text-anchor="middle">every line a row</text></svg></span><b>Read</b><span>One page read, one page used</span></li>
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Totals are checked: qty times rate" focusable="false"><rect class="ln pf" x="12" y="26" width="136" height="22" rx="2"/><rect class="ln pf" x="12" y="58" width="136" height="22" rx="2"/><text x="20" y="41" class="mono">12×4.500=54.000</text><path class="ok" d="M128 34l4 4l8 -9"/><text x="20" y="73" class="mono">8×3.250=28.000</text><ellipse class="rd" cx="93" cy="69" rx="23" ry="11" fill="none"/><text x="80" y="100" class="lbl rdt" text-anchor="middle">should be 26.000</text></svg></span><b>Check</b><span>Quantity × rate, every line</span></li>
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Download as Excel" focusable="false"><rect class="ln pf" x="22" y="18" width="72" height="55" rx="1"/><rect class="tint" x="22" y="18" width="72" height="11"/><path class="ln thin" d="M40 18v55"/><path class="ln thin" d="M58 18v55"/><path class="ln thin" d="M76 18v55"/><path class="ln thin" d="M22 29h72"/><path class="ln thin" d="M22 40h72"/><path class="ln thin" d="M22 51h72"/><path class="ln thin" d="M22 62h72"/><rect class="ln" fill="none" x="22" y="18" width="72" height="55" rx="1"/><rect class="okf" x="22" y="18" width="18" height="55" opacity=".18"/><path class="ok" d="M126 40v34"/><path class="ok" d="M118 66l8 8 8-8"/><path class="ok" d="M112 86h28"/><text x="58" y="94" class="lbl" text-anchor="middle">.xlsx · CSV · JSON</text></svg></span><b>Download</b><span>Excel, CSV, JSON. Free.</span></li>
+  </ol>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -911,7 +916,7 @@ $("go").onclick = async () => {
   const schema = $("schema").value;
   if (!files.length) return setMsg("Choose at least one file.", "err");
   const drawing = schema === "takeoff" || schema === "markups";
-  if (!key && (drawing || files.length > 1)) return askForKey(drawing ? "Drawings need a free key." : "Several files at once need a free key. Without one, choose one file.");
+  if (!key && (drawing || files.length > 3)) return askForKey(drawing ? "Drawings need a free key." : "More than three files at once need a free key.");
   if (drawing && files.some(f => !(f.type === "application/pdf" || /\.pdf$/i.test(f.name))))
     return setMsg("Drawing takeoff and markups need PDF drawings.", "err");
   busy = true;
@@ -942,7 +947,7 @@ $("go").onclick = async () => {
     } catch (e) {
       failed++;
       lines[i].textContent = file.name + ": " + e.message; lines[i].className = "err";
-      if (e.needsKey) { asked = true; askForKey(e.message); }
+      if (e.needsKey) { asked = stopped = true; askForKey(e.message); }
       if (e.noPages) {
         stopped = true;
         $("buy").style.display = "";
@@ -952,10 +957,11 @@ $("go").onclick = async () => {
     }
   };
   const worker = async () => { while (next < files.length) await readOneFile(next++); };
-  await Promise.all(Array.from({ length: drawing ? 1 : Math.min(3, files.length) }, worker));
+  await Promise.all(Array.from({ length: drawing || !key ? 1 : Math.min(3, files.length) }, worker));
   const skipped = files.length - done - failed;
   busy = false;
   store("structura_seen", String(Date.now()));
+  if (schema === "quote" && done && parsed.filter(p => p.schema === "quote").length > 1) $("cmp").click();   // the answer people came for
   if (!asked) setMsg(`Done: ${done} of ${files.length} file${files.length === 1 ? "" : "s"} read`
          + (failed ? `, ${failed} with a problem (see the list below)` : "")
          + (skipped ? `, ${skipped} not read yet` : "") + ".", failed ? "warn" : "ok");
@@ -1115,6 +1121,24 @@ $("batchxlsx").onclick = async () => {
   $("batchxlsx").disabled = false;
 };
 
+// Totals for the same work: a line that a supplier left out is priced at the highest other quote for it.
+function sameWork(data, suppliers) {
+  const t = data.same_work_totals;
+  if (!t) return "";
+  const money = v => Number(v).toLocaleString("en", { maximumFractionDigits: 3 });
+  const low = t[data.cheapest_on_same_work], best = suppliers.filter(s => Number(t[s]) === Number(low));
+  const looked = data.cheapest_supplier, out = looked ? data.not_quoted[looked] : 0;
+  const why = looked && !best.includes(looked)
+    ? `${looked} has the lowest total, but ${out ? `it left out ${out} line${out === 1 ? "" : "s"}.` : "its lines add up to more."}`
+    : suppliers.some(s => data.not_quoted[s]) ? "Lines that a supplier left out are priced at the highest other quote." : "Everyone priced every line.";
+  return `<p class="verdict-line"><b>${esc(best.join(" and "))} ${best.length > 1 ? "cost the same" : "is cheapest"} for the same work.</b> ${esc(why)}</p>
+    <div class="tablewrap"><table class="samework"><thead><tr><th>Before tax</th>${suppliers.map(s => `<th>${esc(s)}</th>`).join("")}</tr></thead><tbody>
+    <tr><td>Lines not priced</td>${suppliers.map(s => `<td class="num">${esc(data.not_quoted[s] || 0)}</td>`).join("")}</tr>
+    <tr><td>Added for those lines</td>${suppliers.map(s => `<td class="num">${esc(money(data.added_for_missing[s]))}</td>`).join("")}</tr>
+    <tr><td><b>Total for the same work</b></td>${suppliers.map(s => `<td class="num ${best.includes(s) ? "best" : ""}"><b>${esc(money(t[s]))}</b></td>`).join("")}</tr>
+    </tbody></table></div>`;
+}
+
 $("cmp").onclick = async () => {
   const quotes = parsed.filter(p => p.schema === "quote").map((p, i) => {
     const d = { ...p.result.document };
@@ -1130,7 +1154,8 @@ $("cmp").onclick = async () => {
   const suppliers = Object.keys(data.supplier_totals);
   $("cmpout").innerHTML = `
     ${data.currency_mismatch ? '<div class="warn">The quotes are in different currencies; convert before comparing totals.</div>' : ""}
-    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier ? "ok" : ""}">${esc(s)}: ${esc(data.supplier_totals[s] ?? "no total")}</span>`).join("")}</div>
+    ${sameWork(data, suppliers)}
+    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier && !data.same_work_totals ? "ok" : ""}">${esc(s)}: ${esc(data.supplier_totals[s] ?? "no total")}</span>`).join("")}</div>
     <div class="tablewrap"><table><thead><tr><th>Item</th><th>Description</th>${suppliers.map(s => `<th>${esc(s)}</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>
     ${data.rows.map(row => `<tr><td>${esc(row.key)}</td><td>${esc(row.description)}</td>${suppliers.map(s => {
         const o = row.offers.find(x => x.supplier === s);
