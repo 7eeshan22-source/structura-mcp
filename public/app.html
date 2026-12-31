@@ -230,17 +230,17 @@
   .draw .ok { fill:none; stroke:var(--check); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
   .draw .okf { fill:var(--check); }
   .draw .hl { stroke:#fff27a; stroke-width:7; stroke-linecap:round; opacity:.65; }
-  .draw .lbl { font:600 9.5px var(--text, system-ui); fill:var(--ink-2, #4a5466); }
+  .draw .lbl { font:600 9.5px "Archivo", "Helvetica Neue", Arial, sans-serif; fill:var(--ink-2, #4a5466); }
   .draw .lbl.wt { fill:#fff; }
   .draw .rdt { fill:var(--stamp); }
   .draw .mono { font:500 11px var(--mono, monospace); fill:var(--ink, #18202c); }
   .draw .rdbox { fill:none; stroke:var(--stamp); stroke-width:2; }
-  .draw .stamp { font:800 10px var(--text, system-ui); letter-spacing:.12em; fill:var(--stamp); }
+  .draw .stamp { font:800 10px "Archivo", "Helvetica Neue", Arial, sans-serif; letter-spacing:.12em; fill:var(--stamp); }
   .draw .chip { fill:var(--paper, #fff); stroke:var(--form); stroke-width:1.6; }
   .draw .chip.on { fill:var(--form); }
   .draw .goldf { fill:#e3b341; }
   .draw .ppf { fill:#ffc439; }
-  .draw .pp { font:italic 800 24px var(--text, system-ui); fill:#11203f; }
+  .draw .pp { font:italic 800 24px "Archivo", "Helvetica Neue", Arial, sans-serif; fill:#11203f; }
 
   .appsteps { list-style:none; counter-reset:st; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; padding:0; margin:20px 0 22px; }
   .appsteps li { counter-increment:st; position:relative; background:var(--panel); border:1.5px solid var(--line); border-radius:4px; padding:12px 12px 14px; font-size:14px; line-height:1.45; color:var(--muted); }
@@ -322,7 +322,7 @@
   </ol>
 
   <div class="panel main">
-    <p id="tryline" class="tryline"><b>Try one of your own files now. No sign-up.</b> Up to 3 pages, one file at a time. Your file is read, not stored.</p>
+    <p id="tryline" class="tryline"><b>Read your own files now. No sign-up.</b> Three files a day, up to 3 pages each: enough to compare three supplier quotes. Files are read, not stored.</p>
     <p id="signedline" class="tryline" hidden><span class="chip ok">Signed in with your key</span> <button id="signout" type="button" class="ghost small">Sign out</button> <span id="signnote" class="muted"></span></p>
     <div class="row">
       <label>Document type

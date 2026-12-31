@@ -62,7 +62,10 @@ class Settings(BaseSettings):
     # document before they sign up. Never uses the paid AI reader. 0 files a day turns it off.
     try_max_pages: int = Field(3, alias="STRUCTURA_TRY_MAX_PAGES")
     try_max_mb: int = Field(8, alias="STRUCTURA_TRY_MAX_MB")
-    try_per_ip_per_day: int = Field(2, alias="STRUCTURA_TRY_PER_IP_PER_DAY")
+    try_per_ip_per_day: int = Field(3, alias="STRUCTURA_TRY_PER_IP_PER_DAY")
+    # Keys made at checkout for people who buy without signing up. They start empty, so the limits only stop floods.
+    buyer_keys_per_ip_per_day: int = Field(10, alias="STRUCTURA_BUYER_KEYS_PER_IP_PER_DAY")
+    buyer_keys_global_per_day: int = Field(300, alias="STRUCTURA_BUYER_KEYS_GLOBAL_PER_DAY")
     try_global_per_day: int = Field(150, alias="STRUCTURA_TRY_GLOBAL_PER_DAY")
     # Sleep-friendly mode for serverless hosts (e.g. Railway Free): no background loops, and
     # Redis connections are closed after this many idle seconds so the container can sleep.

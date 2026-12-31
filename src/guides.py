@@ -62,15 +62,17 @@ def guide_html(path: str) -> str:
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="/"><b></b>StructuraMCP</a>
-  <nav aria-label="Site"><a href="/app">App</a><a href="/#pricing">Pricing</a><a href="/docs">API docs</a></nav>
+  <nav aria-label="Site"><a href="/app">App</a><a href="/#pricing">Pricing</a><a class="go" href="/app">Read a file free</a></nav>
 </div></header>
 <main class="trust">
   <h1>{escape(g["h1"])}</h1>
   <p class="muted">{g["intro"]}</p>
-  <p>{g["cta"]}</p>
+  <p class="cta">{g["cta"]}</p>
   {g["body"]}
   <h2>Questions</h2>
   <dl>{questions}</dl>
+  <div class="endcta"><h2>Skip the typing</h2><p>Drop in the PDF and get the table, with every sum checked. Three files a day without signing up.</p>
+  <a href="/app">Read my file free</a></div>
   <h2>More free help</h2>
   <p>{see_also(path)}</p>
   <footer>Read <a href="/trust">how we handle your files</a>, or go back to the <a href="/">home page</a>.</footer>

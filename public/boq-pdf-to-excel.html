@@ -104,18 +104,25 @@
     main { --edge:10px; padding:24px 22px 48px; background-image:repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px), repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px);
            background-size:1px 100%, 1px 100%; background-position:left var(--edge) top 0, right var(--edge) top 0; }
   }
+
+  /* One clear thing to press on every guide */
+  .trust h1 { font-weight:800; font-stretch:78%; font-size:clamp(38px,5.6vw,66px); line-height:.98; letter-spacing:-.02em; }
+  .cta a:first-of-type, .top nav a.go, .endcta a { display:inline-block; background:#ffd23f; color:#18202c; font-weight:750; text-decoration:none; border-radius:4px; }
+  .cta a:first-of-type, .endcta a { font-size:19px; padding:15px 24px; margin:6px 8px 6px 0; }
+  .top nav a.go { padding:9px 15px; } .cta a:first-of-type:hover, .endcta a:hover, .top nav a.go:hover { background:#ffe07a; color:#18202c; text-decoration:none; }
+  .endcta { background:#1f33c9; color:#fff; border-radius:6px; padding:24px 26px; margin:44px 0 0; } .endcta h2 { color:#fff; margin:0 0 6px; border:0; } .endcta p { margin:0 0 10px; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can it read a scanned bill?", "acceptedAnswer": {"@type": "Answer", "text": "Clear printed scans can be read, and pages the reader is unsure about come back marked for review. A PDF made straight from Excel, Word or estimating software gives the best result."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "The first {FREE_TRIAL_PAGES} pages are free. After that it is ${PRICE_PER_PAGE} for each page read, with a smallest order of {MIN_PAGES} pages. There is no subscription."}}, {"@type": "Question", "name": "Is my bill kept?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read in memory and not saved. The table read from it is kept for up to 30 days, so sending the same file again is instant and free."}}, {"@type": "Question", "name": "Can it compare two versions of a bill?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Give it the old and the new bill and it lists the lines that were added, removed or changed, with the total before and after."}}]}</script>
 </head>
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="/"><b></b>StructuraMCP</a>
-  <nav aria-label="Site"><a href="/app">App</a><a href="/#pricing">Pricing</a><a href="/docs">API docs</a></nav>
+  <nav aria-label="Site"><a href="/app">App</a><a href="/#pricing">Pricing</a><a class="go" href="/app">Read a file free</a></nav>
 </div></header>
 <main class="trust">
   <h1>Bill of Quantities PDF to Excel</h1>
   <p class="muted">Copying a priced bill out of a PDF loses the columns, splits long descriptions over several rows and turns numbers into text. StructuraMCP reads the bill as a table and checks the arithmetic before you get it.</p>
-  <p><a href="/app"><b>Upload a bill</b></a>, or <a href="/#playground">see one read on the home page</a>, free and without an account.</p>
+  <p class="cta"><a href="/app"><b>Read my bill free</b></a> or <a href="/#playground">see one read on the home page</a>. No sign-up for three files a day, up to 3 pages each.</p>
 
   <h2>How it works</h2>
   <dl>
