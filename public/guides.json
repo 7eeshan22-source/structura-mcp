@@ -1,0 +1,121 @@
+[
+ {
+  "path": "/boq-template-excel",
+  "title": "Free BOQ template for Excel, with the sums built in",
+  "h1": "Free bill of quantities template for Excel",
+  "desc": "Download a free Bill of Quantities template for Excel. Three bills, a summary with contingency, discount and VAT, and a check on every line. No email needed.",
+  "intro": "A clean Bill of Quantities you can price today. The amounts, bill totals and tender total work themselves out, and every line says what is still missing.",
+  "cta": "<a href=\"/files/bill-of-quantities-template.xlsx\" download><b>Download the template (.xlsx)</b></a>. No email, no account. It opens in Excel, Google Sheets and LibreOffice.",
+  "body": "<h2>What's inside</h2><dl><dt>Summary</dt><dd>Project details, one line for each bill, then contingency, discount and VAT. Change a percentage and the total follows.</dd><dt>Three bills</dt><dd>Preliminaries, substructure and superstructure, with example items to replace. Each has room for about 50 lines.</dd><dt>Check column</dt><dd>Says OK, or what is wrong: no unit, no quantity, no rate, or a number that Excel is treating as text.</dd><dt>Ready to print</dt><dd>A4 landscape, with the headings repeated on each page.</dd></dl><h2>How to use it</h2><dl><dt>1. Describe</dt><dd>Replace the example items. Say what the work is, the thickness or grade, and what is included.</dd><dt>2. Measure</dt><dd>Put in the unit and quantity. Use one unit for one kind of work, such as m3 for concrete and m2 for formwork.</dd><dt>3. Price</dt><dd>Type a rate for each line. The amount appears by itself.</dd><dt>4. Check</dt><dd>On the Summary sheet, the last column counts the lines still to finish or fix. Send the bill when it says 0.</dd></dl><h2>Mistakes that cost money</h2><dl><dt>Numbers typed as text</dt><dd>12,5 in place of 12.5 looks fine and adds up to nothing. The check column names it.</dd><dt>A line outside the total</dt><dd>Rows added under the last line are often missed by the sum. This template sums the whole block, blank rows included.</dd><dt>A changed rate, an old amount</dt><dd>When amounts are typed by hand, a new rate leaves the old amount behind. Keep the formula.</dd></dl><h2>Already have a bill as a PDF?</h2><p>Don't retype it. <a href=\"/app\">Read it into Excel</a> and get every line with its unit, quantity, rate and amount in their own columns. A file of up to 3 pages is free with no sign-up.</p>",
+  "faq": [
+   [
+    "Is the template really free?",
+    "Yes. There is no email form and nothing to pay. You can use it for client work and change it as you like."
+   ],
+   [
+    "Which measurement standard does it follow?",
+    "None in particular, so it fits small and medium jobs anywhere. If your contract names a standard such as NRM2, CESMM or POMI, write the items in that standard's order and units."
+   ],
+   [
+    "Can I add more bills?",
+    "Yes. Copy a bill sheet, then add a line for it on the Summary sheet above the subtotal and point it at the new total."
+   ],
+   [
+    "Does it work in Google Sheets?",
+    "Yes. Upload the file to Google Drive and open it with Google Sheets."
+   ]
+  ]
+ },
+ {
+  "path": "/compare-supplier-quotes-excel",
+  "title": "Compare supplier quotes in Excel: free template",
+  "h1": "Compare three supplier quotes side by side",
+  "desc": "Free Excel template to compare supplier quotes line by line. Marks the lowest rate, unusual rates and missing items. No email needed.",
+  "intro": "The lowest total is often the quote that left something out. This sheet shows who is cheapest on each line, who skipped an item, and which rate looks wrong.",
+  "cta": "<a href=\"/files/supplier-quote-comparison-template.xlsx\" download><b>Download the comparison sheet (.xlsx)</b></a>. No email, no account.",
+  "body": "<h2>What it does for you</h2><dl><dt>Lowest rate</dt><dd>Marked in yellow on every line, with the supplier's name beside it.</dd><dt>Odd rates</dt><dd>A rate more than half above or below the middle one turns red, so you can ask about it before you order.</dd><dt>Missing items</dt><dd>Counts what each supplier left out.</dd><dt>A fair total</dt><dd>Adds up only the lines that all three priced, so you compare the same work.</dd></dl><h2>Before you choose the cheapest</h2><dl><dt>Same specification?</dt><dd>Check brand, grade and thickness. A cheaper rate is often for a thinner sheet or another brand.</dd><dt>Same unit?</dt><dd>One supplier prices a bag and another a tonne. Convert first.</dd><dt>Delivery and VAT</dt><dd>Find out whether they are in the rate or added at the end.</dd><dt>How long it holds</dt><dd>Look for the date the quote runs out, and the lead time.</dd></dl><h2>Skip the typing</h2><p>Quotes arrive as PDFs. <a href=\"/app\">Read them into tables</a>, then compare them with each other or against your bill, with missing items and changed quantities listed for you.</p>",
+  "faq": [
+   [
+    "How do I compare quotes with different items?",
+    "Use the total on items that all three priced, then ask each supplier for the lines they left out."
+   ],
+   [
+    "Can I compare more than three suppliers?",
+    "The template holds three. For more, read the quotes in the app and compare as many as you like."
+   ],
+   [
+    "What counts as an odd rate?",
+    "One that is more than 50% away from the middle rate on that line. It isn't always a mistake, but it is worth a call."
+   ]
+  ]
+ },
+ {
+  "path": "/check-boq-for-errors",
+  "title": "Check a Bill of Quantities for errors, free",
+  "h1": "Check a Bill of Quantities for arithmetic errors",
+  "desc": "Find lines where quantity times rate doesn't equal the amount, totals that don't add up and missing rates in a Bill of Quantities. Free for a short file.",
+  "intro": "One wrong line in a tender can cost more than the profit on the job. Upload the bill and see every line where the sum is wrong, before the client does.",
+  "cta": "<a href=\"/app\"><b>Check a bill now</b></a>. A file of up to 3 pages is free with no sign-up, or <a href=\"/#playground\">watch it find the mistake in a sample</a>.",
+  "body": "<h2>What gets checked</h2><dl><dt>Every line</dt><dd>Quantity times rate against the printed amount.</dd><dt>Every total</dt><dd>The sum of the lines against the total printed on the bill.</dd><dt>Missing values</dt><dd>Lines with a quantity and no rate, or a rate and no quantity.</dd><dt>Doubtful reading</dt><dd>Cells the reader isn't sure of are marked, and a click shows the place on the page once you have a free key.</dd></dl><h2>Where the mistakes come from</h2><dl><dt>Late changes</dt><dd>A quantity changes on the last evening and the amount stays.</dd><dt>Hidden rows</dt><dd>A filtered row is left out of what you see and still counts in the total, or the other way round.</dd><dt>Rounding</dt><dd>Rates shown with two decimals and stored with more give an amount that is a little off.</dd><dt>Page carry-forwards</dt><dd>A page total typed by hand is copied to the next page before the last change.</dd></dl><h2>If you find one after sending</h2><p>Tell the client in writing at once, and look at the tender conditions first. Many say whether the rate or the amount counts when they disagree. In most forms the rate stands.</p><p>Building the bill yourself? Start from the <a href=\"/boq-template-excel\">free template</a>, which checks each line as you type.</p>",
+  "faq": [
+   [
+    "Does it work on a scanned bill?",
+    "Clear printed scans can be read with a free key, and doubtful pages come back marked for review."
+   ],
+   [
+    "Can it check a bill in Excel?",
+    "Yes. Upload the .xlsx file and the same checks run."
+   ],
+   [
+    "Does it check my prices?",
+    "No. It checks the arithmetic and what is missing. Whether a rate is right for the job is yours to judge."
+   ]
+  ]
+ },
+ {
+  "path": "/invoice-pdf-to-excel",
+  "title": "Invoice PDF to Excel, with VAT and totals checked",
+  "h1": "Turn a supplier invoice PDF into Excel",
+  "desc": "Turn a supplier invoice PDF into an Excel table with items, quantities, unit prices, VAT and total, and see whether the sums are right.",
+  "intro": "Get the items, quantities, prices and VAT out of a supplier's invoice and into Excel, with the sums checked before you pay.",
+  "cta": "<a href=\"/app\"><b>Read an invoice</b></a>. Choose Invoice as the document type. A file of up to 3 pages is free with no sign-up.",
+  "body": "<h2>What you get</h2><dl><dt>Items</dt><dd>Description, item code, quantity, unit price and amount, one row each.</dd><dt>Totals</dt><dd>Subtotal, VAT and total due, each compared with the lines.</dd><dt>Import details</dt><dd>HS code and country of origin when the invoice prints them.</dd></dl><h2>Check before you pay</h2><dl><dt>Against the order</dt><dd>Same quantity, same price? Read the order and the delivery note too, and the app lists what is over-billed.</dd><dt>Against the delivery</dt><dd>Pay for what arrived, not for what was ordered.</dd><dt>The bank details</dt><dd>If they changed since the last invoice, call the supplier on a number you already have. A changed account is a common fraud.</dd><dt>The tax number</dt><dd>A tax invoice normally needs the supplier's VAT number for you to claim the VAT back.</dd></dl><h2>Many invoices at once</h2><p>With a free key you can drop up to 500 files and download them as one workbook, with a summary sheet that says which ones don't add up.</p>",
+  "faq": [
+   [
+    "Which invoices can it read?",
+    "PDFs made by accounting software read best. Clear scans can be read with a key and are marked when the reader is unsure."
+   ],
+   [
+    "Does it understand VAT in the Gulf?",
+    "Yes. It reads the VAT rate and amount printed on the invoice, 5% or any other, and checks them."
+   ],
+   [
+    "Can it send the result to my accounting software?",
+    "It gives you Excel, CSV or JSON, which most accounting software can import."
+   ]
+  ]
+ },
+ {
+  "path": "/pdf-markups-to-excel",
+  "title": "Export PDF markups and measurements to Excel",
+  "h1": "Get PDF markups and measurements into Excel",
+  "desc": "List the lengths, areas and counts measured on a PDF drawing in Bluebeam or Acrobat, and download them as an Excel sheet.",
+  "intro": "You have measured the drawing. Now get every length, area and count out of the PDF and into a sheet you can price.",
+  "cta": "<a href=\"/app\"><b>Open the app</b></a> and choose Markups list. Drawings need a free key, which comes with {FREE_TRIAL_PAGES} free pages and no card.",
+  "body": "<h2>What comes out</h2><dl><dt>Lengths and areas</dt><dd>Each measurement with its value and unit, using the scale saved in the drawing.</dd><dt>Counts</dt><dd>How many of each symbol or mark.</dd><dt>Labels and colours</dt><dd>The subject, comment, author and colour, so you can group walls, pipes or rooms.</dd><dt>Page</dt><dd>Where each markup is, so you can go back and look.</dd></dl><h2>Before you export</h2><dl><dt>Set the scale first</dt><dd>A measurement made before the scale was set carries the wrong value.</dd><dt>Name the markups</dt><dd>Give each kind of work its own subject. The sheet then sorts itself.</dd><dt>Don't flatten the PDF</dt><dd>Flattening turns markups into plain drawing, and nothing is left to list.</dd></dl><h2>No markups yet?</h2><p>For drawings made in CAD, choose Drawing takeoff. It measures the lines and closed areas by layer and gives you a marked-up PDF to check. When you have the quantities, put them into the <a href=\"/boq-template-excel\">free bill template</a>.</p>",
+  "faq": [
+   [
+    "Do I need Bluebeam to use this?",
+    "No. It reads the measurements saved in the PDF, whichever program made them."
+   ],
+   [
+    "What if the scale isn't saved in the file?",
+    "You can type the scale, such as 1:100, before the file is read."
+   ],
+   [
+    "Does it change my drawing?",
+    "No. Your file is read in memory and not saved."
+   ]
+  ]
+ }
+]

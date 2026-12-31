@@ -38,6 +38,7 @@ from src.documents import as_pdf, check_size, decode_base64_pdf, fetch_pdf
 from src.errors import AgentError, from_exception, payload
 from src.extractors.deterministic import ExtractionError, open_pdf
 from src.extractors.pipeline import PIPELINE_VERSION
+from src.guides import FILES, XLSX, guide_html, guides
 from src.idle import IdleMiddleware, IdleTracker, make_idle_hook
 from src.mcp_tools import TOOL_NAMES, mcp
 from src.schemas import resolve_schema, schema_catalog
@@ -309,7 +310,9 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     # -- discovery ------------------------------------------------------------------
     def _render_public(name: str) -> str:
-        text = (ROOT / "public" / name).read_text(encoding="utf-8")
+        return _fill((ROOT / "public" / name).read_text(encoding="utf-8"))
+
+    def _fill(text: str) -> str:
         svc = get_services().settings
         from src.billing.paypal import MIN_PAGES
 
@@ -350,6 +353,20 @@ def create_app(services: Services | None = None) -> FastAPI:
         # A plain-language page for people searching for a way to get a Bill of Quantities out of a PDF.
         return HTMLResponse(_render_public("boq-pdf-to-excel.html"))
 
+    # Pages for people searching for a template, a check or a conversion (src/guides.py, public/guides.json).
+    async def guide_page(request: Request) -> HTMLResponse:
+        return HTMLResponse(_fill(guide_html(request.url.path.rstrip("/"))))
+
+    for guide_path in guides():
+        app.add_api_route(guide_path, guide_page, response_class=HTMLResponse, include_in_schema=False)
+
+    @app.get("/files/{name}", include_in_schema=False)
+    async def template_file(name: str) -> Response:
+        if name not in FILES:
+            raise AgentError("not_found", "There is no such file.", "See /boq-template-excel.", status=404)
+        return Response((ROOT / "public" / "files" / name).read_bytes(), media_type=XLSX,
+                        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "public, max-age=3600"})
+
     @app.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
     async def robots() -> str:
         base = get_services().settings.public_base_url.rstrip("/")
@@ -358,7 +375,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     @app.get("/sitemap.xml", include_in_schema=False)
     async def sitemap() -> Response:
         base = get_services().settings.public_base_url.rstrip("/")
-        urls = "".join(f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/boq-pdf-to-excel", "/trust"))
+        urls = "".join(f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"))
         return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                         f"{urls}</urlset>\n", media_type="application/xml")
 
