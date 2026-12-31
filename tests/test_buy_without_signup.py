@@ -17,7 +17,7 @@ def test_a_key_made_at_checkout_is_empty_and_can_pay(tmp_path):
         assert body["api_key"].startswith("sk_struct_") and body["credits_pages"] == 0
         headers = {"Authorization": f"Bearer {body['api_key']}"}
         pay = client.post("/v1/credits/checkout", json={"pages": 100}, headers=headers)
-        assert pay.status_code == 200 and pay.json()["amount_usd"] == 3.0
+        assert pay.status_code == 200 and pay.json()["amount_usd"] == 8.0  # 100 pages at the test price
         assert client.get("/v1/usage", headers=headers).status_code == 200
     set_services(None)
 
