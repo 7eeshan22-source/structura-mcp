@@ -314,7 +314,7 @@ pre { margin:0; padding:22px 24px; overflow:auto; background:var(--deep-2); colo
 .panel { margin-top:22px; padding:26px 28px 28px; background:var(--sheet); border-radius:8px; box-shadow:0 1px 0 rgba(8,42,32,.14); } .panel.main { box-shadow:0 1px 0 rgba(8,42,32,.16), 0 22px 44px -20px rgba(8,42,32,.42); }
 .app button:not([class]), .app .panel > .row > button, .app .actions button { min-height:48px; }
 .app button { min-height:48px; padding:10px 20px; border:2px solid var(--deep); border-radius:6px; background:var(--deep); color:#fff; font:600 17px/1.15 var(--body); cursor:pointer; } .app button:hover { background:#14563f; border-color:#14563f; } .app button.ghost { background:transparent; color:var(--deep); } .app button.ghost:hover { background:var(--pad); } .app button:disabled { opacity:.5; cursor:wait; } .app button.small { min-height:44px; padding:6px 14px; font-size:16px; } .app button.pay-pp, .app button.pay-pp:hover { background:#ffc439; border-color:#ffc439; color:#11203f; } .app .paywith { grid-template-columns:repeat(2, minmax(0, 320px)); } .app .paywith button { display:inline-flex; align-items:center; gap:12px; min-height:58px; }
-.app .row > label { display:flex; flex-direction:column; gap:6px; margin:0; } .app #go { min-width:170px; }
+.app .row > label { display:flex; flex-direction:column; gap:6px; margin:0; } .app #go { display:block; width:100%; max-width:420px; min-height:62px; margin-top:16px; font-size:21px; font-weight:700; } .app .panel.main .row > label:not(.sr) { flex:0 1 420px; } #drop.full { border-style:solid; background:var(--hi-soft); } #drop.full b { overflow-wrap:anywhere; }
 #drop { display:grid; place-items:center; min-height:190px; margin-top:16px; padding:26px; text-align:center; border:3px dashed var(--deep); border-radius:8px; background:var(--sheet-2); font-size:18px; color:var(--ink-2); cursor:pointer; } #drop b { display:block; font:800 clamp(27px, 2.6vw, 38px)/1.1 var(--head); color:var(--ink); margin-bottom:6px; } #drop:hover { background:var(--pad); } #drop.over { background:var(--hi); color:var(--ink); }
 #queue { list-style:none; margin:8px 0 0; padding:0; } #queue li { padding:3px 0; }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; } .chip { display:inline-flex; align-items:center; min-height:32px; padding:3px 12px; border-radius:16px; background:var(--pad); font-size:16px; color:var(--ink); } .chip.ok { background:#d8eedd; } .chip.err { background:var(--pen-soft); color:var(--pen); font-weight:600; } .chip.warn { background:var(--hi); color:var(--ink); }
@@ -327,6 +327,8 @@ tr.bad td { background:var(--hi-soft); } tr.added td { background:#e6f3e8; } tr.
 .tryline { margin-bottom:16px; font-size:18px; } .app .keybox { background:none; border:0; padding:0; } .app .keybox summary { min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; } .app .keybox label { display:block; max-width:460px; } .gline { display:flex; flex-wrap:wrap; align-items:center; gap:18px; } .gline .draw { display:none; }
 .verdict-line { margin:16px 0 12px; font-size:18px; } .verdict-line b { display:table; font:800 clamp(26px, 2.6vw, 38px)/1.12 var(--head); background:linear-gradient(transparent 10%, var(--hi) 10% 92%, transparent 92%); padding:0 6px; margin-left:-6px; }
 .examples { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:16px; } .panel.example { outline:3px solid var(--hi); } .panel.example > h2::before { content:"Example"; display:inline-block; margin-right:12px; padding:3px 10px 2px; background:var(--hi); font-size:.72em; vertical-align:.1em; }
+
+.appsteps { list-style:none; margin-bottom:0; } .app .appsteps li { padding:6px 26px 6px 0; } .app .appsteps li + li { padding-left:26px; border-left:1px solid var(--rule); } .app .appsteps h3 { margin:0 0 6px; } .appsteps p { color:var(--ink-2); }
 
 /* ---- Smaller screens ---- */
 @media (max-width:1180px) {
@@ -349,7 +351,7 @@ tr.bad td { background:var(--hi-soft); } tr.added td { background:#e6f3e8; } tr.
   .benchtabs { display:grid; grid-template-columns:repeat(3, 1fr); } .benchtabs button { border-radius:8px; min-height:64px; padding:10px 12px; font-size:18px; } .pane { margin-top:8px; border-radius:8px; overflow:hidden; }
   .pg-grid { grid-template-columns:minmax(0, 1fr); } .pg-doc { margin:0 0 -18px; transform:rotate(-1deg); } .pg-doc figcaption { position:relative; z-index:3; margin:10px 0 30px; }
   .price { grid-template-columns:minmax(0, 1fr); } .price > div { padding:26px 20px 28px; } .price > div + div { border-left:0; border-top:1px solid var(--rule); } .foot .cols { grid-template-columns:1fr 1fr; gap:30px 24px; }
-  .review { grid-template-columns:minmax(0, 1fr); } .source { position:static; } .vt-in { grid-template-columns:minmax(0, 1fr); } .doc .trust { padding:36px 20px 0; } .doc .paper { padding:4px 20px 28px; } .app main { padding:0 20px; } .panel { padding:22px 18px 24px; }
+  .app .appsteps li, .app .appsteps li + li { padding:12px 0; border-left:0; } .review { grid-template-columns:minmax(0, 1fr); } .source { position:static; } .vt-in { grid-template-columns:minmax(0, 1fr); } .doc .trust { padding:36px 20px 0; } .doc .paper { padding:4px 20px 28px; } .app main { padding:0 20px; } .panel { padding:22px 18px 24px; }
 }
 /* On a phone each line of a bill becomes its own small card: what it is, then quantity, rate and amount */
 @media (max-width:640px) {
@@ -366,7 +368,7 @@ tr.bad td { background:var(--hi-soft); } tr.added td { background:#e6f3e8; } tr.
   .qt-bill tr { display:grid; grid-template-columns:1fr 52px 1fr 1.2fr; border-bottom:1.5px solid var(--rule); } .qt-bill td { border:0; display:flex; align-items:center; } .qt-bill .qt-t { grid-column:1 / 4; width:auto; } .qt-bill td:last-child { justify-content:flex-end; grid-column:4; grid-row:1; } .qt-bill .qt-a { justify-content:flex-end; } .qt-bill .qt-u { padding:0 4px; } .qt-bill tfoot { display:block; } .qt-bill tfoot tr { display:flex; justify-content:space-between; border:0; } .qt-bill tfoot td:empty { display:none; }
   .vt tr { display:grid; grid-template-columns:auto 1fr auto; border-bottom:1.5px solid var(--rule); } .vt td { border:0; padding:8px 10px; } .vt .vt-text { grid-column:2 / 4; } .vt .vt-what { grid-column:1 / 4; padding-top:0; } .vt tr > .n { text-align:right; }
   .vt tr { grid-template-columns:54px 1fr 1fr 1.3fr; } .vt .vt-code { grid-column:1; } .vt .vt-text { grid-column:2 / 5; font-weight:600; } .vt td:nth-child(3) { grid-column:1 / 3; } .vt td:nth-child(4) { grid-column:3; } .vt td:nth-child(5) { grid-column:4; } .vt .vt-what { grid-column:1 / 5; }
-  .nums { grid-template-columns:minmax(0, 1fr); } .nums div { grid-template-columns:112px 1fr; } .vs th, .vs td { padding:11px 10px; font-size:16px; } .shelf { grid-template-columns:minmax(0, 1fr); } .foot .cols { grid-template-columns:minmax(0, 1fr); } .faq details p { padding-right:0; } .doc dl { grid-template-columns:minmax(0, 1fr); } .doc dt { border-bottom:0; padding-bottom:0; } .doc dd { padding-top:4px; } .doc .cta a:first-of-type { width:100%; justify-content:center; text-align:center; } .app .paywith { grid-template-columns:minmax(0, 1fr); } .app .actions button { flex:1 1 44%; } .app #go { width:100%; }
+  .nums { grid-template-columns:minmax(0, 1fr); } .nums div { grid-template-columns:112px 1fr; } .vs th, .vs td { padding:11px 10px; font-size:16px; } .shelf { grid-template-columns:minmax(0, 1fr); } .foot .cols { grid-template-columns:minmax(0, 1fr); } .faq details p { padding-right:0; } .doc dl { grid-template-columns:minmax(0, 1fr); } .doc dt { border-bottom:0; padding-bottom:0; } .doc dd { padding-top:4px; } .doc .cta a:first-of-type { width:100%; justify-content:center; text-align:center; } .app .paywith { grid-template-columns:minmax(0, 1fr); } .app .actions button { flex:1 1 44%; } .app #go { max-width:none; }
   .top .brand { font-size:21px; } .top .in > .go { padding:0 14px; font-size:16px; } .top .mnav.open { grid-template-columns:minmax(0, 1fr); }
 }
 @media (max-width:400px) { .top .in > .go { display:none; } }
@@ -414,12 +416,12 @@ window.fetch = async (u, o) => { u = String(u); const ok = (d) => ({ ok: true, s
       <label id="scalewrap" style="display:none">Drawing scale (optional)
         <input id="scale" type="text" placeholder="read from the sheet, or e.g. 1:100">
       </label>
-      <label>Files (one or more)
-        <input id="files" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/tiff,image/gif,image/bmp,image/webp,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple>
+      <label class="sr">Files (one or more)
+        <input id="files" tabindex="-1" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/tiff,image/gif,image/bmp,image/webp,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple>
       </label>
-      <button id="go">Read files</button>
     </div>
     <div id="drop" tabindex="0" role="button" aria-label="Choose files, or drop them here"><span><b>Drop your files here</b>or press to choose. PDF, Excel, Word, CSV or pictures, up to 500 at once.</span></div>
+    <button id="go" class="go-big">Read files</button>
     <div id="msg" class="msg muted"></div>
     <ul id="queue"></ul>
     <div class="examples" id="examples"><span>No file to hand?</span><button type="button" class="ghost small" data-example="boq">See a bill read</button><button type="button" class="ghost small" data-example="quotes">See three quotes compared</button></div>
@@ -716,6 +718,8 @@ const ITEMS = { boq:"items", quote:"items", invoice:"line_items", spec_sheet:"at
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fmt(v) { if (v === null || v === undefined || v === "") return ""; if (v === true) return "yes"; if (v === false) return "NO"; return String(v); }
+// Numbers as people write them. Files keep the plain figures.
+function nice(v) { return typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 4 }) : fmt(v); }
 function setMsg(text, cls) { const m = $("msg"); m.textContent = text; m.className = "msg " + (cls || "muted"); }
 
 async function columns(schema) {
@@ -850,10 +854,10 @@ async function render(entry) {
   const cur = doc.currency ? " " + doc.currency : "";
   const totals = [];
   for (const [k, label] of [["stated_total","Stated total"],["computed_total","Sum of lines"],["subtotal","Subtotal"],["vat_total","VAT"],["total","Total"]]) {
-    if (doc[k] !== undefined && doc[k] !== null) totals.push(`<span class="chip">${label}: ${esc(doc[k])}${esc(cur)}</span>`);
+    if (doc[k] !== undefined && doc[k] !== null) totals.push(`<span class="chip">${label}: ${esc(nice(doc[k]))}${esc(cur)}</span>`);
   }
   const reconcile = doc.totals_reconcile === true ? '<span class="chip ok">Totals match</span>'
-    : doc.totals_reconcile === false ? '<span class="chip err">Totals do NOT match</span>' : "";
+    : doc.totals_reconcile === false ? '<span class="chip err">Totals don't match</span>' : "";
   const rg = result.region || {};
   const regionChips = [];
   if (rg.country_name) regionChips.push(`<span class="chip muted">${esc(rg.country_name)}</span>`);
@@ -874,7 +878,7 @@ async function render(entry) {
       ${toCheck ? `<span class="chip warn">${toCheck} ${toCheck === 1 ? "cell" : "cells"} to check</span>` : ""}
       <span class="chip">${esc(result.pages)} ${result.pages === 1 ? "page" : "pages"}</span>
       <span class="chip ${result.needs_review ? "warn" : "ok"}">${result.needs_review ? "Please check" : "Read with confidence"} (${Math.round((result.confidence || 0) * 100)}%)</span>
-      ${bad ? `<span class="chip err">${bad} lines where qty × rate ≠ amount</span>` : ""}
+      ${bad ? `<span class="chip err">${bad} ${bad === 1 ? "line doesn't" : "lines don't"} add up</span>` : ""}
       ${reconcile}${totals.join("")}${regionChips.join("")}
       ${result.billing && result.billing.credit_balance_pages !== undefined ? `<span class="chip muted">Pages left: ${esc(result.billing.credit_balance_pages)}</span>` : ""}
     </div>
@@ -887,7 +891,7 @@ async function render(entry) {
       const flags = (byIdx[n] || {}).flags || [];
       return `<tr data-i="${n}" tabindex="0" class="${i.arithmetic_ok === false ? "bad" : ""}${flags.length ? " check" : ""}">${cols.map(c => {
         const f = flags.find(x => x.field === c);
-        return `<td class="${NUMERIC.has(c) ? "num" : ""}${f ? " flag" : ""}"${f ? ` title="${esc(f.reason)}"` : ""}>${esc(fmt(i[c]))}</td>`;
+        return `<td class="${NUMERIC.has(c) ? "num" : ""}${f ? " flag" : ""}"${f ? ` title="${esc(f.reason)}"` : ""}>${esc(nice(i[c]))}</td>`;
       }).join("")}</tr>`;
     }).join("")}</tbody></table></div>
     ${canShow ? `<aside class="source" aria-live="polite"><p data-k="cap" class="muted">Click a line, or pick it and press Enter, to see where it came from in the file.</p>
@@ -1109,6 +1113,8 @@ $("go").onclick = async () => {
     const list = [...$("files").files], n = list.length;
     if (!n) return;
     const pics = list.filter(f => PICTURE.test(f.name)).length;
+    drop.classList.add("full");
+    drop.firstElementChild.innerHTML = `<b>${n === 1 ? esc(list[0].name) : n + " files ready"}</b>` + (n === 1 ? "Ready. Press here to choose another." : esc(list.slice(0, 4).map(f => f.name).join(", ")) + (n > 4 ? ` and ${n - 4} more` : ""));
     setMsg(`${n} file${n === 1 ? "" : "s"} ready. Press Read files.` + (n > 500 ? " Only the first 500 are read." : "")
            + (pics ? " Pictures and scans are read by the AI reader, which may not be on yet." : ""));
   }
@@ -1218,16 +1224,7 @@ $("acct-receipts").onclick = async () => {
       ${[["Date", p.at.replace("T", " ").replace("+00:00", " UTC")], ["Paid with", p.provider === "paypal" ? "PayPal" : "Card (Stripe)"],
          ["Order", p.order_id], ["Pages", p.pages], ["Amount paid", p.currency + " " + p.amount]]
         .map(r => `<tr><td style="padding:8px 0;border-bottom:1px solid #cfd9e2;color:#4a5b70">${esc(r[0])}</td><td style="padding:8px 0;border-bottom:1px solid #cfd9e2;text-align:right">${esc(r[1])}</td></tr>`).join("")}
-      </table><p style="color:#4a5b70;margin-top:24px">Issued by ${esc(location.host)}. Keep this for your records.</p><script>/* The phone menu, on every page. */
-(() => {
-  const btn = document.getElementById("menu-btn"), menu = document.getElementById("mnav");
-  const set = (open) => { menu.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Close" : "Menu"; };
-  btn.addEventListener("click", () => set(!menu.classList.contains("open")));
-  menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
-})();
-</script>
-</body></html>`;
+      </table><p style="color:#4a5b70;margin-top:24px">Issued by ${esc(location.host)}. Keep this for your records.</p></body></html>`;
     download("structuramcp-receipt-" + p.order_id + ".html", html, "text/html");
   });
 };
@@ -1281,11 +1278,11 @@ $("cmp").onclick = async () => {
   $("cmpout").innerHTML = `
     ${data.currency_mismatch ? '<div class="warn">The quotes are in different currencies; convert before comparing totals.</div>' : ""}
     ${sameWork(data, suppliers)}
-    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier && !data.same_work_totals ? "ok" : ""}">${esc(s)}: ${esc(data.supplier_totals[s] ?? "no total")}</span>`).join("")}</div>
+    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier && !data.same_work_totals ? "ok" : ""}">${esc(s)}: ${esc(nice(data.supplier_totals[s] ?? "no total"))}</span>`).join("")}</div>
     <div class="tablewrap"><table><thead><tr><th>Item</th><th>Description</th>${suppliers.map(s => `<th>${esc(s)}</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>
     ${data.rows.map(row => `<tr><td>${esc(row.key)}</td><td>${esc(row.description)}</td>${suppliers.map(s => {
         const o = row.offers.find(x => x.supplier === s);
-        return `<td class="num ${row.best_supplier === s ? "best" : ""}">${esc(o ? fmt(o.unit_price) : "")}</td>`;
+        return `<td class="num ${row.best_supplier === s ? "best" : ""}">${esc(o ? nice(o.unit_price) : "")}</td>`;
       }).join("")}<td>${esc(row.best_supplier || "")}</td></tr>`).join("")}
     </tbody></table></div>`;
   $("cmpcsv").style.display = "";
