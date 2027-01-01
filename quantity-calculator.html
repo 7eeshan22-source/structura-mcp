@@ -211,7 +211,7 @@ input[type=checkbox], input[type=radio] { width:20px; min-height:20px; accent-co
 .qt-res span { color:var(--ink-2); font-size:18px; }
 .qt-bill { border-top:2px solid var(--deep); }
 .qt-bill th { padding:9px 12px; } .qt-bill td { padding:0; vertical-align:middle; border-right:1px solid var(--rule-2); } .qt-bill td:last-child { border-right:0; }
-.qt-bill input { border:0; border-radius:0; background:transparent; min-height:48px; } .qt-bill input:focus { outline-offset:-3px; background:#fff; } .qt-bill td.n input { text-align:right; }
+.bt input, .qt-bill input, .vt input { text-overflow:ellipsis; } .qt-bill input { border:0; border-radius:0; background:transparent; min-height:48px; } .qt-bill input:focus { outline-offset:-3px; background:#fff; } .qt-bill td.n input { text-align:right; }
 .qt-bill .qt-t { width:48%; } .qt-bill .qt-u { padding:0 12px; color:var(--ink-2); } .qt-bill .qt-a { padding:0 12px; font-weight:600; }
 .qt-bill tr.is-new td { background:var(--hi-soft); }
 .qt-bill tfoot td { padding:12px; font-weight:700; font-size:20px; border-top:2px solid var(--deep); border-bottom:0; border-right:0; }
@@ -690,7 +690,7 @@ window.fetch = async (u, o) => { u = String(u); const ok = (d) => ({ ok: true, s
   function quoteTool() {
     const MAX_SUP = 6, MAX_LINES = 60;
     let sup = ["Supplier A", "Supplier B", "Supplier C"];
-    let lines = [["Floor tiles, 450 m²", "3150", "3060", "3180"], ["Tile adhesive", "540", "562.5", "575"], ["Laying the tiles", "1350", "1417.5", ""], ["Skirting", "380", "364.5", "395"]];
+    let lines = [["Floor tiles, 450 m²", "3,150", "3,060", "3,180"], ["Tile adhesive", "540", "562.5", "575"], ["Laying the tiles", "1,350", "1,417.5", ""], ["Skirting", "380", "364.5", "395"]];
     let example = true;
     function work() {
       const rows = lines.map((l) => sup.map((_, i) => num(l[i + 1] || "")));
