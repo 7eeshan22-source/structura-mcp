@@ -246,7 +246,7 @@
   function quoteTool() {
     const MAX_SUP = 6, MAX_LINES = 60;
     let sup = ["Supplier A", "Supplier B", "Supplier C"];
-    let lines = [["Floor tiles, 450 m²", "3150", "3060", "3180"], ["Tile adhesive", "540", "562.5", "575"], ["Laying the tiles", "1350", "1417.5", ""], ["Skirting", "380", "364.5", "395"]];
+    let lines = [["Floor tiles, 450 m²", "3,150", "3,060", "3,180"], ["Tile adhesive", "540", "562.5", "575"], ["Laying the tiles", "1,350", "1,417.5", ""], ["Skirting", "380", "364.5", "395"]];
     let example = true;
     function work() {
       const rows = lines.map((l) => sup.map((_, i) => num(l[i + 1] || "")));

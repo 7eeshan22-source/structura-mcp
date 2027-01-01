@@ -39,12 +39,12 @@
       <label id="scalewrap" style="display:none">Drawing scale (optional)
         <input id="scale" type="text" placeholder="read from the sheet, or e.g. 1:100">
       </label>
-      <label>Files (one or more)
-        <input id="files" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/tiff,image/gif,image/bmp,image/webp,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple>
+      <label class="sr">Files (one or more)
+        <input id="files" tabindex="-1" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/tiff,image/gif,image/bmp,image/webp,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple>
       </label>
-      <button id="go">Read files</button>
     </div>
     <div id="drop" tabindex="0" role="button" aria-label="Choose files, or drop them here"><span><b>Drop your files here</b>or press to choose. PDF, Excel, Word, CSV or pictures, up to 500 at once.</span></div>
+    <button id="go" class="go-big">Read files</button>
     <div id="msg" class="msg muted"></div>
     <ul id="queue"></ul>
     <div class="examples" id="examples"><span>No file to hand?</span><button type="button" class="ghost small" data-example="boq">See a bill read</button><button type="button" class="ghost small" data-example="quotes">See three quotes compared</button></div>
@@ -332,6 +332,8 @@ const ITEMS = { boq:"items", quote:"items", invoice:"line_items", spec_sheet:"at
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function fmt(v) { if (v === null || v === undefined || v === "") return ""; if (v === true) return "yes"; if (v === false) return "NO"; return String(v); }
+// Numbers as people write them. Files keep the plain figures.
+function nice(v) { return typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 4 }) : fmt(v); }
 function setMsg(text, cls) { const m = $("msg"); m.textContent = text; m.className = "msg " + (cls || "muted"); }
 
 async function columns(schema) {
@@ -466,10 +468,10 @@ async function render(entry) {
   const cur = doc.currency ? " " + doc.currency : "";
   const totals = [];
   for (const [k, label] of [["stated_total","Stated total"],["computed_total","Sum of lines"],["subtotal","Subtotal"],["vat_total","VAT"],["total","Total"]]) {
-    if (doc[k] !== undefined && doc[k] !== null) totals.push(`<span class="chip">${label}: ${esc(doc[k])}${esc(cur)}</span>`);
+    if (doc[k] !== undefined && doc[k] !== null) totals.push(`<span class="chip">${label}: ${esc(nice(doc[k]))}${esc(cur)}</span>`);
   }
   const reconcile = doc.totals_reconcile === true ? '<span class="chip ok">Totals match</span>'
-    : doc.totals_reconcile === false ? '<span class="chip err">Totals do NOT match</span>' : "";
+    : doc.totals_reconcile === false ? '<span class="chip err">The total is off</span>' : "";
   const rg = result.region || {};
   const regionChips = [];
   if (rg.country_name) regionChips.push(`<span class="chip muted">${esc(rg.country_name)}</span>`);
@@ -490,7 +492,7 @@ async function render(entry) {
       ${toCheck ? `<span class="chip warn">${toCheck} ${toCheck === 1 ? "cell" : "cells"} to check</span>` : ""}
       <span class="chip">${esc(result.pages)} ${result.pages === 1 ? "page" : "pages"}</span>
       <span class="chip ${result.needs_review ? "warn" : "ok"}">${result.needs_review ? "Please check" : "Read with confidence"} (${Math.round((result.confidence || 0) * 100)}%)</span>
-      ${bad ? `<span class="chip err">${bad} lines where qty × rate ≠ amount</span>` : ""}
+      ${bad ? `<span class="chip err">${bad} ${bad === 1 ? "line doesn't" : "lines don't"} add up</span>` : ""}
       ${reconcile}${totals.join("")}${regionChips.join("")}
       ${result.billing && result.billing.credit_balance_pages !== undefined ? `<span class="chip muted">Pages left: ${esc(result.billing.credit_balance_pages)}</span>` : ""}
     </div>
@@ -503,7 +505,7 @@ async function render(entry) {
       const flags = (byIdx[n] || {}).flags || [];
       return `<tr data-i="${n}" tabindex="0" class="${i.arithmetic_ok === false ? "bad" : ""}${flags.length ? " check" : ""}">${cols.map(c => {
         const f = flags.find(x => x.field === c);
-        return `<td class="${NUMERIC.has(c) ? "num" : ""}${f ? " flag" : ""}"${f ? ` title="${esc(f.reason)}"` : ""}>${esc(fmt(i[c]))}</td>`;
+        return `<td class="${NUMERIC.has(c) ? "num" : ""}${f ? " flag" : ""}"${f ? ` title="${esc(f.reason)}"` : ""}>${esc(nice(i[c]))}</td>`;
       }).join("")}</tr>`;
     }).join("")}</tbody></table></div>
     ${canShow ? `<aside class="source" aria-live="polite"><p data-k="cap" class="muted">Click a line, or pick it and press Enter, to see where it came from in the file.</p>
@@ -725,6 +727,8 @@ $("go").onclick = async () => {
     const list = [...$("files").files], n = list.length;
     if (!n) return;
     const pics = list.filter(f => PICTURE.test(f.name)).length;
+    drop.classList.add("full");
+    drop.firstElementChild.innerHTML = `<b>${n === 1 ? esc(list[0].name) : n + " files ready"}</b>` + (n === 1 ? "Ready. Press here to choose another." : esc(list.slice(0, 4).map(f => f.name).join(", ")) + (n > 4 ? ` and ${n - 4} more` : ""));
     setMsg(`${n} file${n === 1 ? "" : "s"} ready. Press Read files.` + (n > 500 ? " Only the first 500 are read." : "")
            + (pics ? " Pictures and scans are read by the AI reader, which may not be on yet." : ""));
   }
@@ -888,11 +892,11 @@ $("cmp").onclick = async () => {
   $("cmpout").innerHTML = `
     ${data.currency_mismatch ? '<div class="warn">The quotes are in different currencies; convert before comparing totals.</div>' : ""}
     ${sameWork(data, suppliers)}
-    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier && !data.same_work_totals ? "ok" : ""}">${esc(s)}: ${esc(data.supplier_totals[s] ?? "no total")}</span>`).join("")}</div>
+    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier && !data.same_work_totals ? "ok" : ""}">${esc(s)}: ${esc(nice(data.supplier_totals[s] ?? "no total"))}</span>`).join("")}</div>
     <div class="tablewrap"><table><thead><tr><th>Item</th><th>Description</th>${suppliers.map(s => `<th>${esc(s)}</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>
     ${data.rows.map(row => `<tr><td>${esc(row.key)}</td><td>${esc(row.description)}</td>${suppliers.map(s => {
         const o = row.offers.find(x => x.supplier === s);
-        return `<td class="num ${row.best_supplier === s ? "best" : ""}">${esc(o ? fmt(o.unit_price) : "")}</td>`;
+        return `<td class="num ${row.best_supplier === s ? "best" : ""}">${esc(o ? nice(o.unit_price) : "")}</td>`;
       }).join("")}<td>${esc(row.best_supplier || "")}</td></tr>`).join("")}
     </tbody></table></div>`;
   $("cmpcsv").style.display = "";
@@ -1179,7 +1183,7 @@ $("cmpcsv").onclick = async () => {
 };
 
 // Nothing read yet: show what a result looks like, rather than an empty page.
-if (!keyInput.value && !location.hash && !location.search) showExample("boq", true);
+if (!keyInput.value && !location.hash && $("buy").style.display === "none") showExample("boq", true);
 </script>
 </body>
 </html>

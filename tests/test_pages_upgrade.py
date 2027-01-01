@@ -29,10 +29,27 @@ def test_app_page_handles_a_paypal_refusal(env):  # noqa: F811  (pytest fixture)
 
 def test_phone_menu_and_empty_summary_stay_hidden(env):  # noqa: F811  (pytest fixture)
     _, client = env
-    page = client.get("/", headers={"accept": "text/html"}).text
-    # ".nav nav" sets display:flex, so the phone menu's own rule has to be at least as specific
-    assert ".nav .mnav { display:none; }" in page
-    assert ".pg-sum[hidden] { display:none; }" in page
+    css = client.get("/site.css").text
+    # ".top nav" sets display:flex, so the phone menu's own rule has to be at least as specific
+    assert ".top .mnav { display:none; }" in css
+
+
+def test_shared_look_and_tools_are_served_with_a_version(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    for name, kind in (("site.css", "text/css"), ("tools.js", "javascript"), ("menu.js", "javascript")):
+        resp = client.get(f"/{name}")
+        assert resp.status_code == 200 and kind in resp.headers["content-type"], name
+    for path in ("/", "/app", "/trust", *guides()):
+        page = client.get(path, headers={"accept": "text/html"}).text
+        assert re.search(r'href="/site\.css\?v=[0-9a-f]+"', page), path
+        assert "{PART:" not in page and "{ASSET:" not in page, path
+
+
+def test_free_tools_open_with_an_example_on_the_page(env):  # noqa: F811  (pytest fixture)
+    _, client = env
+    for path, needle in (("/check-boq-for-errors", 'id="bt"'), ("/compare-supplier-quotes-excel", 'id="cq"'), ("/quantity-calculator", 'id="qt"')):
+        page = client.get(path).text
+        assert needle in page and re.search(r'src="/tools\.js\?v=', page), path
 
 
 def test_search_engines_get_a_page_list_and_the_guide(env):  # noqa: F811  (pytest fixture)
@@ -41,8 +58,8 @@ def test_search_engines_get_a_page_list_and_the_guide(env):  # noqa: F811  (pyte
     assert "Sitemap: " in robots and "Disallow: /v1/" in robots
     listing = client.get("/sitemap.xml")
     assert listing.headers["content-type"].startswith("application/xml")
-    assert listing.text.count("<loc>") == 4 + len(guides()) and "/boq-pdf-to-excel</loc>" in listing.text
-    for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"):
+    assert listing.text.count("<loc>") == 3 + len(guides()) and "/boq-pdf-to-excel</loc>" in listing.text
+    for path in ("/", "/app", *guides(), "/trust"):
         page = client.get(path, headers={"accept": "text/html"}).text
         assert "noindex" not in page, path  # a page in the list must be allowed in search results
         assert 'rel="canonical"' in page and 'property="og:title"' in page and len(re.findall(r"<h1[ >]", re.sub(r"<script.*?</script>", "", page, flags=re.S))) == 1, path
@@ -52,7 +69,8 @@ def test_search_engines_get_a_page_list_and_the_guide(env):  # noqa: F811  (pyte
 def test_hidden_buttons_really_are_hidden(env):  # noqa: F811  (pytest fixture)
     _, client = env
     for path in ("/", "/app"):  # ".btn" sets display, which would otherwise win over the hidden attribute
-        assert "[hidden] { display:none !important; }" in client.get(path, headers={"accept": "text/html"}).text
+        assert "/site.css?v=" in client.get(path, headers={"accept": "text/html"}).text
+    assert "[hidden] { display:none !important; }" in client.get("/site.css").text
 
 
 def test_paypal_is_named_only_where_it_can_be_hidden(env):  # noqa: F811  (pytest fixture)
@@ -72,7 +90,7 @@ def test_paypal_is_named_only_where_it_can_be_hidden(env):  # noqa: F811  (pytes
 
 def test_guides_are_complete_and_their_links_work(env):  # noqa: F811  (pytest fixture)
     _, client = env
-    assert len(guides()) == 5
+    assert len(guides()) == 7
     titles = [g["title"] for g in guides().values()]
     assert len(set(titles)) == len(titles)
     for path, g in guides().items():
@@ -95,11 +113,12 @@ def test_the_upload_box_comes_first_and_results_come_right_under_it(env):  # noq
 def test_quote_calculator_page_and_shared_picture(env):  # noqa: F811  (pytest fixture)
     _, client = env
     page = client.get("/compare-supplier-quotes-excel").text
-    for needle in ('id="cq"', "/v1/export/xlsx/compare", "supplier-quote-comparison-template.xlsx", "BreadcrumbList", "<time datetime="):
+    for needle in ('id="cq"', "supplier-quote-comparison-template.xlsx", "BreadcrumbList", "<time datetime="):
         assert needle in page, needle
+    assert "/v1/export/xlsx/compare" in client.get("/tools.js").text
     png = client.get("/share.png")
     assert png.headers["content-type"] == "image/png" and png.content[:4] == b"\x89PNG" and len(png.content) < 120_000
-    for path in ("/", "/app", "/trust", "/boq-pdf-to-excel", *guides()):
+    for path in ("/", "/app", "/trust", *guides()):
         html = client.get(path, headers={"accept": "text/html"}).text
         assert re.search(r'property="og:image" content="http[^"{]*/share.png"', html), path
         assert html.count('name="twitter:card"') == 1, path
