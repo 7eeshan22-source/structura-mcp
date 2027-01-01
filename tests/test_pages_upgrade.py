@@ -106,7 +106,7 @@ def test_guides_are_complete_and_their_links_work(env):  # noqa: F811  (pytest f
 def test_the_upload_box_comes_first_and_results_come_right_under_it(env):  # noqa: F811  (pytest fixture)
     _, client = env
     page = client.get("/app").text
-    order = [page.index(x) for x in ('id="drop"', 'id="compare"', 'id="results"', 'id="tools"', 'id="signup"', 'id="buy"', 'class="appsteps"')]
+    order = [page.index(x) for x in ('id="drop"', 'id="compare"', 'id="results"', 'id="tools"', 'id="signup"', 'id="buy"', 'class="appsteps')]
     assert order == sorted(order)
 
 

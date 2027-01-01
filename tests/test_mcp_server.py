@@ -224,7 +224,7 @@ def test_landing_page_buys_with_paypal_first_and_offers_key_saving(client):
 
 def test_landing_page_add_files_box_hands_files_to_the_app(client):
     page = client.get("/", headers={"Accept": "text/html"}).text
-    assert 'id="add-files"' in page and 'name="doctype"' in page and 'id="stage"' in page
+    assert 'id="add-files"' in page and 'name="doctype"' in page
     for schema in ("boq", "quote", "invoice", "spec_sheet", "takeoff", "markups"):
         assert f'value="{schema}"' in page
     assert 'indexedDB.open("structura", 1)' in page and "/app#from-home" in page

@@ -440,6 +440,6 @@ def test_the_free_try_never_uses_the_paid_reader(env):
 def test_the_app_page_opens_without_a_key_and_signs_out_when_idle(env):
     _, client = env
     page = client.get("/app").text
-    assert "Read your own files now. No sign-up." in page
+    assert "No sign-up for three files a day," in page
     assert 'id="signout"' in page and "30 * 60 * 1000" in page
     assert "Enter your access key first.\", \"err\"" not in page
