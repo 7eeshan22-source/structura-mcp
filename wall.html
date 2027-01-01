@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>wall</title><style>body{margin:0;background:#777;overflow:hidden}#w{display:flex;gap:10px;padding:6px}#w iframe{border:0;background:#fff;flex:none}</style>
+<div id="w" aria-hidden="true"></div><p id="log" style="position:fixed;left:0;bottom:0;margin:0;background:#fff;font:13px monospace;max-width:100%"></p>
+<script>
+// wall.html#index|390|900|0,900,1800|click css;click css   : the same page at several heights, at a real phone width
+const go = async () => { const [p, w, h, ys, act] = decodeURIComponent(location.hash.slice(1)).split("|"), box = document.getElementById("w"), log = document.getElementById("log"); box.replaceChildren(); log.textContent = "loading";
+  const fs = ys.split(",").map(() => { const f = document.createElement("iframe"); f.width = w; f.height = h; f.src = p + ".html?" + Date.now(); box.append(f); return f; });
+  await Promise.all(fs.map((f) => new Promise((r) => { f.onload = r; }))); await new Promise((r) => setTimeout(r, 900));
+  let wide = ""; for (const [i, f] of fs.entries()) { const d = f.contentDocument, W = f.contentWindow; await d.fonts.ready;
+    for (const a of (act || "").split(";").filter(Boolean)) { const [sel, ...v] = a.trim().split("="); const e = d.querySelector(sel); if (!e) { wide += " none:" + sel; continue; } if (v.length) { e.value = v.join("="); e.dispatchEvent(new W.Event("input", { bubbles: true })); } else e.click(); await new Promise((r) => setTimeout(r, 350)); }
+    const y = ys.split(",")[i]; W.scrollTo({ top: isNaN(y) ? d.querySelector(y).getBoundingClientRect().top + W.scrollY - 70 : +y, behavior: "instant" });
+    if (!i) { const vw = d.documentElement.clientWidth; wide += " height " + d.documentElement.scrollHeight + " page width " + d.documentElement.scrollWidth + "/" + vw; const over = [...d.body.querySelectorAll("*")].filter((e) => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= vw + 1) return false; for (let q = e.parentElement; q; q = q.parentElement) if (["auto", "scroll", "hidden", "clip"].includes(W.getComputedStyle(q).overflowX)) return false; return true; }); wide += " over:" + over.slice(0, 6).map((e) => e.tagName + "." + e.className).join(" ");
+      const small = [...d.querySelectorAll("button,a,input,select,summary")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height < 40 && !e.closest("p,dd,li p,.skip,.sr") && !["radio", "checkbox"].includes(e.type); }); wide += " small:" + small.slice(0, 8).map((e) => (e.id || e.textContent.trim().slice(0, 18)) + " " + Math.round(e.getBoundingClientRect().height)).join(", "); } }
+  log.textContent = "ready" + wide; };
+addEventListener("hashchange", go); go();
+</script></html>
