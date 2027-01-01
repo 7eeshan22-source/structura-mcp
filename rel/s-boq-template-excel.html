@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StructuraMCP: Template</title>
+<meta name="claude:search" content="A page from the preview of a site that checks construction bills and compares quotes.">
+<meta name="description" content="Download a free Bill of Quantities template for Excel. Three bills, a summary with contingency, discount and VAT, and a check on every line. No email needed.">
+<meta name="theme-color" content="#dcead9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>/* StructuraMCP: an estimator's pad. Pale green squared paper, white sheets, bottle-green ink,
+   a red pen for mistakes and a yellow highlighter for the number that matters. */
+:root {
+  --pad:#dcead9; --pad-2:#cfe1cd; --pad-line:rgba(18,92,66,.1); --pad-line-2:rgba(18,92,66,.15);
+  --sheet:#fff; --sheet-2:#f4f8f2; --rule:#b9cfbc; --rule-2:#dbe6da;
+  --ink:#10352a; --ink-2:#45625a; --deep:#0c3a2d; --deep-2:#082a20; --deep-ink:#dcead9;
+  --pen:#cf2318; --pen-soft:#fdeeea; --hi:#ffe74a; --hi-soft:#fff8c9; --ok:#0f6e46;
+  --head:"Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif; --body:"Barlow", "Helvetica Neue", Arial, sans-serif; --hand:"Kalam", "Segoe Print", "Comic Sans MS", cursive;
+  --squares:repeating-linear-gradient(0deg, var(--pad-line-2) 0 1px, transparent 1px 120px), repeating-linear-gradient(90deg, var(--pad-line-2) 0 1px, transparent 1px 120px),
+            repeating-linear-gradient(0deg, var(--pad-line) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, var(--pad-line) 0 1px, transparent 1px 24px);
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; scroll-padding-top:84px; }
+body { margin:0; color:var(--ink); background:var(--pad); font:400 18px/1.55 var(--body); font-variant-numeric:tabular-nums; }
+a { color:var(--deep); text-underline-offset:3px; text-decoration-thickness:1.5px; }
+a:hover { color:var(--pen); }
+:focus-visible { outline:3px solid var(--pen); outline-offset:2px; }
+img, svg { max-width:100%; }
+.skip { position:absolute; left:12px; top:-60px; z-index:50; background:var(--deep); color:#fff; padding:10px 14px; font-weight:600; text-decoration:none; }
+.skip:focus { top:10px; color:#fff; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.wrap { max-width:1320px; margin:0 auto; padding:0 32px; }
+
+h1, h2, h3 { font-family:var(--head); color:inherit; margin:0; text-wrap:balance; }
+h1 { font-weight:800; font-size:clamp(46px, 5.9vw, 88px); line-height:.93; letter-spacing:-.018em; }
+h2 { font-weight:800; font-size:clamp(34px, 4.1vw, 60px); line-height:.98; letter-spacing:-.014em; }
+h3 { font-weight:700; font-size:clamp(22px, 1.9vw, 27px); line-height:1.1; }
+p { margin:0; }
+.lead { font-size:clamp(18px, 1.45vw, 21px); color:var(--ink-2); max-width:36em; }
+.muted { color:var(--ink-2); }
+
+/* Buttons */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:11px 22px; border:2px solid var(--deep); border-radius:6px; background:var(--deep); color:#fff;
+       font:600 17px/1.15 var(--body); text-decoration:none; text-align:center; cursor:pointer; transition:background-color .15s, color .15s; }
+.btn:hover { background:#14563f; border-color:#14563f; color:#fff; }
+.btn.big { min-height:66px; padding:16px 34px; font-size:22px; font-weight:700; }
+.btn.light { background:transparent; color:var(--deep); }
+.btn.light:hover { background:var(--deep); color:#fff; }
+.btn.hi { background:var(--hi); border-color:var(--hi); color:var(--deep-2); font-weight:700; }
+.btn.hi:hover { background:#fff; border-color:#fff; color:var(--deep-2); }
+.btn.small { min-height:44px; padding:9px 16px; font-size:16px; }
+.btn:disabled { opacity:.45; cursor:default; }
+.linkbtn { min-height:44px; padding:8px 0; border:0; background:none; color:var(--deep); font:600 16px var(--body); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.linkbtn:hover { color:var(--pen); }
+
+/* Top bar */
+.top { position:sticky; top:0; z-index:30; background:var(--sheet); border-bottom:1px solid var(--rule); }
+.top .in { max-width:1320px; margin:0 auto; padding:0 32px; min-height:68px; display:flex; align-items:center; gap:26px; }
+.brand { display:flex; align-items:center; min-height:44px; gap:11px; font:800 24px/1 var(--head); color:var(--ink); text-decoration:none; }
+.brand:hover { color:var(--ink); }
+.brand b { flex:none; width:30px; height:34px; border-radius:3px; background:
+  linear-gradient(var(--pen) 0 0) 5px 25px/14px 3px no-repeat, linear-gradient(#fff 0 0) 5px 7px/20px 3px no-repeat, linear-gradient(#fff 0 0) 5px 13px/14px 3px no-repeat, linear-gradient(var(--hi) 0 0) 5px 19px/20px 3px no-repeat, var(--deep); }
+.top nav { display:flex; align-items:center; gap:6px; margin-left:auto; }
+.top nav a { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; color:var(--ink); font-size:17px; font-weight:500; text-decoration:none; border-radius:6px; }
+.top nav a:hover, .top nav a[aria-current] { background:var(--pad); color:var(--ink); }
+.top .go, .top nav a.go { margin-left:8px; padding:0 18px; background:var(--deep); color:#fff; font-weight:600; border-radius:6px; }
+.top .go:hover, .top nav a.go:hover { background:#14563f; color:#fff; }
+.menu-btn { display:none; }
+
+/* Pages of the pad */
+.pad { background:var(--squares), var(--pad); }
+.band { padding:96px 0 104px; }
+.band > .wrap > h2 + .lead { margin-top:16px; }
+.white { background:var(--sheet); }
+.deep { background:var(--deep); color:#fff; }
+.deep .lead, .deep .muted { color:#bcd6c8; }
+.deep a { color:var(--hi); }
+.deep :focus-visible { outline-color:var(--hi); }
+
+/* A sheet: white paper with a printed heading strip, like a calculation pad */
+.sheetbox { position:relative; background:var(--sheet); color:var(--ink); border-radius:4px; box-shadow:0 1px 0 rgba(8,42,32,.16), 0 22px 44px -20px rgba(8,42,32,.42); }
+.strip { display:flex; flex-wrap:wrap; border-bottom:2px solid var(--deep); font-size:15px; line-height:1.3; }
+.strip > * { flex:1 1 auto; padding:9px 16px 8px; border-right:1px solid var(--rule); }
+.strip > :last-child { border-right:0; }
+.strip span { display:block; color:var(--ink-2); font-size:13.5px; }
+.strip b { font-weight:600; }
+.pen { font-family:var(--hand); font-weight:700; color:var(--pen); line-height:1.15; }
+.tick { display:inline-flex; align-items:center; gap:7px; color:var(--ok); font-weight:600; }
+.tick::before { content:""; width:15px; height:8px; border:solid var(--ok); border-width:0 0 3px 3px; transform:rotate(-45deg) translate(2px, -2px); }
+.say { display:flex; flex-direction:column; gap:3px; padding:17px 20px 16px; border-top:2px solid var(--deep); }
+.say b { font:800 clamp(25px, 2.1vw, 32px)/1.05 var(--head); }
+.say span { color:var(--ink-2); font-size:17px; }
+[data-state="wrong"] .say b { color:var(--pen); } [data-state="right"] .say b { color:var(--ok); }
+.acts { display:flex; flex-wrap:wrap; gap:10px; padding:0 20px 18px; }
+.note { padding:0 20px 18px; min-height:1.5em; color:var(--ink-2); font-size:16px; }
+.note:empty { padding-bottom:0; min-height:0; }
+
+/* Tables */
+table { width:100%; border-collapse:collapse; }
+th, td { padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--rule-2); }
+th { font-size:15px; font-weight:600; color:var(--ink-2); border-bottom:1.5px solid var(--deep); }
+td.n, th.n, td.num, th.num { text-align:right; white-space:nowrap; }
+.scroll, .tablewrap { overflow-x:auto; }
+
+/* Form parts */
+label { font-weight:600; font-size:16px; }
+input, select, textarea { width:100%; min-height:48px; padding:10px 13px; border:1.5px solid #7f9c8b; border-radius:6px; background:#fff; color:var(--ink); font:400 17px/1.3 var(--body); font-variant-numeric:tabular-nums; }
+textarea { min-height:150px; resize:vertical; }
+input:focus, select:focus, textarea:focus { outline:3px solid var(--hi); outline-offset:0; border-color:var(--deep); }
+input[type=checkbox], input[type=radio] { width:20px; min-height:20px; accent-color:var(--deep); }
+.msg { margin-top:10px; min-height:1.5em; font-size:16px; } .msg.err, .err { color:var(--pen); } .msg.ok, .ok { color:var(--ok); } .warn { color:#8a5200; }
+
+/* ---- First screen: the promise on the left, a bill you can change on the right ---- */
+.hero { padding:54px 0 92px; }
+.hero .wrap { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:56px; align-items:center; }
+.hero .lead { margin:22px 0 28px; color:var(--ink); }
+.drop { border-radius:8px; padding:0; transition:background-color .15s; }
+.drop.over { background:var(--hi); outline:12px solid var(--hi); }
+.drop .row1 { display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px; }
+.drop .row1 p { font-size:16px; color:var(--ink-2); }
+.types { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 0; padding:0; border:0; }
+.types legend { padding:0; margin-bottom:8px; font-weight:600; font-size:16px; float:left; width:100%; }
+.types input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; }
+.types span { display:inline-flex; align-items:center; min-height:44px; padding:0 15px; border:1.5px solid var(--deep); border-radius:22px; font-weight:500; font-size:16px; background:transparent; cursor:pointer; }
+.types span:hover { background:var(--pad-2); }
+.types input:checked + span { background:var(--deep); color:#fff; }
+.types input:focus-visible + span { outline:3px solid var(--pen); outline-offset:2px; }
+.add-msg { min-height:1.5em; margin-top:10px; font-weight:600; }
+.fine { font-size:16px; color:var(--ink-2); margin-top:6px; max-width:36em; }
+
+/* Tool 1: the bill */
+.bt { transform-origin:60% 40%; }
+.bt table { table-layout:fixed; }
+.bt th, .bt td { padding:0; border-right:1px solid var(--rule-2); border-bottom:1px solid var(--rule-2); }
+.bt th { padding:8px 10px 7px; border-bottom:1.5px solid var(--deep); }
+.bt tr > :last-child { border-right:0; }
+.bt input { min-height:46px; padding:8px 9px; border:0; border-radius:0; background:transparent; font-size:16.5px; }
+.bt input:focus { background:#fff; outline-offset:-3px; }
+.bt .c-code { width:9%; } .bt .c-unit { width:8%; } .bt .c-qty { width:10.5%; } .bt .c-rate { width:11.5%; } .bt .c-amt { width:15%; } .bt .c-chk { width:19%; }
+.bt .bt-n input { text-align:right; }
+.bt-chk { vertical-align:middle; }
+.bt-chk > * { margin-left:12px; } .bt-chk .pen { display:block; font-size:19px; padding-top:5px; }
+.bt-chk .fix { min-height:30px; padding:0; margin-bottom:5px; border:0; background:none; color:var(--ink); font:600 15px var(--body); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.bt tr.is-wrong td:not(.bt-chk) { background:var(--hi-soft); }
+.bt tr.is-wrong td.bt-amt:not(.bt-chk) { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cpath d='M66 4C30 1 5 11 4 26c-1 14 24 21 58 20 32-1 55-9 54-23C115 9 86 3 48 8' fill='none' stroke='%23cf2318' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/calc(100% - 2px) calc(100% - 2px) no-repeat, var(--hi-soft); }
+.bt tr.is-wrong .bt-amt input { font-weight:600; }
+.bt .bt-tot td { border-top:2px solid var(--deep); border-bottom:0; font-weight:700; } .bt .bt-tot input { font-weight:700; }
+.bt .bt-tot .lab { padding:12px 10px; }
+.paste { padding:0 20px 18px; }
+.paste label { display:block; margin-bottom:7px; }
+.paste textarea { font-size:16px; white-space:pre; overflow-x:auto; }
+.paste .btn { margin-top:10px; }
+
+/* Three facts under the first screen */
+.facts { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; }
+.facts > div { padding:34px 36px 36px 0; } .facts > div + div { padding-left:36px; border-left:1px solid var(--rule); }
+.facts p { margin-top:8px; color:var(--ink-2); }
+
+/* ---- The bench: free tools, one at a time ---- */
+.bench { margin-top:38px; }
+.benchtabs { display:flex; gap:6px; }
+.benchtabs button { flex:1 1 0; min-height:74px; padding:12px 18px; border:0; border-radius:8px 8px 0 0; background:#16523f; color:#fff; font:700 21px/1.1 var(--head); text-align:left; cursor:pointer; }
+.benchtabs button span { display:block; margin-top:4px; font:400 15.5px/1.25 var(--body); color:#bcd6c8; }
+.benchtabs button:hover { background:#1d654e; }
+.benchtabs button[aria-selected="true"] { background:var(--sheet); color:var(--ink); } .benchtabs button[aria-selected="true"] span { color:var(--ink-2); }
+.pane { background:var(--sheet); color:var(--ink); border-radius:0 0 8px 8px; }
+.deep .pane a { color:var(--deep); } .deep .pane .muted, .deep .pane .lead { color:var(--ink-2); } .deep .pane :focus-visible { outline-color:var(--pen); }
+
+/* Tool 2: quotes */
+.cq { background:var(--sheet); color:var(--ink); }
+.cq-verdict { padding:24px 26px 20px; }
+.cq-verdict b { display:inline; font:800 clamp(27px, 2.6vw, 40px)/1.12 var(--head); background:linear-gradient(transparent 12%, var(--hi) 12% 90%, transparent 90%); padding:0 6px; margin-left:-6px; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.cq-verdict span { display:block; margin-top:9px; font-size:18px; color:var(--ink-2); }
+.cq-scroll { overflow-x:auto; border-top:2px solid var(--deep); }
+.cq th, .cq td { padding:0; border-right:1px solid var(--rule-2); border-bottom:1px solid var(--rule-2); }
+.cq tr > :last-child { border-right:0; }
+.cq input { min-width:96px; border:0; border-radius:0; background:transparent; padding:11px 14px; }
+.cq input:focus { background:#fff; outline-offset:-3px; }
+.cq thead input { font-weight:700; text-align:right; }
+.cq .cq-item { width:36%; } .cq .cq-item input { min-width:160px; }
+.cq .cq-n input, .cq tfoot td { text-align:right; }
+.cq .cq-low input { background:var(--hi); font-weight:700; }
+.cq .cq-gap input::placeholder { color:var(--pen); opacity:1; font-family:var(--hand); font-weight:700; }
+.cq tfoot th, .cq tfoot td { padding:11px 14px; font-weight:400; font-size:17px; color:var(--ink); }
+.cq tfoot tr:first-child > * { border-top:2px solid var(--deep); }
+.cq tfoot .cq-sum > * { font-weight:700; font-size:20px; border-bottom:0; } .cq tfoot .cq-best { background:var(--hi); }
+.cq-do { display:flex; flex-wrap:wrap; gap:10px; padding:18px 20px 12px; border-top:1px solid var(--rule); }
+.cq-note { padding:0 20px 22px; font-size:16px; color:var(--ink-2); }
+
+/* Tool 3: quantities */
+.qt-picks { display:grid; grid-template-columns:repeat(6, 1fr); border-bottom:2px solid var(--deep); }
+.qt-picks button { min-height:72px; padding:12px 16px; border:0; border-right:1px solid var(--rule); background:transparent; color:var(--ink); text-align:left; cursor:pointer; font:400 15.5px/1.25 var(--body); }
+.qt-picks button:last-child { border-right:0; }
+.qt-picks b { display:block; font:700 20px/1.1 var(--head); } .qt-picks span { color:var(--ink-2); }
+.qt-picks button:hover { background:var(--sheet-2); } .qt-picks button[aria-pressed="true"] { background:var(--hi); } .qt-picks button[aria-pressed="true"] span { color:var(--ink); }
+.qt-work { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); align-items:stretch; }
+.qt-fields { display:grid; align-content:center; gap:10px; padding:24px 26px; }
+.qt-fields label { display:grid; grid-template-columns:1fr 132px; gap:12px; align-items:center; font-weight:500; font-size:17px; }
+.qt-in { position:relative; display:block; } .qt-in input { min-height:46px; padding-right:44px; text-align:right; } .qt-in i { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-style:normal; color:var(--ink-2); font-size:15px; }
+.qt-fig { display:grid; place-items:center; padding:14px; background:var(--squares), var(--pad); background-size:auto; }
+.qt-fig svg { width:100%; max-width:470px; height:auto; overflow:visible; }
+.qt-fig .f1 { fill:#fff; } .qt-fig .f2 { fill:#a9cbb4; } .qt-fig .f3 { fill:#c6ddca; } .qt-fig .f4 { fill:var(--hi); } .qt-fig .op { fill:var(--deep); opacity:.86; }
+.qt-fig .f1, .qt-fig .f2, .qt-fig .f3, .qt-fig .f4, .qt-fig .ol { stroke:var(--deep); stroke-width:1.8; stroke-linejoin:round; } .qt-fig .ol { fill:none; }
+.qt-fig .jt { fill:none; stroke:var(--deep); stroke-width:.8; opacity:.6; }
+.qt-fig .dm { fill:none; stroke:var(--pen); stroke-width:1.3; } .qt-fig .dt { font:700 13.5px var(--hand); fill:var(--pen); }
+.qt-fig .bar { stroke:#5d7f71; stroke-linecap:round; } .qt-fig .rib { stroke:var(--deep); stroke-width:1; opacity:.5; }
+.qt-res { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:18px; padding:24px 28px; }
+.qt-res strong { display:block; font:800 clamp(52px, 5.4vw, 84px)/.95 var(--head); letter-spacing:-.02em; } .qt-res strong i { font-style:normal; font-size:.42em; letter-spacing:0; }
+.qt-res span { color:var(--ink-2); font-size:18px; }
+.qt-bill { border-top:2px solid var(--deep); }
+.qt-bill th { padding:9px 12px; } .qt-bill td { padding:0; vertical-align:middle; border-right:1px solid var(--rule-2); } .qt-bill td:last-child { border-right:0; }
+.bt input, .qt-bill input, .vt input { text-overflow:ellipsis; } .qt-bill input { border:0; border-radius:0; background:transparent; min-height:48px; } .qt-bill input:focus { outline-offset:-3px; background:#fff; } .qt-bill td.n input { text-align:right; }
+.qt-bill .qt-t { width:48%; } .qt-bill .qt-u { padding:0 12px; color:var(--ink-2); } .qt-bill .qt-a { padding:0 12px; font-weight:600; }
+.qt-bill tr.is-new td { background:var(--hi-soft); }
+.qt-bill tfoot td { padding:12px; font-weight:700; font-size:20px; border-top:2px solid var(--deep); border-bottom:0; border-right:0; }
+.qt-x { min-height:44px; padding:0 12px; border:0; background:none; color:var(--ink-2); font:500 15px var(--body); text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .qt-x:hover { color:var(--pen); }
+
+/* Tool 4: versions */
+.vt-what { white-space:nowrap; } .vt-what b { font-weight:600; } .vt-what span { margin-left:10px; }
+.vt td, .vt th { padding:12px 14px; } .vt s { display:block; color:var(--pen); text-decoration-thickness:2px; font-size:.9em; }
+.vt-added td { background:#e6f3e8; } .vt-added .vt-what b { color:var(--ok); } .vt-removed td { color:var(--ink-2); background:var(--pen-soft); } .vt-removed .vt-text, .vt-removed .n { text-decoration:line-through; text-decoration-color:var(--pen); text-decoration-thickness:2px; } .vt-removed .vt-what b { color:var(--pen); }
+.vt-changed td { background:var(--hi-soft); } .vt-same { color:var(--ink-2); }
+.vt-tot { padding:14px 20px; font-weight:700; font-size:19px; text-align:right; border-top:2px solid var(--deep); }
+.vt details { border-top:1px solid var(--rule); padding:0 20px 20px; } .vt summary { min-height:52px; display:flex; align-items:center; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.vt-in { display:grid; grid-template-columns:1fr 1fr; gap:18px; } .vt-in label { display:block; margin-bottom:6px; } .vt-in textarea { font-size:15px; white-space:pre; overflow-x:auto; }
+
+/* ---- The sample reader ---- */
+.pg-picks { display:flex; flex-wrap:wrap; gap:10px; margin:28px 0 24px; }
+.pg-picks button { min-height:48px; padding:0 20px; border:1.5px solid var(--deep); border-radius:24px; background:transparent; color:var(--ink); font:600 17px var(--body); cursor:pointer; }
+.pg-picks button:hover { background:var(--pad-2); } .pg-picks button[aria-checked="true"] { background:var(--deep); color:#fff; }
+.pg-grid { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:0; align-items:start; }
+.pg-doc { margin:34px -18px 0 0; position:relative; z-index:1; transform:rotate(-1.6deg); } .pg-doc img { display:block; width:100%; height:auto; background:#fff; box-shadow:0 1px 0 rgba(8,42,32,.2), 0 22px 44px -18px rgba(8,42,32,.5); }
+.pg-doc figcaption { display:flex; justify-content:space-between; gap:12px; margin:12px 40px 0 0; font-size:16px; }
+.pg-out { position:relative; z-index:2; }
+.pg-bar { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; padding:16px 20px; border-bottom:2px solid var(--deep); }
+.pg-bar .status { color:var(--ink-2); font-size:16px; }
+.pg-sum { padding:18px 20px; } .pg-sum .head { font:800 clamp(24px, 2.2vw, 32px)/1.1 var(--head); } .pg-sum .sub { margin-top:5px; color:var(--ink-2); } .pg-sum .head.bad { color:var(--pen); } .pg-sum .head.good { color:var(--ok); }
+.pg-table { max-height:470px; overflow:auto; border-top:1px solid var(--rule); } .pg-table tr.wrong td { background:var(--hi-soft); } .pg-table .why { display:block; font-size:18px; } .pg-table td { font-size:16.5px; }
+.pg-views { display:flex; gap:4px; margin-left:auto; } .pg-views button { min-height:44px; padding:0 14px; border:0; border-bottom:3px solid transparent; background:none; color:var(--ink-2); font:600 16px var(--body); cursor:pointer; } .pg-views button[aria-selected="true"] { color:var(--ink); border-color:var(--deep); }
+.pg-out pre { max-height:470px; border-radius:0; }
+.pg-actions { display:flex; flex-wrap:wrap; gap:10px; padding:18px 20px; border-top:1px solid var(--rule); }
+
+/* ---- What it does with your files ---- */
+.does { display:grid; grid-template-columns:repeat(12, 1fr); gap:20px; margin-top:44px; }
+.does > article { display:flex; flex-direction:column; grid-column:span 4; background:var(--sheet-2); border-radius:8px; overflow:hidden; }
+.does > .w7 { grid-column:span 7; } .does > .w5 { grid-column:span 5; }
+.does .pic { padding:26px 26px 6px; flex:1; display:flex; align-items:center; } .does .pic svg { width:100%; height:auto; display:block; }
+.does .txt { padding:16px 26px 26px; } .does .txt p { margin-top:7px; color:var(--ink-2); font-size:17px; }
+.does svg text { font-family:var(--body); font-size:13px; fill:var(--ink); } .does .w7 svg text { font-size:15px; } .does svg .hd { fill:var(--ink-2); font-size:12px; } .does svg .b { font-weight:600; } .does svg .hw { font-family:var(--hand); font-weight:700; fill:var(--pen); font-size:15px; }
+.does svg .p { fill:#fff; stroke:var(--rule); } .does svg .l { stroke:var(--rule); fill:none; } .does svg .k { stroke:var(--deep); fill:none; stroke-width:2; } .does svg .r { stroke:var(--pen); fill:none; stroke-width:2.2; stroke-linecap:round; } .does svg .h { fill:var(--hi); } .does svg .g { fill:#cfe6d3; } .does svg .rr { fill:var(--pen-soft); } .does svg .dk { fill:var(--deep); } .does svg .wt { fill:#fff; } .does svg .ok { stroke:var(--ok); fill:none; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Measured, and compared */
+.proof { display:grid; grid-template-columns:minmax(0, 4fr) minmax(0, 8fr); gap:64px; align-items:start; }
+.nums { display:grid; gap:20px; margin-top:28px; } .nums div { display:grid; grid-template-columns:132px 1fr; gap:16px; align-items:center; } .nums strong { font:800 62px/1 var(--head); letter-spacing:-.02em; } .nums span { color:var(--ink-2); font-size:17px; line-height:1.35; }
+.vs { background:var(--sheet); border-radius:4px; } .vs th, .vs td { padding:13px 18px; } .vs td:nth-child(2), .vs th:nth-child(2) { background:var(--hi-soft); font-weight:600; } .vs th:nth-child(2) { color:var(--ink); } .vs td:last-child { color:var(--ink-2); } .vs tr:last-child td { border-bottom:0; }
+
+/* ---- Prices ---- */
+.price { display:grid; grid-template-columns:minmax(0, 6fr) minmax(0, 6fr); margin-top:42px; }
+.price > div { padding:36px 38px 38px; } .price > div + div { background:var(--sheet-2); border-left:1px solid var(--rule); }
+.bigprice { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 16px; font:800 clamp(88px, 9.5vw, 150px)/.82 var(--head); letter-spacing:-.035em; } .bigprice small { font:500 20px/1.2 var(--body); letter-spacing:0; color:var(--ink-2); }
+.free { list-style:none; margin:28px 0 0; padding:0; } .free li { position:relative; padding:9px 0 9px 32px; border-top:1px solid var(--rule-2); font-size:17px; } .free li::before { content:""; position:absolute; left:3px; top:17px; width:14px; height:7px; border:solid var(--ok); border-width:0 0 3px 3px; transform:rotate(-45deg); }
+.estimate { margin:26px 0 0; padding:20px 22px 12px; border:0; background:var(--pad); border-radius:8px; } .estimate legend { float:left; width:100%; padding:0; margin-bottom:12px; font:700 22px/1.1 var(--head); } .estimate .row { clear:both; } .estimate p { margin-top:14px; } .estimate b { font-size:20px; }
+.row { display:flex; flex-wrap:wrap; gap:12px; align-items:end; } .row > * { flex:1 1 180px; } .row > .btn { flex:0 0 auto; } .row label { display:block; margin-bottom:6px; }
+#buy label { display:block; margin:0 0 6px; } .rangewrap { margin:14px 0 6px; } .rangewrap .marks { display:flex; justify-content:space-between; font-size:14.5px; color:var(--ink-2); }
+#buy-range { -webkit-appearance:none; appearance:none; height:44px; min-height:44px; padding:0; border:0; background:linear-gradient(90deg, var(--deep) var(--fill, 0%), var(--rule) var(--fill, 0%)) center/100% 6px no-repeat; }
+#buy-range::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; border:3px solid var(--deep); border-radius:50%; background:var(--hi); cursor:grab; } #buy-range::-moz-range-thumb { width:24px; height:24px; border:3px solid var(--deep); border-radius:50%; background:var(--hi); cursor:grab; }
+.calc { margin:14px 0 18px; min-height:3.4em; color:var(--ink-2); } .calc b { display:block; font:800 42px/1 var(--head); color:var(--ink); margin-bottom:4px; }
+.paywith { display:grid; gap:10px; margin-top:14px; } .paywith .btn { min-height:58px; font-size:19px; }
+.pay-pp { background:#ffc439; border-color:#ffc439; color:#11203f; } .pay-pp:hover { background:#f2b524; border-color:#f2b524; color:#11203f; }
+.pp-mark { display:inline-grid; place-items:center; width:26px; height:26px; flex:none; border-radius:50%; background:#11203f; color:#ffc439; font:italic 800 16px/1 var(--body); }
+.card-mark { width:32px; height:22px; flex:none; border-radius:4px; background:linear-gradient(var(--deep-2) 0 0) 0 5px/100% 4px no-repeat, linear-gradient(var(--deep-2) 0 0) 4px 14px/9px 3px no-repeat, var(--hi); }
+.payfine { margin-top:12px; font-size:16px; color:var(--ink-2); }
+.keybox { margin-top:18px; padding:18px 20px; background:var(--hi-soft); border:2px solid var(--deep); border-radius:8px; } .keybox code { word-break:break-all; font-size:16px; } .keybox .btn { margin:4px 6px 0 0; }
+.payproblem { padding:16px 18px; border:2px solid var(--pen); border-radius:8px; background:var(--pen-soft); } .payproblem b { display:block; color:var(--pen); margin-bottom:3px; } .payproblem .btn { margin-top:12px; }
+
+/* ---- Free files and guides ---- */
+.shelf { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr); gap:22px; margin-top:38px; }
+.file { display:flex; flex-direction:column; color:var(--ink); text-decoration:none; } .file:hover { color:var(--ink); } .file:hover h3 { text-decoration:underline; text-underline-offset:4px; }
+.file .mini { height:190px; padding:16px 16px 0; overflow:hidden; background:var(--pad); border-radius:8px 8px 0 0; } .file .mini table { background:#fff; font-size:13px; box-shadow:0 8px 20px -10px rgba(8,42,32,.5); } .file .mini th, .file .mini td { padding:5px 8px; border:1px solid var(--rule-2); } .file .mini th { background:var(--deep); color:#fff; font-size:13px; } .file .mini .h { background:var(--hi); font-weight:600; }
+.file .txt { padding:18px 20px 20px; background:var(--sheet-2); border-radius:0 0 8px 8px; flex:1; } .file p { margin-top:6px; color:var(--ink-2); }
+.guides { list-style:none; margin:0; padding:0; } .guides a { display:flex; align-items:center; min-height:58px; padding:8px 2px; border-bottom:1px solid var(--rule); font-size:19px; font-weight:500; text-decoration:none; } .guides li:first-child a { border-top:1px solid var(--rule); } .guides a:hover { text-decoration:underline; }
+
+/* ---- Developers ---- */
+.dev { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:60px; align-items:start; } .dev .lead + .lead { margin-top:14px; }
+.dev form { margin-top:28px; } .dev form label { display:block; margin-bottom:7px; } .deep form input { border-color:#fff; }
+.tabs { display:flex; flex-wrap:wrap; gap:4px; } .tabs button { min-height:46px; padding:0 16px; border:0; border-radius:8px 8px 0 0; background:transparent; color:#bcd6c8; font:600 16px var(--body); cursor:pointer; } .tabs button:hover { color:#fff; } .tabs button[aria-selected="true"] { background:var(--deep-2); color:#fff; }
+pre { margin:0; padding:22px 24px; overflow:auto; background:var(--deep-2); color:#dcead9; border-radius:0 8px 8px 8px; font:400 15px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; } pre .c { color:#8fb3a2; }
+.deep .keybox { color:var(--ink); } .deep .msg.err { color:#ffb4aa; } .deep .msg.ok { color:#a9e5c4; } .deep .payfine { color:#bcd6c8; } .deep .keybox .btn.light { color:var(--deep); }
+.google-box .or { display:flex; align-items:center; gap:12px; margin:18px 0 12px; font-size:16px; } .google-box .or::before, .google-box .or::after { content:""; flex:1; border-top:1px solid currentColor; opacity:.4; } #google-btn { min-height:44px; }
+
+/* ---- Questions ---- */
+.faq { display:grid; grid-template-columns:minmax(0, 4fr) minmax(0, 8fr); gap:60px; align-items:start; } .faq details { border-bottom:1px solid var(--pad-line-2); } .faq details:first-child { border-top:1px solid var(--pad-line-2); }
+.faq summary { display:flex; align-items:center; gap:16px; min-height:62px; padding:10px 0; font:600 20px/1.25 var(--body); cursor:pointer; list-style:none; } .faq summary::-webkit-details-marker { display:none; } .faq summary::after { content:"+"; margin-left:auto; font:500 30px/1 var(--body); } .faq details[open] summary::after { content:"–"; } .faq details p { padding:0 40px 22px 0; color:var(--ink-2); max-width:44em; }
+
+/* ---- Foot of the page ---- */
+.foot { background:var(--deep-2); color:#bcd6c8; padding:64px 0 54px; font-size:17px; } .foot a { color:#fff; text-decoration:none; } .foot a:hover { color:var(--hi); text-decoration:underline; }
+.foot .cols { display:grid; grid-template-columns:1.5fr 1fr 1.3fr 1fr; gap:40px; } .foot h3 { color:#fff; font-size:20px; margin-bottom:10px; } .foot ul { list-style:none; margin:0; padding:0; } .foot li a { display:inline-flex; align-items:center; min-height:42px; } .foot .big { font:800 clamp(30px, 3vw, 44px)/1 var(--head); color:#fff; margin-bottom:20px; max-width:9em; } .foot .last { margin-top:42px; padding-top:20px; border-top:1px solid rgba(220,234,217,.25); font-size:16px; } .foot .last a { text-decoration:underline; text-underline-offset:3px; }
+
+/* ---- Guide and policy pages ---- */
+.doc { background:var(--squares), var(--pad); padding:0 0 90px; }
+.doc .trust { display:block; max-width:980px; margin:0 auto; padding:52px 32px 0; } .doc .trust.wide { max-width:1240px; }
+.doc h1 { font-size:clamp(42px, 5.4vw, 76px); } .doc h1 + .muted { margin-top:16px; font-size:clamp(18px, 1.5vw, 21px); max-width:40em; color:var(--ink); }
+.doc .tool { margin:32px 0 0; } .doc .cta { margin:26px 0 0; } .doc .cta a:first-of-type { display:inline-flex; align-items:center; min-height:58px; padding:12px 26px; margin:0 14px 8px 0; background:var(--deep); color:#fff; border-radius:6px; font-size:20px; font-weight:700; text-decoration:none; } .doc .cta a:first-of-type:hover { background:#14563f; }
+.doc .paper { margin-top:44px; padding:10px 44px 44px; } .doc h2 { font-size:clamp(27px, 2.5vw, 36px); margin:38px 0 10px; } .doc h3 { margin:24px 0 6px; } .doc .paper p, .doc .paper li { max-width:44em; } .doc .paper p + p { margin-top:12px; }
+.doc dl { display:grid; grid-template-columns:minmax(150px, 250px) 1fr; margin:10px 0 0; border-top:2px solid var(--deep); } .doc dt, .doc dd { margin:0; padding:13px 0; border-bottom:1px solid var(--rule-2); } .doc dt { font-weight:600; padding-right:22px; }
+.doc .endcta { margin:44px 0 0; padding:30px 32px; background:var(--deep); color:#fff; border-radius:8px; } .doc .endcta h2 { margin:0 0 8px; } .doc .endcta a { display:inline-flex; align-items:center; min-height:56px; margin-top:16px; padding:10px 26px; background:var(--hi); color:var(--deep-2); font-size:19px; font-weight:700; text-decoration:none; border-radius:6px; } .doc .endcta a:hover { background:#fff; }
+.doc .updated { margin-top:26px; font-size:16px; color:var(--ink-2); }
+
+/* ---- The app ---- */
+.app { background:var(--squares), var(--pad); padding:38px 0 90px; } .app main { max-width:1320px; margin:0 auto; padding:0 32px; }
+.app h1 { font-size:clamp(38px, 4.2vw, 62px); max-width:15em; } .app h1 + .muted { margin-top:12px; max-width:48em; color:var(--ink); } .app h2 { font-size:clamp(25px, 2.3vw, 34px); margin-bottom:6px; } .app h3 { margin:22px 0 8px; }
+.panel { margin-top:22px; padding:26px 28px 28px; background:var(--sheet); border-radius:8px; box-shadow:0 1px 0 rgba(8,42,32,.14); } .panel.main { box-shadow:0 1px 0 rgba(8,42,32,.16), 0 22px 44px -20px rgba(8,42,32,.42); }
+.app button:not([class]), .app .panel > .row > button, .app .actions button { min-height:48px; }
+.app button { min-height:48px; padding:10px 20px; border:2px solid var(--deep); border-radius:6px; background:var(--deep); color:#fff; font:600 17px/1.15 var(--body); cursor:pointer; } .app button:hover { background:#14563f; border-color:#14563f; } .app button.ghost { background:transparent; color:var(--deep); } .app button.ghost:hover { background:var(--pad); } .app button:disabled { opacity:.5; cursor:wait; } .app button.small { min-height:44px; padding:6px 14px; font-size:16px; } .app button.pay-pp, .app button.pay-pp:hover { background:#ffc439; border-color:#ffc439; color:#11203f; } .app .paywith { grid-template-columns:repeat(2, minmax(0, 320px)); } .app .paywith button { display:inline-flex; align-items:center; gap:12px; min-height:58px; }
+.app .row > label { display:flex; flex-direction:column; gap:6px; margin:0; } .app #go { display:block; width:100%; max-width:420px; min-height:62px; margin-top:16px; font-size:21px; font-weight:700; } .app .panel.main .row > label:not(.sr) { flex:0 1 420px; } #drop.full { border-style:solid; background:var(--hi-soft); } #drop.full b { overflow-wrap:anywhere; }
+#drop { display:grid; place-items:center; min-height:190px; margin-top:16px; padding:26px; text-align:center; border:3px dashed var(--deep); border-radius:8px; background:var(--sheet-2); font-size:18px; color:var(--ink-2); cursor:pointer; } #drop b { display:block; font:800 clamp(27px, 2.6vw, 38px)/1.1 var(--head); color:var(--ink); margin-bottom:6px; } #drop:hover { background:var(--pad); } #drop.over { background:var(--hi); color:var(--ink); }
+#queue { list-style:none; margin:8px 0 0; padding:0; } #queue li { padding:3px 0; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; } .chip { display:inline-flex; align-items:center; min-height:32px; padding:3px 12px; border-radius:16px; background:var(--pad); font-size:16px; color:var(--ink); } .chip.ok { background:#d8eedd; } .chip.err { background:var(--pen-soft); color:var(--pen); font-weight:600; } .chip.warn { background:var(--hi); color:var(--ink); }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; align-items:center; } .panel .tablewrap { max-height:600px; overflow:auto; border:1px solid var(--rule); border-radius:4px; } .panel .tablewrap th { position:sticky; top:0; background:var(--sheet-2); z-index:1; }
+tr.bad td { background:var(--hi-soft); } tr.added td { background:#e6f3e8; } tr.removed td { background:var(--pen-soft); text-decoration:line-through; text-decoration-color:var(--pen); } td.best { background:var(--hi); font-weight:700; } tr.sel td { background:var(--hi-soft); box-shadow:inset 0 2px 0 var(--hi), inset 0 -2px 0 var(--hi); } td.flag { box-shadow:inset 0 -3px 0 var(--pen); } tr[data-i] { cursor:pointer; }
+.review { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:18px; align-items:start; } .review.solo { grid-template-columns:minmax(0, 1fr); } .source { position:sticky; top:88px; padding:14px 16px; background:var(--sheet-2); border-radius:4px; } .pagebox { position:relative; line-height:0; margin-top:10px; } .pagebox img { width:100%; height:auto; border:1px solid var(--rule); } .hl { position:absolute; display:none; pointer-events:none; } .hl.row { background:rgba(255,231,74,.45); outline:2px solid var(--hi); mix-blend-mode:multiply; } .hl.cell { outline:2.5px solid var(--pen); outline-offset:1px; } .reasons { margin:10px 0 0; padding-left:20px; font-size:16px; } .onlycheck { display:inline-flex; flex-direction:row; align-items:center; gap:8px; min-height:44px; }
+.tabbar { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 18px; border-bottom:2px solid var(--deep); } .app .tabbar button { background:var(--sheet-2); color:var(--ink); border:0; border-radius:8px 8px 0 0; } .app .tabbar button:hover { background:var(--pad); } .app .tabbar button[aria-selected="true"] { background:var(--deep); color:#fff; } .new { display:none; }
+.toolexplain { margin:0 0 14px; } .toolexplain .draw { display:none; } .stats { display:flex; flex-wrap:wrap; gap:14px 44px; margin:14px 0; } .stat { display:block; font:800 46px/1 var(--head); } .lowbal { margin:14px 0; padding:14px 18px; background:var(--hi); border-radius:6px; } .chart svg { max-width:620px; width:100%; height:auto; } .chart .bar { fill:var(--deep); } .chart .bar.now { fill:var(--pen); } .chart text { font:500 12px var(--body); fill:var(--ink-2); } .chart .base { stroke:var(--rule); stroke-width:1.5; }
+.colpick { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:8px 16px; margin:12px 0; } .colpick div { display:flex; gap:10px; align-items:center; } .colpick input[type=checkbox] { flex:none; } .colpick input[type=text] { flex:1; }
+.tryline { margin-bottom:16px; font-size:18px; } .app .keybox { background:none; border:0; padding:0; } .app .keybox summary { min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; } .app .keybox label { display:block; max-width:460px; } .gline { display:flex; flex-wrap:wrap; align-items:center; gap:18px; } .gline .draw { display:none; }
+.verdict-line { margin:16px 0 12px; font-size:18px; } .verdict-line b { display:table; font:800 clamp(26px, 2.6vw, 38px)/1.12 var(--head); background:linear-gradient(transparent 10%, var(--hi) 10% 92%, transparent 92%); padding:0 6px; margin-left:-6px; }
+.examples { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:16px; } .panel.example { outline:3px solid var(--hi); } .panel.example > h2::before { content:"Example"; display:inline-block; margin-right:12px; padding:3px 10px 2px; background:var(--hi); font-size:.72em; vertical-align:.1em; }
+
+.appsteps { list-style:none; margin-bottom:0; } .app .appsteps li { padding:6px 26px 6px 0; } .app .appsteps li + li { padding-left:26px; border-left:1px solid var(--rule); } .app .appsteps h3 { margin:0 0 6px; } .appsteps p { color:var(--ink-2); }
+
+/* ---- Smaller screens ---- */
+@media (max-width:1180px) {
+  .hero .wrap { grid-template-columns:minmax(0, 1fr); gap:44px; } .hero h1 { max-width:11em; }
+  .qt-picks { grid-template-columns:repeat(3, 1fr); } .qt-picks button { border-bottom:1px solid var(--rule); } .qt-work { grid-template-columns:1fr 1fr; } .qt-res { grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between; border-top:1px solid var(--rule); }
+  .does > article, .does > .w7, .does > .w5 { grid-column:span 6; } .proof, .dev, .faq { grid-template-columns:minmax(0, 1fr); gap:38px; } .nums { grid-template-columns:repeat(3, 1fr); } .nums div { grid-template-columns:minmax(0, 1fr); gap:4px; }
+  .shelf { grid-template-columns:1fr 1fr; } .shelf .guides { grid-column:1 / -1; }
+}
+@media (max-width:1020px) {
+  .top .in { gap:12px; } .top .menu-btn { display:inline-flex; align-items:center; min-height:44px; margin-left:auto; padding:0 16px; border:1.5px solid var(--deep); border-radius:6px; background:none; color:var(--ink); font:600 17px var(--body); cursor:pointer; }
+  .top .in > nav.links { display:none; } .top .in > .go { display:inline-flex; align-items:center; min-height:44px; margin:0; text-decoration:none; }
+}
+.top .mnav { display:none; }
+.top .mnav.open { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; padding:4px 32px 18px; background:var(--sheet); border-top:1px solid var(--rule); }
+@media (min-width:1021px) { .top .mnav.open { display:none; } }
+.top .mnav a { min-height:50px; padding:0; border-bottom:1px solid var(--rule-2); border-radius:0; font-size:18px; }
+@media (max-width:820px) {
+  .wrap, .top .in { padding:0 20px; } .band { padding:68px 0 72px; } .hero { padding:36px 0 64px; } .top .mnav.open { padding:4px 20px 18px; }
+  .facts { grid-template-columns:minmax(0, 1fr); } .facts > div, .facts > div + div { padding:22px 0; border-left:0; } .facts > div + div { border-top:1px solid var(--rule); }
+  .benchtabs { display:grid; grid-template-columns:repeat(3, 1fr); } .benchtabs button { border-radius:8px; min-height:64px; padding:10px 12px; font-size:18px; } .pane { margin-top:8px; border-radius:8px; overflow:hidden; }
+  .pg-grid { grid-template-columns:minmax(0, 1fr); } .pg-doc { margin:0 0 -18px; transform:rotate(-1deg); } .pg-doc figcaption { position:relative; z-index:3; margin:10px 0 30px; }
+  .price { grid-template-columns:minmax(0, 1fr); } .price > div { padding:26px 20px 28px; } .price > div + div { border-left:0; border-top:1px solid var(--rule); } .foot .cols { grid-template-columns:1fr 1fr; gap:30px 24px; }
+  .app .appsteps li, .app .appsteps li + li { padding:12px 0; border-left:0; } .review { grid-template-columns:minmax(0, 1fr); } .source { position:static; } .vt-in { grid-template-columns:minmax(0, 1fr); } .doc .trust { padding:36px 20px 0; } .doc .paper { padding:4px 20px 28px; } .app main { padding:0 20px; } .panel { padding:22px 18px 24px; }
+}
+/* On a phone each line of a bill becomes its own small card: what it is, then quantity, rate and amount */
+@media (max-width:640px) {
+  .benchtabs button span { display:none; } .does { gap:14px; } .does > article, .does > .w7, .does > .w5 { grid-column:1 / -1; } .drop .row1 .btn.big, .endcta a { width:100%; }
+  .bt thead, .vt thead, .qt-bill thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .bt table, .bt tbody, .bt tfoot, .vt table, .vt tbody, .qt-bill table, .qt-bill tbody { display:block; }
+  .bt tr { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"code text text" "nums nums nums" "chk chk chk"; border-bottom:1.5px solid var(--rule); } .bt tbody tr { grid-template-columns:58px 1fr 1.05fr 1.5fr; grid-template-areas:"code text text chk" "unit qty rate amt"; } .bt tbody tr.is-wrong, .bt tbody tr.is-missing, .bt tbody tr.is-unpriced { grid-template-areas:"code text text text" "unit qty rate amt" "chk chk chk chk"; } .bt tbody tr:not([class*=is-]) .bt-chk { justify-content:flex-end; padding:0 9px; } .bt tbody .tick { font-size:0; gap:0; } .strip > :nth-child(3) { display:none; } .strip > :nth-child(2) { border-right:0; } .wide-only { display:none; }
+  .bt td { border:0; } .bt .bt-code { grid-area:code; } .bt .bt-text { grid-area:text; } .bt .bt-unit { grid-area:unit; } .bt .bt-qty { grid-area:qty; } .bt .bt-rate { grid-area:rate; } .bt .bt-amt { grid-area:amt; } .bt .bt-chk { grid-area:chk; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; min-height:30px; padding:0 9px 8px; } .bt-chk > * { margin:0; } .bt-chk .pen { padding:0; } .bt-chk .fix { min-height:40px; margin:0; } .bt-chk:empty { display:none; }
+  .bt input { min-height:44px; font-size:17px; } .bt .bt-text input, .bt .bt-code input { font-weight:600; } .bt .bt-qty, .bt .bt-rate { position:relative; } .bt .bt-rate::before { content:"×"; position:absolute; left:-2px; top:11px; color:var(--ink-2); } .bt .bt-amt { position:relative; } .bt .bt-amt::before { content:"="; position:absolute; left:2px; top:11px; color:var(--ink-2); }
+  .bt tbody tr td.bt-n input, .bt .bt-unit input { background:transparent; }
+  .bt tfoot tr { grid-template-columns:1fr 1.2fr; grid-template-areas:"lab amt" "chk chk"; border:0; border-top:2px solid var(--deep); } .bt tfoot tr td { border-top:0 !important; } .bt tfoot tr td:first-child { display:none; } .bt tfoot .bt-chk { justify-content:flex-end; } .acts #bt-open { flex-basis:100%; } .bt tfoot .lab { grid-area:lab; } .bt tfoot .bt-amt::before { content:none; }
+  .acts .btn, .cq-do .btn { flex:1 1 44%; padding-left:12px; padding-right:12px; } .say, .acts, .note, .paste { padding-left:16px; padding-right:16px; }
+  .cq-verdict { padding:20px 16px 16px; } .cq table, .cq thead, .cq tbody, .cq tfoot { display:block; } .cq tr { display:grid; grid-template-columns:repeat(var(--n, 3), minmax(100px, 1fr)); border-bottom:1.5px solid var(--rule); } .cq th, .cq td { border-bottom:0; } .cq input { min-width:0; padding:9px 10px; } .cq thead th:first-child { display:none; } .cq .cq-item, .cq tfoot th { grid-column:1 / -1; width:auto; border-right:0; } .cq .cq-item input { font-weight:600; } .cq tfoot th { padding:9px 10px 0; color:var(--ink-2); } .cq tfoot td { padding:3px 10px 9px; } .cq tfoot tr:first-child > * { border-top:0; } .cq tfoot tr:first-child { border-top:2px solid var(--deep); } .cq tfoot .cq-sum > * { font-size:19px; }
+  .qt-picks { grid-template-columns:1fr 1fr; } .qt-picks button { min-height:60px; padding:10px 14px; } .qt-work { grid-template-columns:minmax(0, 1fr); } .qt-fig { order:-1; } .qt-fields { padding:18px 16px; } .qt-res { flex-direction:column; align-items:stretch; padding:18px 16px 20px; } .qt-res .btn { width:100%; }
+  .qt-bill tr { display:grid; grid-template-columns:1fr 52px 1fr 1.2fr; border-bottom:1.5px solid var(--rule); } .qt-bill td { border:0; display:flex; align-items:center; } .qt-bill .qt-t { grid-column:1 / 4; width:auto; } .qt-bill td:last-child { justify-content:flex-end; grid-column:4; grid-row:1; } .qt-bill .qt-a { justify-content:flex-end; } .qt-bill .qt-u { padding:0 4px; } .qt-bill tfoot { display:block; } .qt-bill tfoot tr { display:flex; justify-content:space-between; border:0; } .qt-bill tfoot td:empty { display:none; }
+  .vt tr { display:grid; grid-template-columns:auto 1fr auto; border-bottom:1.5px solid var(--rule); } .vt td { border:0; padding:8px 10px; } .vt .vt-text { grid-column:2 / 4; } .vt .vt-what { grid-column:1 / 4; padding-top:0; } .vt tr > .n { text-align:right; }
+  .vt tr { grid-template-columns:54px 1fr 1fr 1.3fr; } .vt .vt-code { grid-column:1; } .vt .vt-text { grid-column:2 / 5; font-weight:600; } .vt td:nth-child(3) { grid-column:1 / 3; } .vt td:nth-child(4) { grid-column:3; } .vt td:nth-child(5) { grid-column:4; } .vt .vt-what { grid-column:1 / 5; }
+  .nums { grid-template-columns:minmax(0, 1fr); } .nums div { grid-template-columns:112px 1fr; } .vs th, .vs td { padding:11px 10px; font-size:16px; } .shelf { grid-template-columns:minmax(0, 1fr); } .foot .cols { grid-template-columns:minmax(0, 1fr); } .faq details p { padding-right:0; } .doc dl { grid-template-columns:minmax(0, 1fr); } .doc dt { border-bottom:0; padding-bottom:0; } .doc dd { padding-top:4px; } .doc .cta a:first-of-type { width:100%; justify-content:center; text-align:center; } .app .paywith { grid-template-columns:minmax(0, 1fr); } .app .actions button { flex:1 1 44%; } .app #go { max-width:none; }
+  .top .brand { font-size:21px; } .top .in > .go { padding:0 14px; font-size:16px; } .top .mnav.open { grid-template-columns:minmax(0, 1fr); }
+}
+@media (max-width:400px) { .top .in > .go { display:none; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+@media print { .top, .skip, .foot, .acts, .benchtabs { display:none; } body, .pad, .doc, .app { background:#fff; } }
+</style>
+</head>
+<body><div style="background:#fff;color:#111;font:500 15px/1.5 system-ui,sans-serif;padding:9px 18px;display:flex;gap:2px 18px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #999"><b>Preview, seen only by you.</b><span>Payments, downloads and printing are off here.</span><a style="color:#111;padding:6px 0" href="index.html">All pages</a></div><script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-off]");if(a){e.preventDefault()}},true)</script>
+<script>window.PV={"samples": {"boq": {"schema": "boq", "pages": 1, "method": "deterministic", "confidence": 0.9583, "needs_review": false, "warnings": [], "region": {}, "document": {"project_name": "Harbour View Clinic, Phase 2", "currency": "USD", "items": [{"item_code": "A1.1", "description": "Excavate to reduce levels, max 1.5 m deep", "unit": "m3", "qty": 420, "rate": 3.25, "amount": 1365, "arithmetic_ok": true}, {"item_code": "A1.2", "description": "Concrete blinding 75 mm thick", "unit": "m2", "qty": 180, "rate": 4.8, "amount": 864, "arithmetic_ok": true}, {"item_code": "A1.3", "description": "Reinforced concrete C35 in footings", "unit": "m3", "qty": 64, "rate": 58.5, "amount": 3474, "arithmetic_ok": false}, {"item_code": "A1.4", "description": "Formwork to sides of footings", "unit": "m2", "qty": 96, "rate": 6.25, "amount": 600, "arithmetic_ok": true}, {"item_code": "B2.1", "description": "Blockwork 200 mm hollow, in walls", "unit": "m2", "qty": 1240, "rate": 2.15, "amount": 2666, "arithmetic_ok": true}, {"item_code": "B2.2", "description": "Damp proof course 150 mm wide", "unit": "m", "qty": 310, "rate": 0.9, "amount": 279, "arithmetic_ok": true}], "stated_total": 9248, "computed_total": 9248, "totals_reconcile": true}, "locations": [{"index": 2, "page": 1, "bbox": [44, 143.9, 551, 155.5], "page_size": [595, 842], "fields": {}, "flags": [{"field": "amount", "reason": "Qty × rate is 3,744, the line says 3,474."}]}], "cells_to_check": 1, "csv": "item_code,description,unit,qty,rate,amount,arithmetic_ok\nA1.1,\"Excavate to reduce levels, max 1.5 m deep\",m3,420,3.25,1365,True\nA1.2,Concrete blinding 75 mm thick,m2,180,4.8,864,True\nA1.3,Reinforced concrete C35 in footings,m3,64,58.5,3474,False\nA1.4,Formwork to sides of footings,m2,96,6.25,600,True\nB2.1,\"Blockwork 200 mm hollow, in walls\",m2,1240,2.15,2666,True\nB2.2,Damp proof course 150 mm wide,m,310,0.9,279,True"}, "invoice": {"schema": "invoice", "pages": 1, "method": "deterministic", "confidence": 1, "needs_review": false, "warnings": [], "region": {}, "document": {"invoice_number": "NBS-2026-1182", "due_date": "2027-01-02", "seller": {"name": "Northgate Building Supplies Ltd"}, "currency": "GBP", "line_items": [{"item_code": "HV-210", "description": "Galvanised steel lintel 1200 mm", "hs_code": "7308.90", "qty": 40, "unit_price": 18.6, "vat_rate": 20, "net_amount": 744, "arithmetic_ok": true}, {"item_code": "HV-305", "description": "Wall tie stainless 200 mm, box of", "hs_code": "7318.15", "qty": 12, "unit_price": 34, "vat_rate": 20, "net_amount": 408, "arithmetic_ok": true}, {"item_code": "HV-412", "description": "Cavity tray with stop ends", "hs_code": "3925.90", "qty": 60, "unit_price": 4.75, "vat_rate": 20, "net_amount": 285, "arithmetic_ok": true}, {"item_code": "DEL-01", "description": "Delivery to site", "hs_code": "", "qty": 1, "unit_price": 85, "vat_rate": 20, "net_amount": 85, "arithmetic_ok": true}], "subtotal": 1522, "vat_total": 304.4, "total": 1826.4, "totals_reconcile": true}, "locations": [], "cells_to_check": 0, "csv": "item_code,description,hs_code,qty,unit_price,vat_rate,net_amount,arithmetic_ok\nHV-210,Galvanised steel lintel 1200 mm,7308.90,40,18.6,20,744,True\nHV-305,\"Wall tie stainless 200 mm, box of\",7318.15,12,34,20,408,True\nHV-412,Cavity tray with stop ends,3925.90,60,4.75,20,285,True\nDEL-01,Delivery to site,,1,85,20,85,True"}, "quote": {"schema": "quote", "pages": 1, "method": "deterministic", "confidence": 1, "needs_review": false, "warnings": [], "region": {}, "document": {"supplier": {"name": "Riverside Drainage Supplies"}, "quote_number": "RDS-Q-7731", "valid_until": "2026-12-31", "currency": "GBP", "items": [{"description": "uPVC soil pipe 110 mm, 3 m", "brand_model": "Polypipe", "unit": "nr", "qty": 48, "unit_price": 21.4, "amount": 1027.2, "lead_time_days": 7, "arithmetic_ok": true}, {"description": "Inspection chamber 450 mm", "brand_model": "Wavin", "unit": "nr", "qty": 6, "unit_price": 96, "amount": 576, "lead_time_days": 14, "arithmetic_ok": true}, {"description": "Gully trap with grating", "brand_model": "Polypipe", "unit": "nr", "qty": 10, "unit_price": 38.5, "amount": 385, "lead_time_days": 7, "arithmetic_ok": true}, {"description": "Pipe coupling 110 mm", "brand_model": "Wavin", "unit": "nr", "qty": 60, "unit_price": 3.2, "amount": 192, "lead_time_days": 3, "arithmetic_ok": true}], "total": 2180.2, "totals_reconcile": true}, "locations": [], "cells_to_check": 0, "csv": "description,brand_model,unit,qty,unit_price,amount,lead_time_days,arithmetic_ok\n\"uPVC soil pipe 110 mm, 3 m\",Polypipe,nr,48,21.4,1027.2,7,True\nInspection chamber 450 mm,Wavin,nr,6,96,576,14,True\nGully trap with grating,Polypipe,nr,10,38.5,385,7,True\nPipe coupling 110 mm,Wavin,nr,60,3.2,192,3,True"}}, "compare": {"currency_mismatch": false, "rows": [{"key": "1", "description": "Floor tiles 600 x 600", "offers": [{"supplier": "Al Noor (made up)", "unit_price": 7.0, "amount": 3150.0, "lead_time_days": null}, {"supplier": "Gulf Tiles (made up)", "unit_price": 6.8, "amount": 3060.0, "lead_time_days": null}, {"supplier": "Seeb Trading (made up)", "unit_price": 7.0667, "amount": 3180.0, "lead_time_days": null}], "best_supplier": "Gulf Tiles (made up)"}, {"key": "2", "description": "Tile adhesive", "offers": [{"supplier": "Al Noor (made up)", "unit_price": 6.1111, "amount": 550.0, "lead_time_days": null}, {"supplier": "Gulf Tiles (made up)", "unit_price": 6.25, "amount": 562.5, "lead_time_days": null}, {"supplier": "Seeb Trading (made up)", "unit_price": 6.3889, "amount": 575.0, "lead_time_days": null}], "best_supplier": "Al Noor (made up)"}, {"key": "3", "description": "Laying the tiles", "offers": [{"supplier": "Al Noor (made up)", "unit_price": 3.0, "amount": 1350.0, "lead_time_days": null}, {"supplier": "Gulf Tiles (made up)", "unit_price": 3.15, "amount": 1417.5, "lead_time_days": null}], "best_supplier": "Al Noor (made up)"}, {"key": "4", "description": "Skirting", "offers": [{"supplier": "Al Noor (made up)", "unit_price": 2.375, "amount": 380.0, "lead_time_days": null}, {"supplier": "Gulf Tiles (made up)", "unit_price": 2.2781, "amount": 364.5, "lead_time_days": null}, {"supplier": "Seeb Trading (made up)", "unit_price": 2.4688, "amount": 395.0, "lead_time_days": null}], "best_supplier": "Gulf Tiles (made up)"}], "supplier_totals": {"Al Noor (made up)": 5430.0, "Gulf Tiles (made up)": 5404.5, "Seeb Trading (made up)": 4150.0}, "cheapest_supplier": "Seeb Trading (made up)", "not_quoted": {"Al Noor (made up)": 0, "Gulf Tiles (made up)": 0, "Seeb Trading (made up)": 1}, "added_for_missing": {"Al Noor (made up)": 0.0, "Gulf Tiles (made up)": 0.0, "Seeb Trading (made up)": 1417.5}, "same_work_totals": {"Al Noor (made up)": 5430.0, "Gulf Tiles (made up)": 5404.5, "Seeb Trading (made up)": 5567.5}, "cheapest_on_same_work": "Gulf Tiles (made up)"}, "docs": [{"supplier": {"name": "Al Noor (made up)"}, "currency": "OMR", "items": [{"item_code": "1", "description": "Floor tiles 600 x 600", "unit": "m2", "qty": 450, "unit_price": 7.0, "amount": 3150}, {"item_code": "2", "description": "Tile adhesive", "unit": "bag", "qty": 90, "unit_price": 6.1111, "amount": 550}, {"item_code": "3", "description": "Laying the tiles", "unit": "m2", "qty": 450, "unit_price": 3.0, "amount": 1350}, {"item_code": "4", "description": "Skirting", "unit": "m", "qty": 160, "unit_price": 2.375, "amount": 380}], "total": 5430}, {"supplier": {"name": "Gulf Tiles (made up)"}, "currency": "OMR", "items": [{"item_code": "1", "description": "Floor tiles 600 x 600", "unit": "m2", "qty": 450, "unit_price": 6.8, "amount": 3060}, {"item_code": "2", "description": "Tile adhesive", "unit": "bag", "qty": 90, "unit_price": 6.25, "amount": 562.5}, {"item_code": "3", "description": "Laying the tiles", "unit": "m2", "qty": 450, "unit_price": 3.15, "amount": 1417.5}, {"item_code": "4", "description": "Skirting", "unit": "m", "qty": 160, "unit_price": 2.2781, "amount": 364.5}], "total": 5404.5}, {"supplier": {"name": "Seeb Trading (made up)"}, "currency": "OMR", "items": [{"item_code": "1", "description": "Floor tiles 600 x 600", "unit": "m2", "qty": 450, "unit_price": 7.0667, "amount": 3180}, {"item_code": "2", "description": "Tile adhesive", "unit": "bag", "qty": 90, "unit_price": 6.3889, "amount": 575}, {"item_code": "4", "description": "Skirting", "unit": "m", "qty": 160, "unit_price": 2.4688, "amount": 395}], "total": 4150}], "img": {"boq": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20605%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23171f2b%22%3E%3Crect%20width%3D%22900%22%20height%3D%22605%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2262%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%3EBILL%20OF%20QUANTITIES%20No.%201%3A%20SUBSTRUCTURE%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%2288%22%3EProject%3A%20Harbour%20View%20Clinic%2C%20Phase%202%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%2262%22%20text-anchor%3D%22end%22%3ETender%20issue%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%2288%22%20text-anchor%3D%22end%22%3ECurrency%3A%20USD%3C/text%3E%3Crect%20x%3D%2240%22%20y%3D%22120%22%20width%3D%22820%22%20height%3D%2228%22%20fill%3D%22%23dbebd9%22/%3E%3Ctext%20x%3D%2247%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EItem%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EDescription%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EUnit%3C/text%3E%3Ctext%20x%3D%22547.2%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EQty%3C/text%3E%3Ctext%20x%3D%22637.4%22%20y%3D%22139%22%20font-weight%3D%22700%22%3ERate%3C/text%3E%3Ctext%20x%3D%22735.8000000000001%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EAmount%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22167%22%3EA1.1%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22167%22%3EExcavate%20to%20reduce%20levels%2C%20max%201.5%20m%20deep%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22167%22%3Em3%3C/text%3E%3Ctext%20x%3D%22623.4%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E420%3C/text%3E%3Ctext%20x%3D%22721.8000000000001%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E3.25%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E1%2C365.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22195%22%3EA1.2%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22195%22%3EConcrete%20blinding%2075%20mm%20thick%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22195%22%3Em2%3C/text%3E%3Ctext%20x%3D%22623.4%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E180%3C/text%3E%3Ctext%20x%3D%22721.8000000000001%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E4.80%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E864.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22223%22%3EA1.3%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22223%22%3EReinforced%20concrete%20C35%20in%20footings%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22223%22%3Em3%3C/text%3E%3Ctext%20x%3D%22623.4%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E64%3C/text%3E%3Ctext%20x%3D%22721.8000000000001%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E58.50%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E3%2C474.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22251%22%3EA1.4%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22251%22%3EFormwork%20to%20sides%20of%20footings%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22251%22%3Em2%3C/text%3E%3Ctext%20x%3D%22623.4%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E96%3C/text%3E%3Ctext%20x%3D%22721.8000000000001%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E6.25%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E600.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22279%22%3EB2.1%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22279%22%3EBlockwork%20200%20mm%20hollow%2C%20in%20walls%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22279%22%3Em2%3C/text%3E%3Ctext%20x%3D%22623.4%22%20y%3D%22279%22%20text-anchor%3D%22end%22%3E1%2C240%3C/text%3E%3Ctext%20x%3D%22721.8000000000001%22%20y%3D%22279%22%20text-anchor%3D%22end%22%3E2.15%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22279%22%20text-anchor%3D%22end%22%3E2%2C666.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22307%22%3EB2.2%3C/text%3E%3Ctext%20x%3D%22112.6%22%20y%3D%22307%22%3EDamp%20proof%20course%20150%20mm%20wide%3C/text%3E%3Ctext%20x%3D%22489.8%22%20y%3D%22307%22%3Em%3C/text%3E%3Ctext%20x%3D%22623.4%22%20y%3D%22307%22%20text-anchor%3D%22end%22%3E310%3C/text%3E%3Ctext%20x%3D%22721.8000000000001%22%20y%3D%22307%22%20text-anchor%3D%22end%22%3E0.90%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22307%22%20text-anchor%3D%22end%22%3E279.00%3C/text%3E%3Cg%20stroke%3D%22%230d3b2e%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M40%20120V316%22/%3E%3Cpath%20d%3D%22M105.6%20120V316%22/%3E%3Cpath%20d%3D%22M482.8%20120V316%22/%3E%3Cpath%20d%3D%22M540.2%20120V316%22/%3E%3Cpath%20d%3D%22M630.4%20120V316%22/%3E%3Cpath%20d%3D%22M728.8000000000001%20120V316%22/%3E%3Cpath%20d%3D%22M860.0%20120V316%22/%3E%3Cpath%20d%3D%22M40%20120H860%22/%3E%3Cpath%20d%3D%22M40%20148H860%22/%3E%3Cpath%20d%3D%22M40%20176H860%22/%3E%3Cpath%20d%3D%22M40%20204H860%22/%3E%3Cpath%20d%3D%22M40%20232H860%22/%3E%3Cpath%20d%3D%22M40%20260H860%22/%3E%3Cpath%20d%3D%22M40%20288H860%22/%3E%3Cpath%20d%3D%22M40%20316H860%22/%3E%3C/g%3E%3Ctext%20x%3D%22560%22%20y%3D%22350%22%20font-weight%3D%22700%22%3ETotal%3C/text%3E%3Ctext%20x%3D%22853%22%20y%3D%22350%22%20text-anchor%3D%22end%22%20font-weight%3D%22700%22%3E9%2C248.00%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%22565%22%20font-size%3D%2211.5%22%20fill%3D%22%230d3b2e%22%3ESample%20document%20made%20by%20StructuraMCP%20for%20its%20playground.%20Companies%20and%20figures%20are%20made%20up.%3C/text%3E%3C/svg%3E", "invoice": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20605%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23171f2b%22%3E%3Crect%20width%3D%22900%22%20height%3D%22605%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2262%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%3ENorthgate%20Building%20Supplies%20Ltd%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%2288%22%3EBill%20to%3A%20Harbour%20View%20Clinic%20Contractors%20Ltd%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%2262%22%20text-anchor%3D%22end%22%3ETAX%20INVOICE%20NBS-2026-1182%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%2288%22%20text-anchor%3D%22end%22%3EDue%2002/01/2027%3C/text%3E%3Crect%20x%3D%2240%22%20y%3D%22120%22%20width%3D%22820%22%20height%3D%2228%22%20fill%3D%22%23dbebd9%22/%3E%3Ctext%20x%3D%2247%22%20y%3D%22139%22%20font-weight%3D%22700%22%3ECode%3C/text%3E%3Ctext%20x%3D%22137.2%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EDescription%3C/text%3E%3Ctext%20x%3D%22473.40000000000003%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EHS%20code%3C/text%3E%3Ctext%20x%3D%22571.8%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EQty%3C/text%3E%3Ctext%20x%3D%22653.8%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EUnit%20price%3C/text%3E%3Ctext%20x%3D%22752.2%22%20y%3D%22139%22%20font-weight%3D%22700%22%3ENet%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22167%22%3EHV-210%3C/text%3E%3Ctext%20x%3D%22137.2%22%20y%3D%22167%22%3EGalvanised%20steel%20lintel%201200%20mm%3C/text%3E%3Ctext%20x%3D%22473.40000000000003%22%20y%3D%22167%22%3E7308.90%3C/text%3E%3Ctext%20x%3D%22639.8%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E40%3C/text%3E%3Ctext%20x%3D%22738.2%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E18.60%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E744.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22195%22%3EHV-305%3C/text%3E%3Ctext%20x%3D%22137.2%22%20y%3D%22195%22%3EWall%20tie%20stainless%20200%20mm%2C%20box%20of%3C/text%3E%3Ctext%20x%3D%22473.40000000000003%22%20y%3D%22195%22%3E7318.15%3C/text%3E%3Ctext%20x%3D%22639.8%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E12%3C/text%3E%3Ctext%20x%3D%22738.2%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E34.00%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E408.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22223%22%3EHV-412%3C/text%3E%3Ctext%20x%3D%22137.2%22%20y%3D%22223%22%3ECavity%20tray%20with%20stop%20ends%3C/text%3E%3Ctext%20x%3D%22473.40000000000003%22%20y%3D%22223%22%3E3925.90%3C/text%3E%3Ctext%20x%3D%22639.8%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E60%3C/text%3E%3Ctext%20x%3D%22738.2%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E4.75%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E285.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22251%22%3EDEL-01%3C/text%3E%3Ctext%20x%3D%22137.2%22%20y%3D%22251%22%3EDelivery%20to%20site%3C/text%3E%3Ctext%20x%3D%22473.40000000000003%22%20y%3D%22251%22%3E%3C/text%3E%3Ctext%20x%3D%22639.8%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E1%3C/text%3E%3Ctext%20x%3D%22738.2%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E85.00%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E85.00%3C/text%3E%3Cg%20stroke%3D%22%230d3b2e%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M40%20120V260%22/%3E%3Cpath%20d%3D%22M130.2%20120V260%22/%3E%3Cpath%20d%3D%22M466.40000000000003%20120V260%22/%3E%3Cpath%20d%3D%22M564.8%20120V260%22/%3E%3Cpath%20d%3D%22M646.8%20120V260%22/%3E%3Cpath%20d%3D%22M745.2%20120V260%22/%3E%3Cpath%20d%3D%22M860.0%20120V260%22/%3E%3Cpath%20d%3D%22M40%20120H860%22/%3E%3Cpath%20d%3D%22M40%20148H860%22/%3E%3Cpath%20d%3D%22M40%20176H860%22/%3E%3Cpath%20d%3D%22M40%20204H860%22/%3E%3Cpath%20d%3D%22M40%20232H860%22/%3E%3Cpath%20d%3D%22M40%20260H860%22/%3E%3C/g%3E%3Ctext%20x%3D%22560%22%20y%3D%22294%22%20font-weight%3D%22400%22%3ESubtotal%3C/text%3E%3Ctext%20x%3D%22853%22%20y%3D%22294%22%20text-anchor%3D%22end%22%20font-weight%3D%22400%22%3EGBP%201%2C522.00%3C/text%3E%3Ctext%20x%3D%22560%22%20y%3D%22318%22%20font-weight%3D%22400%22%3EVAT%2020%25%3C/text%3E%3Ctext%20x%3D%22853%22%20y%3D%22318%22%20text-anchor%3D%22end%22%20font-weight%3D%22400%22%3EGBP%20304.40%3C/text%3E%3Ctext%20x%3D%22560%22%20y%3D%22342%22%20font-weight%3D%22700%22%3ETotal%20due%3C/text%3E%3Ctext%20x%3D%22853%22%20y%3D%22342%22%20text-anchor%3D%22end%22%20font-weight%3D%22700%22%3EGBP%201%2C826.40%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%22565%22%20font-size%3D%2211.5%22%20fill%3D%22%230d3b2e%22%3ESample%20document%20made%20by%20StructuraMCP%20for%20its%20playground.%20Companies%20and%20figures%20are%20made%20up.%3C/text%3E%3C/svg%3E", "quote": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20605%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23171f2b%22%3E%3Crect%20width%3D%22900%22%20height%3D%22605%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2262%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%3ERiverside%20Drainage%20Supplies%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%2288%22%3ETo%3A%20Harbour%20View%20Clinic%20Contractors%20Ltd%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%2262%22%20text-anchor%3D%22end%22%3EQUOTATION%20RDS-Q-7731%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%2288%22%20text-anchor%3D%22end%22%3EValid%20until%2031%20Dec%202026%3C/text%3E%3Crect%20x%3D%2240%22%20y%3D%22120%22%20width%3D%22820%22%20height%3D%2228%22%20fill%3D%22%23dbebd9%22/%3E%3Ctext%20x%3D%2247%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EDescription%3C/text%3E%3Ctext%20x%3D%22375.0%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EBrand%3C/text%3E%3Ctext%20x%3D%22506.20000000000005%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EUnit%3C/text%3E%3Ctext%20x%3D%22588.2%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EQty%3C/text%3E%3Ctext%20x%3D%22670.2%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EUnit%20price%3C/text%3E%3Ctext%20x%3D%22768.6%22%20y%3D%22139%22%20font-weight%3D%22700%22%3EAmount%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22167%22%3EuPVC%20soil%20pipe%20110%20mm%2C%203%20m%3C/text%3E%3Ctext%20x%3D%22375.0%22%20y%3D%22167%22%3EPolypipe%3C/text%3E%3Ctext%20x%3D%22506.20000000000005%22%20y%3D%22167%22%3Enr%3C/text%3E%3Ctext%20x%3D%22656.2%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E48%3C/text%3E%3Ctext%20x%3D%22754.6%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E21.40%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22167%22%20text-anchor%3D%22end%22%3E1%2C027.20%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22195%22%3EInspection%20chamber%20450%20mm%3C/text%3E%3Ctext%20x%3D%22375.0%22%20y%3D%22195%22%3EWavin%3C/text%3E%3Ctext%20x%3D%22506.20000000000005%22%20y%3D%22195%22%3Enr%3C/text%3E%3Ctext%20x%3D%22656.2%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E6%3C/text%3E%3Ctext%20x%3D%22754.6%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E96.00%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22195%22%20text-anchor%3D%22end%22%3E576.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22223%22%3EGully%20trap%20with%20grating%3C/text%3E%3Ctext%20x%3D%22375.0%22%20y%3D%22223%22%3EPolypipe%3C/text%3E%3Ctext%20x%3D%22506.20000000000005%22%20y%3D%22223%22%3Enr%3C/text%3E%3Ctext%20x%3D%22656.2%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E10%3C/text%3E%3Ctext%20x%3D%22754.6%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E38.50%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22223%22%20text-anchor%3D%22end%22%3E385.00%3C/text%3E%3Ctext%20x%3D%2247%22%20y%3D%22251%22%3EPipe%20coupling%20110%20mm%3C/text%3E%3Ctext%20x%3D%22375.0%22%20y%3D%22251%22%3EWavin%3C/text%3E%3Ctext%20x%3D%22506.20000000000005%22%20y%3D%22251%22%3Enr%3C/text%3E%3Ctext%20x%3D%22656.2%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E60%3C/text%3E%3Ctext%20x%3D%22754.6%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E3.20%3C/text%3E%3Ctext%20x%3D%22853.0%22%20y%3D%22251%22%20text-anchor%3D%22end%22%3E192.00%3C/text%3E%3Cg%20stroke%3D%22%230d3b2e%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M40%20120V260%22/%3E%3Cpath%20d%3D%22M368.0%20120V260%22/%3E%3Cpath%20d%3D%22M499.20000000000005%20120V260%22/%3E%3Cpath%20d%3D%22M581.2%20120V260%22/%3E%3Cpath%20d%3D%22M663.2%20120V260%22/%3E%3Cpath%20d%3D%22M761.6%20120V260%22/%3E%3Cpath%20d%3D%22M860.0%20120V260%22/%3E%3Cpath%20d%3D%22M40%20120H860%22/%3E%3Cpath%20d%3D%22M40%20148H860%22/%3E%3Cpath%20d%3D%22M40%20176H860%22/%3E%3Cpath%20d%3D%22M40%20204H860%22/%3E%3Cpath%20d%3D%22M40%20232H860%22/%3E%3Cpath%20d%3D%22M40%20260H860%22/%3E%3C/g%3E%3Ctext%20x%3D%22560%22%20y%3D%22294%22%20font-weight%3D%22700%22%3EGrand%20total%3C/text%3E%3Ctext%20x%3D%22853%22%20y%3D%22294%22%20text-anchor%3D%22end%22%20font-weight%3D%22700%22%3EGBP%202%2C180.20%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%22565%22%20font-size%3D%2211.5%22%20fill%3D%22%230d3b2e%22%3ESample%20document%20made%20by%20StructuraMCP%20for%20its%20playground.%20Companies%20and%20figures%20are%20made%20up.%3C/text%3E%3C/svg%3E"}, "cols": {"boq": ["item_code", "description", "unit", "qty", "rate", "amount"], "quote": ["item_code", "description", "unit", "qty", "unit_price", "amount"], "invoice": ["item_code", "description", "hs_code", "qty", "unit_price", "vat_rate", "net_amount"]}};
+window.fetch = async (u, o) => { u = String(u); const ok = (d) => ({ ok: true, status: 200, json: async () => structuredClone(d), blob: async () => new Blob(["preview"]) });
+  let m; await new Promise((r) => setTimeout(r, 120));
+  if ((m = u.match(/samples\/(\w+)\/parse/))) return ok(PV.samples[m[1]]);
+  if ((m = u.match(/^\/v1\/schemas\/(\w+)$/))) return ok({ csv_columns: PV.cols[m[1]] });
+  if (u === "/v1/compare/quotes") return ok(PV.compare);
+  if (u === "/v1/credits/options") return ok({ methods: { paypal: false, stripe_card: true }, stripe_ready: true });
+  if (u === "/v1/auth/config") return ok({});
+  return { ok: false, status: 503, json: async () => ({ message: "This is a preview, so nothing is sent from here. It works on the real site." }), blob: async () => new Blob() }; };
+</script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="nav"><div class="in">
+  <a class="brand" href="s-index.html"><b aria-hidden="true"></b>StructuraMCP</a>
+  <nav class="links" aria-label="Sections"><a href="s-index.html#tools">Free tools</a><a href="s-index.html#features">What it does</a><a href="s-index.html#pricing">Prices</a><a href="s-index.html#start">Developers</a><a href="s-index.html#faq">Questions</a></nav>
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menu</button>
+  <a class="go btn" href="s-app.html">Read a file free</a>
+</div>
+<nav class="mnav" id="mnav" aria-label="Sections (menu)"><a href="s-index.html#tools">Free tools</a><a href="s-index.html#features">What it does</a><a href="s-index.html#pricing">Prices</a><a href="s-index.html#start">Developers</a><a href="s-index.html#faq">Questions</a><a href="s-index.html#playground">See a sample read</a><a href="s-index.html#files">Free Excel templates</a><a href="s-trust.html">How we handle your files</a><a href="s-app.html">Open the app</a></nav></header>
+<div class="doc"><main class="trust" id="main" tabindex="-1">
+  <h1>Free bill of quantities template for Excel</h1>
+  <p class="muted">A clean Bill of Quantities you can price today. The amounts, bill totals and tender total work themselves out, and every line says what is still missing.</p>
+  
+  <p class="cta"><a href="#" data-off download><b>Download the template (.xlsx)</b></a> No email, no account. It opens in Excel, Google Sheets and LibreOffice.</p>
+  <div class="paper sheetbox">
+  <h2>What's inside</h2><dl><dt>Summary</dt><dd>Project details, one line for each bill, then contingency, discount and VAT. Change a percentage and the total follows.</dd><dt>Three bills</dt><dd>Preliminaries, substructure and superstructure, with example items to replace. Each has room for about 50 lines.</dd><dt>Check column</dt><dd>Says OK, or what is wrong: no unit, no quantity, no rate, or a number that Excel is treating as text.</dd><dt>Ready to print</dt><dd>A4 landscape, with the headings repeated on each page.</dd></dl><h2>How to use it</h2><dl><dt>1. Describe</dt><dd>Replace the example items. Say what the work is, the thickness or grade, and what is included.</dd><dt>2. Measure</dt><dd>Put in the unit and quantity. Use one unit for one kind of work, such as m3 for concrete and m2 for formwork.</dd><dt>3. Price</dt><dd>Type a rate for each line. The amount appears by itself.</dd><dt>4. Check</dt><dd>On the Summary sheet, the last column counts the lines still to finish or fix. Send the bill when it says 0.</dd></dl><h2>Mistakes that cost money</h2><dl><dt>Numbers typed as text</dt><dd>12,5 in place of 12.5 looks fine and adds up to nothing. The check column names it.</dd><dt>A line outside the total</dt><dd>Rows added under the last line are often missed by the sum. This template sums the whole block, blank rows included.</dd><dt>A changed rate, an old amount</dt><dd>When amounts are typed by hand, a new rate leaves the old amount behind. Keep the formula.</dd></dl><h2>Already have a bill as a PDF?</h2><p>Don't retype it. <a href="s-app.html">Read it into Excel</a> and get every line with its unit, quantity, rate and amount in their own columns. A file of up to 3 pages is free with no sign-up.</p>
+  <h2>Questions</h2>
+  <dl><dt>Is the template really free?</dt><dd>Yes. There is no email form and nothing to pay. You can use it for client work and change it as you like.</dd><dt>Which measurement standard does it follow?</dt><dd>None in particular, so it fits small and medium jobs anywhere. If your contract names a standard such as NRM2, CESMM or POMI, write the items in that standard&#x27;s order and units.</dd><dt>Can I add more bills?</dt><dd>Yes. Copy a bill sheet, then add a line for it on the Summary sheet above the subtotal and point it at the new total.</dd><dt>Does it work in Google Sheets?</dt><dd>Yes. Upload the file to Google Drive and open it with Google Sheets.</dd></dl>
+  </div>
+  <div class="endcta"><h2>Skip the typing</h2><p>Drop in the PDF and get the table, with every sum checked. Three files a day without signing up.</p>
+  <a href="s-app.html">Read my file free</a></div>
+  <h2>More free help</h2>
+  <ul class="guides"><li><a href="s-boq-pdf-to-excel.html">Bill of Quantities PDF to Excel</a></li><li><a href="s-compare-supplier-quotes-excel.html">Compare supplier quotes side by side</a></li><li><a href="s-check-boq-for-errors.html">Check a Bill of Quantities for arithmetic errors</a></li><li><a href="s-quantity-calculator.html">Work out quantities for a small job</a></li><li><a href="s-invoice-pdf-to-excel.html">Turn a supplier invoice PDF into Excel</a></li><li><a href="s-pdf-markups-to-excel.html">Get PDF markups and measurements into Excel</a></li></ul>
+  <p class="updated">Updated <time datetime="2027-01-01">1 January 2027</time></p>
+</main></div>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div><p class="big">Check it before you sign it.</p><a class="btn hi" href="s-app.html">Read my file free</a></div>
+    <div><h3>Free tools</h3><ul><li><a href="s-check-boq-for-errors.html">Check a bill for errors</a></li><li><a href="s-compare-supplier-quotes-excel.html">Compare supplier quotes</a></li><li><a href="s-quantity-calculator.html">Work out quantities</a></li><li><a href="s-boq-template-excel.html">Bill template for Excel</a></li></ul></div>
+    <div><h3>Guides</h3><ul><li><a href="s-boq-pdf-to-excel.html">Bill of Quantities PDF to Excel</a></li><li><a href="s-invoice-pdf-to-excel.html">Invoice PDF to Excel</a></li><li><a href="s-pdf-markups-to-excel.html">PDF markups to Excel</a></li><li><a href="s-trust.html">How we handle your files</a></li></ul></div>
+    <div><h3>Developers</h3><ul><li><a href="#" data-off>API docs</a></li><li><a href="#" data-off>llms.txt</a></li><li><a href="#" data-off>OpenAPI</a></li><li><a href="#" data-off>MCP manifest</a></li></ul></div>
+  </div>
+  <p class="last">Open source under AGPL-3.0, and listed on <a href="https://glama.ai/mcp/connectors/io.github.7eeeshan/structura-mcp">Glama</a> and the official MCP Registry. Also from 7ee Studio: <a href="https://statement2sheet.pages.dev/">Statement2Sheet</a>, bank statement PDFs to Excel in your browser. Questions: (your contact email)</p>
+</div></footer>
+<script>/* The phone menu, on every page. */
+(() => {
+  const btn = document.getElementById("menu-btn"), menu = document.getElementById("mnav");
+  const set = (open) => { menu.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Close" : "Menu"; };
+  btn.addEventListener("click", () => set(!menu.classList.contains("open")));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
+})();
+</script>
+</body>
+</html>
