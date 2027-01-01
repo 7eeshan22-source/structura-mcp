@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2a4a9a">
+<meta name="theme-color" content="#dcead9">
 <title>BOQ, quote and invoice PDF to Excel, with every sum checked | StructuraMCP</title>
 <meta name="description" content="Turn a BOQ, supplier quote or invoice PDF into Excel, with every line and total checked. Compare quotes and bill revisions. Three files a day free, no sign-up.">
 <link rel="canonical" href="{BASE_URL}/">
@@ -16,902 +16,218 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"StructuraMCP","url":"{BASE_URL}/","applicationCategory":"BusinessApplication","operatingSystem":"Any","description":"Reads Bills of Quantities, supplier quotes, invoices and spec sheets into checked Excel, CSV or JSON.","offers":{"@type":"Offer","price":"{PRICE_PER_PAGE}","priceCurrency":"USD","description":"Per page, after {FREE_TRIAL_PAGES} free pages"}}</script>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  /* StructuraMCP as an invoice: continuous-feed invoice paper on a desk blotter.
-     Pre-printed form blue for rules and labels, navy ink for the writing, a red rubber stamp, monospace figures. */
-  :root {
-    --desk:#c3ccc8; --desk-2:#b4beba;
-    --paper:#fdfdfb; --paper-2:#f4f6fa; --tint:#e9eef9;
-    --ink:#18202c; --ink-2:#4a5466;
-    --form:#2a4a9a; --form-2:#1f3a7d; --form-line:#b9c6e4; --form-faint:rgba(42,74,154,.07);
-    --stamp:#c4302a; --check:#1f7a4d; --marker:#fff27a;
-    --text:"Archivo", "Helvetica Neue", Arial, sans-serif;
-    --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-    --perf:repeating-linear-gradient(90deg, var(--form-line) 0 7px, transparent 7px 13px);
-    --edge:58px;
-  }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; color:var(--ink); font:17px/1.6 var(--text); font-stretch:100%;
-         background:var(--desk) repeating-linear-gradient(90deg, transparent 0 3px, rgba(255,255,255,.05) 3px 4px); }
-  a { color:var(--form); text-underline-offset:3px; }
-  a:hover { color:var(--form-2); }
-  :focus-visible { outline:3px solid var(--stamp); outline-offset:2px; }
-  .wrap { max-width:1100px; margin:0 auto; padding:0 28px; }
-  h1, h2, h3 { font-family:var(--text); color:var(--ink); }
-  .fig, td.n, th.n, .big, .calc b, .figures strong, input, .xls, .tbl table, code, pre { font-variant-numeric:tabular-nums; }
-
-  /* Top strip: the tear-off header of the pad */
-  .nav { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:3px double var(--form); transition:box-shadow .2s; }
-  .nav.solid { box-shadow:0 6px 18px -10px rgba(24,32,44,.45); }
-  .nav .wrap { display:flex; align-items:center; gap:26px; height:62px; max-width:1220px; }
-  .logo { display:flex; align-items:center; gap:10px; font:800 22px/1 var(--text); font-stretch:82%; color:var(--ink); text-decoration:none; letter-spacing:-.01em; }
-  .logo b { width:22px; height:26px; border:2px solid var(--form); border-radius:2px; position:relative;
-            background:linear-gradient(var(--form) 0 0) 4px 6px/10px 2px no-repeat, linear-gradient(var(--form) 0 0) 4px 11px/8px 2px no-repeat, linear-gradient(var(--stamp) 0 0) 4px 16px/11px 2px no-repeat; }
-  .nav nav { display:flex; gap:22px; margin-left:auto; }
-  .nav nav a { color:var(--ink-2); text-decoration:none; font-size:15px; font-weight:500; }
-  .nav nav a:hover { color:var(--form); text-decoration:underline; }
-
-  /* Buttons */
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 22px; border:2px solid var(--form); border-radius:3px;
-         background:var(--form); color:#fff; font:650 16px/1 var(--text); text-decoration:none; cursor:pointer; transition:background .15s, border-color .15s; }
-  .btn:hover { background:var(--form-2); border-color:var(--form-2); color:#fff; }
-  .btn.small { padding:10px 15px; font-size:15px; }
-  .btn.light { background:transparent; color:var(--form); }
-  .btn.light:hover { background:var(--tint); color:var(--form-2); }
-  .btn.mark { background:var(--ink); border-color:var(--ink); }
-  .btn.mark:hover { background:#2c3748; border-color:#2c3748; }
-  .btn:focus-visible { outline-color:var(--stamp); }
-
-  /* The paper: one long continuous-feed sheet with tractor holes down both edges */
-  .paper { position:relative; max-width:1220px; margin:26px auto 0; background-color:var(--paper);
-           background-image:
-             radial-gradient(circle, var(--desk) 0 6px, transparent 6.6px),
-             radial-gradient(circle, var(--desk) 0 6px, transparent 6.6px),
-             repeating-linear-gradient(180deg, var(--form-line) 0 6px, transparent 6px 11px),
-             repeating-linear-gradient(180deg, var(--form-line) 0 6px, transparent 6px 11px);
-           background-size:28px 26px, 28px 26px, 1px 100%, 1px 100%;
-           background-position:left 0 top 0, right 0 top 0, left var(--edge) top 0, right var(--edge) top 0;
-           background-repeat:repeat-y;
-           box-shadow:0 1px 0 rgba(0,0,0,.04), 0 26px 50px -24px rgba(24,32,44,.45); }
-  .paper > * { padding-left:calc(var(--edge) + 4px); padding-right:calc(var(--edge) + 4px); }
-
-  /* Invoice header block */
-  .hero { position:relative; overflow:hidden; padding-top:42px; padding-bottom:64px; }
-  .inv-head { display:grid; grid-template-columns:1fr auto; gap:28px 40px; align-items:start; padding-bottom:26px; margin-bottom:36px; border-bottom:2px solid var(--form); }
-  .inv-from b { display:block; font:800 clamp(46px,6.4vw,84px)/.9 var(--text); font-stretch:68%; color:var(--form); letter-spacing:-.01em; }
-  .inv-from span { display:block; margin-top:10px; color:var(--ink-2); font-size:15px; max-width:30em; }
-  .inv-meta { margin:0; display:grid; grid-template-columns:auto auto; border:1.5px solid var(--form); border-radius:3px; font-size:15px; min-width:340px; }
-  .inv-meta div { display:contents; }
-  .inv-meta dt, .inv-meta dd { margin:0; padding:7px 14px; border-bottom:1px solid var(--form-line); }
-  .inv-meta dt { color:var(--form); font-weight:600; background:var(--tint); border-right:1px solid var(--form-line); }
-  .inv-meta dd { font-family:var(--mono); font-size:14px; color:var(--ink); }
-  .inv-meta div:last-child dt, .inv-meta div:last-child dd { border-bottom:0; }
-  .hero > .wrap:not(.inv-head) { position:relative; display:grid; grid-template-columns:1fr 1.05fr; gap:48px; align-items:center; }
-  .hero h1 { font:750 clamp(34px,4.3vw,56px)/1.04 var(--text); font-stretch:88%; letter-spacing:-.015em; margin:0 0 20px; max-width:15em; text-wrap:balance; }
-  .hero .lead { font-size:18px; color:var(--ink-2); max-width:34em; margin:0 0 26px; }
-  .fine { color:var(--ink-2); font-size:14px; margin-top:12px; }
-  /* A carbon-copy impression of a bill, faint behind the header */
-  .ledger { position:absolute; inset:150px 0 0; overflow:hidden; pointer-events:none; user-select:none;
-            transform:translate(calc(var(--px,0) * -14px), calc(var(--py,0) * -9px)); transition:transform .5s cubic-bezier(.2,.7,.2,1); }
-  .ledger p { margin:0; white-space:nowrap; font:400 clamp(34px,4.8vw,70px)/1.25 var(--mono); color:rgba(42,74,154,.045); transform:rotate(-2deg) translateX(-3%); }
-  .ledger p:nth-child(even) { transform:rotate(-2deg) translateX(-11%); }
-  .ledger p b { font-weight:400; color:rgba(196,48,42,.08); }
-
-  /* The first screen: site-sign blue and yellow, one clear thing to press */
-  .hero { background:radial-gradient(760px 420px at 82% 12%, #2b45e6 0, transparent 66%), #101a55; color:#fff; padding-top:58px; }
-  .hero h1 { color:#fff; font:800 clamp(42px,6.3vw,84px)/.94 var(--text); font-stretch:76%; letter-spacing:-.02em; max-width:9.5em; margin-bottom:22px; }
-  .hero .lead { color:#e4e8ff; font-size:clamp(18px,1.6vw,21px); }
-  .hero .fine { color:#e4e8ff; font-size:15px; } .hero .fine a { color:#fff; font-weight:650; }
-  .hero .ledger { inset:0; } .hero .ledger p { color:rgba(255,255,255,.055); } .hero .ledger p b { color:rgba(255,210,63,.14); }
-  .hero .steps-cap li { color:#dfe4ff; border-top-color:rgba(255,255,255,.4); } .hero .steps-cap li::before { color:var(--duo-b, #ffd23f); }
-  .hero .steps-cap li.on { color:#fff; border-top-color:var(--duo-b, #ffd23f); }
-  .hero .btn.mark { background:var(--duo-b, #ffd23f); border-color:var(--duo-b, #ffd23f); color:#18202c; font-size:20px; font-weight:800; padding:19px 30px; }
-  .hero .btn.mark:hover { background:#ffe07a; border-color:#ffe07a; color:#18202c; }
-  .hero form.add { border:0; padding:22px 22px 18px; box-shadow:0 26px 54px -22px rgba(0,0,0,.65); color:var(--ink); }
-  .hero form.add::before { content:none; } .hero form.add.over { outline:4px dashed var(--duo-b, #ffd23f); outline-offset:4px; }
-  .hero :focus-visible { outline-color:var(--duo-b, #ffd23f); } .hero form.add :focus-visible { outline-color:var(--stamp); }
-  .nav .btn.small { background:var(--duo-b, #ffd23f); border-color:var(--duo-b, #ffd23f); color:#18202c; font-weight:700; }
-  .nav .btn.small:hover { background:#ffe07a; border-color:#ffe07a; color:#18202c; }
-
-  /* Add files: a form box on the invoice */
-  form.add { position:relative; background:var(--paper); border:1.5px solid var(--form); border-radius:3px; padding:20px 20px 16px; transition:background-color .15s, border-color .15s; }
-  form.add::before { content:"Attach your documents"; position:absolute; top:-11px; left:14px; padding:0 8px; background:var(--paper); color:var(--form); font-size:13px; font-weight:600; }
-  form.add.over { background-color:#fffbd6; border-color:var(--stamp); border-style:dashed; }
-  .add-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
-  .add-row p { margin:0; color:var(--ink-2); flex:1 1 200px; font-size:15px; }
-  .add-row p b { color:var(--ink); }
-  .types { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 0; padding:14px 0 0; border:0; border-top:1px dashed var(--form-line); }
-  .types legend { font-size:14px; color:var(--form); font-weight:600; margin-bottom:8px; padding:0; float:left; width:100%; }
-  .types label { margin:0; font:500 14px/1 var(--text); }
-  .types input { position:absolute; opacity:0; width:1px; height:1px; }
-  .types span { display:inline-flex; align-items:center; gap:6px; padding:7px 11px 7px 9px; border:1px solid var(--form-line); border-radius:2px; color:var(--ink); background:var(--paper); cursor:pointer; }
-  .types span::before { content:""; width:12px; height:12px; border:1.5px solid var(--form); border-radius:1px; }
-  .types span:hover { border-color:var(--form); }
-  .types input:checked + span { border-color:var(--form); background:var(--tint); }
-  .types input:checked + span::before { background:var(--form); box-shadow:inset 0 0 0 2px var(--paper); }
-  .types input:focus-visible + span { outline:3px solid var(--stamp); outline-offset:2px; }
-  .add-msg { margin:10px 0 0; font-size:14px; color:var(--stamp); min-height:1.4em; }
-
-  /* The demo: a bill goes in, a checked Excel comes out, on the same desk */
-  .demo { position:relative; }
-  .stage { position:relative; height:470px; perspective:1500px; }
-  .rig { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(var(--rx,14deg)) rotateY(var(--ry,-20deg)); transition:transform .6s cubic-bezier(.2,.7,.2,1); }
-  .layer { position:absolute; border-radius:2px; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.7,.2,1), opacity .6s; }
-  .pdf { left:6%; top:8%; width:56%; height:84%; background:#f3f1ea; color:#3b3b3b; padding:18px; box-shadow:0 24px 46px -18px rgba(24,32,44,.55); transform:translateZ(0); }
-  .pdf .t { height:9px; background:#bfc3c9; border-radius:1px; margin:0 0 9px; }
-  .pdf .t.h { height:13px; width:70%; background:#7e8592; margin-bottom:16px; }
-  .pdf .r { display:grid; grid-template-columns:.5fr 2.4fr .5fr .6fr .8fr; gap:6px; margin:0 0 10px; }
-  .pdf .r i { height:7px; background:#d6d9de; border-radius:1px; }
-  .pdf .stamp { position:absolute; right:16px; bottom:16px; font:700 12px/1.2 var(--text); color:var(--stamp); border:2px solid var(--stamp); padding:4px 6px; transform:rotate(-6deg); opacity:.8; }
-  .beam { position:absolute; left:-4%; right:-4%; height:2px; top:6%; background:var(--form); box-shadow:0 0 14px 4px rgba(42,74,154,.35); opacity:0; }
-  [data-step="1"] .beam { opacity:1; animation:scan 2.6s ease-in-out infinite; }
-  @keyframes scan { 0% { top:6%; } 100% { top:92%; } }
-  .tbl { left:24%; top:20%; width:70%; background:var(--paper); color:var(--ink); padding:14px 14px 12px; border-top:4px solid var(--form);
-         box-shadow:0 28px 54px -18px rgba(24,32,44,.55); opacity:0; transform:translateZ(20px) translate(-30px,30px); }
-  .tbl h3 { font:700 14px/1.2 var(--text); margin:0 0 8px; color:var(--form); }
-  .tbl table { font-size:12px; }
-  .tbl th, .tbl td { padding:5px 6px; }
-  .tbl th { font-size:11px; }
-  .tbl td.n { font-family:var(--mono); font-size:11.5px; }
-  .tbl tr.ln { opacity:0; transform:translateY(6px); transition:opacity .4s, transform .4s, background .4s; }
-  .tbl .flag { position:absolute; right:-18px; bottom:-26px; background:var(--paper); color:var(--stamp); font:700 12px/1.3 var(--text); padding:7px 10px;
-               border:2px solid var(--stamp); border-radius:3px; box-shadow:0 10px 22px -8px rgba(24,32,44,.4);
-               transform:translateZ(30px) rotate(-4deg) scale(.6); opacity:0; transition:transform .5s cubic-bezier(.3,1.6,.5,1), opacity .3s; max-width:150px; }
-  .tbl .tot { font-size:12px; margin:8px 0 0; opacity:0; transition:opacity .4s; }
-  .xls { right:-2%; top:44%; width:46%; background:#fff; color:var(--ink); box-shadow:0 28px 54px -18px rgba(24,32,44,.55); overflow:hidden; opacity:0; transform:translateZ(40px) translate(40px,40px); }
-  .xls .bar { background:var(--check); color:#fff; font:600 12px/1 var(--text); padding:8px 10px; display:flex; align-items:center; gap:8px; }
-  .xls .bar b { width:16px; height:16px; background:#fff; color:var(--check); border-radius:2px; font:700 11px/16px var(--text); text-align:center; }
-  .xls .fx { font:12px/1 var(--mono); padding:6px 10px; border-bottom:1px solid #e3e6eb; color:var(--ink-2); }
-  .xls .cells { display:grid; grid-template-columns:22px repeat(4,1fr); font:11px/1.3 var(--mono); }
-  .xls .cells span { border-right:1px solid #e6e9ee; border-bottom:1px solid #e6e9ee; padding:4px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .xls .cells .hd { background:#f1f3f6; color:var(--ink-2); font-weight:600; }
-  .xls .cells .bad { background:var(--marker); color:var(--ink); }
-  .xls .tabs2 { display:flex; gap:2px; padding:6px 8px; background:#f1f3f6; font:11px var(--text); }
-  .xls .tabs2 span { padding:3px 8px; border-radius:2px; } .xls .tabs2 .on { background:#fff; color:var(--check); font-weight:700; }
-  [data-step="1"] .pdf, [data-step="2"] .pdf, [data-step="3"] .pdf, [data-step="4"] .pdf { opacity:1; }
-  [data-step="2"] .pdf, [data-step="3"] .pdf, [data-step="4"] .pdf { transform:translateZ(-60px) translate(-10px,-6px); opacity:.85; }
-  [data-step="2"] .tbl, [data-step="3"] .tbl, [data-step="4"] .tbl { opacity:1; transform:translateZ(70px); }
-  [data-step="2"] .tbl tr.ln, [data-step="3"] .tbl tr.ln, [data-step="4"] .tbl tr.ln { opacity:1; transform:none; }
-  .tbl tr.ln:nth-child(3) { transition-delay:.15s; } .tbl tr.ln:nth-child(4) { transition-delay:.3s; } .tbl tr.ln:nth-child(5) { transition-delay:.45s; }
-  [data-step="3"] .tbl .tot, [data-step="4"] .tbl .tot { opacity:1; }
-  [data-step="3"] .tbl tr.hl td, [data-step="4"] .tbl tr.hl td { background:var(--marker); }
-  [data-step="3"] .tbl .flag, [data-step="4"] .tbl .flag { opacity:1; transform:translateZ(30px) rotate(-4deg) scale(1); }
-  [data-step="4"] .tbl { transform:translateZ(60px) translate(-16px,-24px); }
-  [data-step="4"] .xls { opacity:1; transform:translateZ(150px); }
-  .steps-cap { list-style:none; display:flex; gap:8px; padding:0; margin:8px 0 0; flex-wrap:wrap; counter-reset:c; }
-  .steps-cap li { counter-increment:c; flex:1 1 0; min-width:120px; font-size:14px; color:var(--ink-2); border-top:1px solid var(--form-line); padding-top:9px; cursor:pointer; transition:color .3s, border-color .3s; }
-  .steps-cap li::before { content:counter(c) ". "; font-family:var(--mono); color:var(--form); }
-  .steps-cap li.on { color:var(--ink); border-top:3px solid var(--form); padding-top:7px; font-weight:600; }
-  .play { position:absolute; right:0; top:0; z-index:5; background:var(--paper); color:var(--form); border:1px solid var(--form-line); border-radius:3px; padding:6px 12px; font:500 13px var(--text); cursor:pointer; }
-  .play:hover { border-color:var(--form); }
-
-  /* Tables: printed form columns */
-  table { border-collapse:collapse; width:100%; font-size:15px; }
-  th, td { padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--form-line); }
-  th { font-weight:600; color:var(--form); font-size:13.5px; background:var(--tint); border-bottom:1.5px solid var(--form); }
-  td.n, th.n { text-align:right; white-space:nowrap; }
-  td.n { font-family:var(--mono); font-size:14px; }
-  .ok { color:var(--check); font-weight:700; } .bad { color:var(--stamp); font-weight:700; }
-
-  /* Sections are pages of the invoice, torn apart along a perforated line */
-  section { position:relative; padding:76px 0 84px; background:transparent; }
-  section::before { content:""; position:absolute; top:0; left:var(--edge); right:var(--edge); height:2px; background:var(--perf); }
-  section::after { content:"\2702"; position:absolute; top:-12px; left:calc(var(--edge) + 18px); padding:0 6px; background:var(--paper); color:var(--form); font-size:17px; line-height:1; }
-  .wallpaper { position:absolute; inset:0; overflow:hidden; pointer-events:none; user-select:none; }
-  .wallpaper span { position:absolute; font:800 clamp(56px,9vw,140px)/1 var(--text); font-stretch:70%; color:rgba(42,74,154,.05); white-space:nowrap; transform:rotate(-8deg); }
-  h2 { font:750 clamp(28px,3.3vw,42px)/1.08 var(--text); font-stretch:88%; letter-spacing:-.012em; margin:0 0 14px; max-width:22em; text-wrap:balance; }
-  .intro { color:var(--ink-2); max-width:42em; margin:0 0 36px; font-size:17.5px; }
-
-  /* Features: line items, priced */
-  .jobs { display:grid; grid-template-columns:1fr; gap:0; border:1.5px solid var(--form); border-radius:3px; overflow:hidden; }
-  .job { position:relative; }
-  .job + .job { border-top:1.5px solid var(--form); }
-  .job h3 { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0; padding:10px 16px; background:var(--tint); color:var(--form); font:700 17px/1.2 var(--text); border-bottom:1px solid var(--form-line); }
-  .job h3::after { content:"Amount"; font:600 13px var(--text); color:var(--form); }
-  .iso { display:none; }
-  .job ul { list-style:none; margin:0; padding:0; }
-  .job li { display:grid; grid-template-columns:minmax(12em,1fr) 2fr 7.5em; column-gap:20px; padding:11px 16px; border-bottom:1px solid var(--form-line); align-items:baseline; }
-  .job li:nth-child(even) { background:var(--form-faint); }
-  .job li:last-child { border-bottom:0; }
-  .job li b { grid-column:1; grid-row:1; font-size:16px; font-weight:650; }
-  .job li .new { grid-column:1; grid-row:2; justify-self:start; margin:4px 0 0; }
-  .job li span:last-child { grid-column:2; grid-row:1 / span 2; color:var(--ink-2); font-size:15px; }
-  .job li::after { content:"Included"; grid-column:3; grid-row:1; text-align:right; font:500 13.5px var(--mono); color:var(--check); }
-  .new { display:inline-block; color:var(--stamp); border:1.5px solid var(--stamp); border-radius:2px; font-size:11.5px; font-weight:700; padding:0 6px; line-height:1.55; transform:rotate(-2deg); }
-  .jobs-total { display:flex; justify-content:flex-end; gap:28px; align-items:baseline; margin:0; padding:12px 16px; border-top:3px double var(--form); background:var(--paper); }
-  .jobs-total span { color:var(--ink-2); font-size:15px; }
-  .jobs-total b { font:600 18px var(--mono); color:var(--ink); min-width:7em; text-align:right; }
-
-  /* Try it */
-  .try-tabs { display:flex; gap:4px; margin:0 0 -1.5px 0; position:relative; z-index:2; }
-  .try-tabs button { font:600 16px/1 var(--text); padding:12px 18px 11px; background:var(--paper-2); color:var(--ink-2); border:1.5px solid var(--form-line); border-bottom:0; border-radius:4px 4px 0 0; cursor:pointer; }
-  .try-tabs button:hover { color:var(--form); }
-  .try-tabs button[aria-selected="true"] { background:var(--paper); color:var(--form); border-color:var(--form); box-shadow:inset 0 3px 0 var(--form); }
-  .tablewrap { overflow-x:auto; border:1.5px solid var(--form); border-radius:3px; background:var(--paper); }
-  .sheet td, .sheet th { vertical-align:middle; }
-  .sheet tr[data-row], .sheet .totrow { transition:background-color .25s; }
-  .sheet .totrow td { border-top:3px double var(--form); border-bottom:0; }
-  .sheet input { width:7.6em; padding:6px 8px; text-align:right; font:14.5px var(--mono); background:var(--paper); border:0; border-bottom:1.5px solid var(--form-line); border-radius:0; }
-  .sheet input:focus { outline:none; border-bottom-color:var(--form); background:var(--tint); box-shadow:none; }
-  .sheet .chk { min-width:13em; font-size:14.5px; }
-  .sheet tr.wrong td { background:#fffbd6; }
-  .sheet tr.wrong input[data-f="a"], .sheet .totrow.wrong input { border-bottom-color:var(--stamp); color:var(--stamp); }
-  .chk .yes { color:var(--check); font-weight:700; }
-  .chk .no { color:var(--stamp); font-weight:700; }
-  .chk .no button { margin-left:8px; font:600 13.5px var(--text); color:var(--form); background:none; border:0; border-bottom:1px solid currentColor; padding:0; cursor:pointer; }
-  .verdict { font:600 20px/1.4 var(--text); margin:20px 0 14px; max-width:40em; min-height:2.8em; }
-  .verdict b { color:var(--stamp); }
-  .verdict.allgood b { color:var(--check); }
-  .rev-switch { display:inline-flex; margin:0 0 16px; border:1.5px solid var(--form); border-radius:3px; overflow:hidden; background:var(--paper); }
-  .rev-switch button { font:600 14.5px var(--text); padding:9px 16px; background:transparent; border:0; color:var(--ink-2); cursor:pointer; }
-  .rev-switch button + button { border-left:1px solid var(--form-line); }
-  .rev-switch button[aria-pressed="true"] { background:var(--form); color:#fff; }
-  .tag { display:inline-block; font:700 12px var(--text); padding:1px 7px; border:1.5px solid currentColor; border-radius:2px; }
-  .tag.add { color:var(--check); } .tag.rem { color:var(--stamp); } .tag.chg { color:var(--form); } .tag.same { color:var(--ink-2); border-color:var(--form-line); }
-  .sheet tr.rem td:not(:last-child) { text-decoration:line-through; text-decoration-color:var(--stamp); color:var(--ink-2); }
-  .sheet tr.add td { background:rgba(31,122,77,.07); }
-  .sheet tr.chg td { background:var(--form-faint); }
-  .was { color:var(--ink-2); font-size:12.5px; display:block; }
-
-  /* Agent section: a carbon copy in blue */
-  .split { display:grid; grid-template-columns:1fr 1fr; gap:44px; align-items:start; }
-  pre { background:#1c2740; color:#e6ecf8; border-radius:3px; padding:18px 20px; overflow-x:auto; font:13.5px/1.65 var(--mono); margin:0; }
-  pre .c { color:#93a3c6; }
-  section.dark pre { background:var(--tint); color:var(--form-2); border:1.5px solid var(--form); }
-  section.dark pre .c { color:#6b7fae; }
-
-  /* Comparison */
-  .vs th:nth-child(2), .vs td:nth-child(2) { background:rgba(31,122,77,.06); }
-  .vs th:nth-child(2) { background:var(--form); color:#fff; }
-  .vs td:first-child { font-weight:600; }
-  .vs td:last-child { color:var(--ink-2); }
-  .vs tr:last-child td { border-bottom:0; }
-
-  /* Benchmark: three boxed totals */
-  .figures { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border:1.5px solid var(--form); border-radius:3px; }
-  .figures div { padding:20px 22px; }
-  .figures div + div { border-left:1px solid var(--form-line); }
-  .figures strong { display:block; font:600 clamp(54px,6.4vw,82px)/1 var(--mono); color:var(--form); letter-spacing:-.03em; margin-bottom:10px; }
-  .figures span { color:var(--ink-2); font-size:15px; }
-
-  /* Pricing: the totals box, with a stamp */
-  .price { position:relative; display:grid; grid-template-columns:1.1fr 1fr; border:2px solid var(--form); border-radius:3px; background:var(--paper); }
-  .price > div { padding:32px; }
-  .price > div + div { border-left:1.5px solid var(--form); background:var(--paper-2); }
-  .big { font:600 clamp(60px,6.8vw,88px)/1 var(--mono); letter-spacing:-.04em; color:var(--ink); }
-  .big small { display:block; margin-top:8px; font:500 16px var(--text); color:var(--ink-2); letter-spacing:0; }
-  .free { list-style:none; padding:0; margin:24px 0 0; }
-  .free li { display:flex; gap:10px; padding:9px 0; border-top:1px dashed var(--form-line); font-size:15.5px; }
-  .free li::before { content:"\2713"; color:var(--check); font-weight:700; }
-  .paid-stamp { position:absolute; top:-22px; right:34px; margin:0; padding:8px 16px 7px; transform:rotate(-7deg); color:var(--stamp); background:rgba(253,253,251,.75);
-                border:3px solid var(--stamp); border-radius:6px; box-shadow:inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--stamp);
-                font:800 22px/1 var(--text); font-stretch:75%; letter-spacing:.02em; pointer-events:none; mix-blend-mode:multiply; opacity:.92; }
-  label { display:block; font-weight:600; font-size:15px; margin:0 0 6px; color:var(--form); }
-  input { width:100%; padding:11px 13px; border-radius:2px; border:1.5px solid var(--form-line); background:var(--paper); color:var(--ink); font:16px var(--text); }
-  input[type="number"], input[type="password"] { font-family:var(--mono); }
-  input:focus { outline:none; border-color:var(--form); box-shadow:0 0 0 3px rgba(42,74,154,.2); }
-  .calc { margin:12px 0 18px; padding:12px 0 0; min-height:3.6em; border-top:3px double var(--form); font-size:15px; color:var(--ink-2); }
-  .calc::before { content:"Amount due"; display:block; font-weight:600; color:var(--form); font-size:13.5px; margin-bottom:2px; }
-  .calc b { font:600 26px var(--mono); color:var(--ink); }
-  .rangewrap { margin:12px 0 4px; }
-  #buy-range { -webkit-appearance:none; appearance:none; width:100%; height:6px; padding:0; border:0; border-radius:3px; background:linear-gradient(90deg, var(--form) var(--fill,0%), var(--form-line) var(--fill,0%)); box-shadow:none; }
-  #buy-range::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; background:var(--paper); border:3px solid var(--form); border-radius:50%; cursor:grab; }
-  #buy-range::-moz-range-thumb { width:18px; height:18px; background:var(--paper); border:3px solid var(--form); border-radius:50%; cursor:grab; }
-  #buy-range:focus-visible { outline:3px solid var(--stamp); outline-offset:6px; }
-  .rangewrap .marks { display:flex; justify-content:space-between; font:12px var(--mono); color:var(--ink-2); margin-top:6px; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; }
-  .row > * { flex:1 1 200px; }
-  .row > .btn { flex:0 0 auto; }
-  .msg { margin-top:10px; font-size:15px; min-height:1.5em; }
-  .msg.err { color:var(--stamp); } .msg.ok { color:var(--check); }
-
-  /* Start */
-  ol.steps { counter-reset:s; list-style:none; padding:0; margin:0 0 40px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
-  ol.steps li { counter-increment:s; border-top:1.5px solid var(--form); padding-top:12px; color:var(--ink-2); font-size:16px; }
-  ol.steps li::before { content:"Step " counter(s); display:block; margin-bottom:6px; font:600 13.5px var(--mono); color:var(--form); }
-  ol.steps b { color:var(--ink); }
-  .paywith { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-  .paywith .btn { padding:13px 14px; font-size:15px; line-height:1.2; text-align:left; }
-  .pay-pp { background:#ffc439; border-color:#e7ad14; color:#11203f; }
-  .pay-pp:hover { background:#f2b524; border-color:#d89c06; color:#11203f; }
-  .pay-card { background:var(--ink); border-color:var(--ink); }
-  .pay-card:hover { background:#2c3748; border-color:#2c3748; }
-  .pp-mark { display:inline-grid; place-items:center; width:24px; height:24px; flex:none; border-radius:50%; background:#11203f; color:#ffc439; font:italic 800 15px/1 var(--text); }
-  .card-mark { width:28px; height:20px; flex:none; border-radius:3px; background:linear-gradient(#fff0 0 30%, #fff 30% 44%, #fff0 44%), linear-gradient(90deg, #f2c94c 0 9px, #fff0 9px); background-color:#5b6b86; background-position:0 0, 4px 12px; background-size:100% 100%, 9px 5px; background-repeat:no-repeat; }
-  .payfine { margin:10px 0 0; font-size:14px; color:var(--ink-2); }
-  .google-box .or { display:flex; align-items:center; gap:12px; margin:16px 0 12px; color:var(--ink-2); font-size:14px; }
-  .google-box .or::before, .google-box .or::after { content:""; flex:1; border-top:1.5px dashed var(--form-line); }
-  #google-btn { min-height:44px; }
-  @media (max-width:560px) { .paywith { grid-template-columns:1fr; } }
-
-  .draw { display:block; width:100%; height:auto; max-width:220px; }
-  .draw svg, svg.draw { overflow:visible; }
-  .draw .ln, svg .ln { fill:none; stroke:var(--form); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .draw .pf { fill:var(--paper, #fff); }
-  .draw .thin { stroke-width:1.4; opacity:.75; }
-  .draw .dash { stroke-dasharray:4 4; }
-  .draw .tint { fill:var(--tint); }
-  .draw .rd { fill:none; stroke:var(--stamp); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
-  .draw .ok { fill:none; stroke:var(--check); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
-  .draw .okf { fill:var(--check); }
-  .draw .hl { stroke:#fff27a; stroke-width:7; stroke-linecap:round; opacity:.65; }
-  .draw .lbl { font:600 9.5px var(--text, system-ui); fill:var(--ink-2, #4a5466); }
-  .draw .lbl.wt { fill:#fff; }
-  .draw .rdt { fill:var(--stamp); }
-  .draw .mono { font:500 11px var(--mono, monospace); fill:var(--ink, #18202c); }
-  .draw .rdbox { fill:none; stroke:var(--stamp); stroke-width:2; }
-  .draw .stamp { font:800 10px var(--text, system-ui); letter-spacing:.12em; fill:var(--stamp); }
-  .draw .chip { fill:var(--paper, #fff); stroke:var(--form); stroke-width:1.6; }
-  .draw .chip.on { fill:var(--form); }
-  .draw .goldf { fill:#e3b341; }
-  .draw .ppf { fill:#ffc439; }
-  .draw .pp { font:italic 800 24px var(--text, system-ui); fill:#11203f; }
-
-  /* How it works: one bold two-colour band, pictures first */
-  .duo { background:var(--duo-a, #1f33c9); color:var(--duo-b, #ffd23f); padding:84px 0 92px; border:0; }
-  .duo h2 { color:var(--duo-b); font-size:clamp(40px, 6vw, 76px); font-stretch:78%; line-height:.95; letter-spacing:-.02em; margin:0 0 44px; }
-  .duo h3.duosub { color:var(--duo-b); font-size:clamp(24px, 3vw, 34px); font-stretch:82%; margin:72px 0 22px; }
-  .duosteps { list-style:none; counter-reset:duo; display:grid; grid-template-columns:repeat(4, 1fr); gap:28px; padding:0; margin:0; }
-  .duosteps li { counter-increment:duo; position:relative; padding-top:6px; }
-  .duosteps li::before { content:counter(duo); display:block; font:800 88px/.8 var(--text); font-stretch:70%; color:var(--duo-b); margin-bottom:10px; }
-  .duosteps li:not(:last-child)::after { content:""; position:absolute; top:38px; left:62px; right:-22px; border-top:3px dashed var(--duo-b); opacity:.55; }
-  .duotools { display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; }
-  .duotools.two { grid-template-columns:repeat(2, 1fr); max-width:780px; }
-  .duotools .duocard { border:2px solid var(--duo-b); border-radius:18px; padding:18px 18px 20px; }
-  .duocard { margin:0; height:100%; }
-  .duocard .draw { max-width:none; margin:0 0 14px; }
-  .duocard figcaption { font-size:16px; line-height:1.4; color:var(--duo-b); }
-  .duocard figcaption b { display:block; font-size:24px; font-stretch:84%; line-height:1.1; margin-bottom:4px; }
-  /* The drawings in two colours */
-  .duo .draw .ln, .duo .draw .chip { stroke:var(--duo-b); }
-  .duo .draw .ln { stroke-width:2.4; }
-  .duo .draw .pf, .duo .draw .chip { fill:var(--duo-a); }
-  .duo .draw .tint { fill:var(--duo-b); opacity:.28; }
-  .duo .draw .rd, .duo .draw .ok, .duo .draw .rdbox { stroke:var(--duo-b); stroke-width:3.2; }
-  .duo .draw .okf, .duo .draw .goldf, .duo .draw .ppf, .duo .draw .chip.on { fill:var(--duo-b); }
-  .duo .draw .hl { stroke:var(--duo-b); opacity:.45; }
-  .duo .draw .lbl, .duo .draw .rdt, .duo .draw .mono, .duo .draw .stamp { fill:var(--duo-b); }
-  .duo .draw .lbl.wt, .duo .draw .pp { fill:var(--duo-a); }
-  .duo :focus-visible { outline-color:var(--duo-b); }
-  @media (max-width:900px) { .duosteps, .duotools { grid-template-columns:repeat(2, 1fr); } .duosteps li::after { display:none; } }
-  @media (max-width:520px) { .duosteps, .duotools, .duotools.two { grid-template-columns:1fr; } .duo { padding:60px 0 68px; } }
-  .keybox { display:none; margin-top:16px; background:#fffbd6; border:1.5px dashed var(--stamp); border-radius:3px; padding:16px; }
-  .keybox code { word-break:break-all; font:14px var(--mono); }
-  .tabs { display:flex; gap:4px; }
-  .tabs button { background:var(--paper-2); border:1.5px solid var(--form-line); border-bottom:0; border-radius:4px 4px 0 0; padding:8px 15px; font:600 14.5px var(--text); color:var(--ink-2); cursor:pointer; }
-  .tabs button[aria-selected="true"] { background:#1c2740; border-color:#1c2740; color:#e6ecf8; }
-  .tabs ~ pre { border-top-left-radius:0; }
-
-  /* Questions: the small print, kept readable */
-  details { border-top:1px dashed var(--form-line); padding:15px 0; }
-  details:last-of-type { border-bottom:1.5px solid var(--form); }
-  summary { cursor:pointer; font:650 18px/1.35 var(--text); }
-  summary::marker { color:var(--form); }
-  details p { color:var(--ink-2); margin:8px 0 0; max-width:46em; font-size:16px; }
-
-  /* Footer: the bottom of the invoice, with a torn edge */
-  footer { position:relative; padding:34px 0 64px; color:var(--ink-2); font-size:15px; border-top:3px double var(--form); }
-  footer::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:14px;
-                  background:linear-gradient(135deg, var(--desk) 25%, transparent 25%) 0 0/16px 14px repeat-x, linear-gradient(225deg, var(--desk) 25%, transparent 25%) 0 0/16px 14px repeat-x; }
-  footer .thanks { margin:0 0 14px; font:750 26px/1.1 var(--text); font-stretch:80%; color:var(--form); }
-  footer .wrap { display:flex; gap:12px 24px; flex-wrap:wrap; justify-content:space-between; }
-  footer .wrap > .thanks { flex-basis:100%; }
-
-  @media (prefers-reduced-motion:reduce) {
-    .rig, .layer, .tbl tr.ln, .tbl .flag, .ledger, .sheet tr[data-row] { transition:none !important; }
-    .ledger { transform:none; }
-    [data-step="1"] .beam { animation:none; }
-    html { scroll-behavior:auto; }
-  }
-  @media (max-width:980px) {
-    .hero > .wrap:not(.inv-head), .split, .price { grid-template-columns:minmax(0, 1fr); }
-    .price > div + div { border-left:0; border-top:1.5px solid var(--form); }
-    .stage { height:420px; }
-    .nav nav { display:none; }
-    .nav .btn { margin-left:auto; }
-    .inv-head { grid-template-columns:1fr; }
-    .inv-meta { min-width:0; }
-    ol.steps { grid-template-columns:1fr; }
-    .job li { grid-template-columns:1fr 7em; }
-    .job li span:last-child { grid-column:1 / -1; grid-row:3; }
-    .job li::after { grid-column:2; }
-  }
-  @media (max-width:620px) {
-    :root { --edge:14px; }
-    .paper { margin-top:12px; background-image:repeating-linear-gradient(180deg, var(--form-line) 0 6px, transparent 6px 11px), repeating-linear-gradient(180deg, var(--form-line) 0 6px, transparent 6px 11px);
-             background-size:1px 100%, 1px 100%; background-position:left var(--edge) top 0, right var(--edge) top 0; }
-    .paper > * { padding-left:6px; padding-right:6px; }
-    .wrap { padding:0 16px; }
-    section { padding:56px 0 60px; }
-    .stage { height:360px; }
-    .steps-cap li { min-width:45%; }
-    .figures { grid-template-columns:1fr; }
-    .figures div + div { border-left:0; border-top:1px solid var(--form-line); }
-    .price > div { padding:22px; }
-    .paid-stamp { right:14px; font-size:18px; }
-    .sheet input { width:5.6em; font-size:14px; }
-    .sheet .chk { min-width:9em; }
-    .try-tabs button { font-size:15px; padding:11px 12px 10px; }
-    .verdict { font-size:18px; }
-    .ledger p { font-size:30px; }
-    .job li { grid-template-columns:1fr auto; padding:10px 12px; }
-  }
-  /* Two colours: cobalt and sunflower. Red stays for errors only. */
-  :root { --duo-a:#1f33c9; --duo-a2:#16259a; --duo-b:#ffd23f;
-          --form:#1f33c9; --form-2:#16259a; --form-line:#b7bff0; --form-faint:rgba(31,51,201,.07);
-          --tint:#e8ebfc; --marker:#ffd23f; --marker-soft:#fff1b8; }
-
-  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  /* Skip link and the mobile menu */
-  .skip { position:absolute; left:12px; top:-60px; z-index:50; background:var(--ink); color:#fff; padding:10px 14px; border-radius:3px; font-weight:600; text-decoration:none; transition:top .15s; }
-  .skip:focus { top:10px; color:#fff; }
-  .menu-btn { display:none; margin-left:auto; align-items:center; gap:8px; padding:9px 12px; background:var(--paper); color:var(--form); border:1.5px solid var(--form); border-radius:3px; font:600 15px var(--text); cursor:pointer; }
-  .menu-btn i { width:18px; height:2px; background:currentColor; box-shadow:0 -6px 0 currentColor, 0 6px 0 currentColor; }
-  .nav .mnav { display:none; }
-  @media (max-width:980px) {
-    .menu-btn { display:inline-flex; }
-    .nav .btn.small { margin-left:0; }
-    .nav .mnav.open { display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; padding:10px 28px 16px; border-top:1px solid var(--form-line); background:var(--paper); }
-    .mnav a { padding:10px 0; color:var(--ink); text-decoration:none; font-weight:600; border-bottom:1px dashed var(--form-line); }
-  }
-  @media (max-width:520px) { .nav .btn.small { display:none; } .nav .mnav.open { grid-template-columns:1fr; } }
-
-  /* Playground: a real sample read live, no key */
-  .eyebrow { display:inline-block; margin:0 0 14px; padding:5px 11px; background:var(--marker); color:var(--ink); font:700 13.5px/1.2 var(--text); letter-spacing:.02em; border-radius:2px; transform:rotate(-1deg); }
-  .pg-picks { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:0 0 22px; }
-  .pg-picks button { text-align:left; padding:14px 16px 15px; background:var(--paper); border:1.5px solid var(--form-line); border-radius:3px; cursor:pointer; font:15px/1.4 var(--text); color:var(--ink-2); transition:border-color .15s, background .15s, transform .15s; }
-  .pg-picks button b { display:block; margin-bottom:3px; color:var(--ink); font-size:17px; }
-  .pg-picks button:hover { border-color:var(--form); transform:translateY(-1px); }
-  .pg-picks button[aria-checked="true"] { border-color:var(--form); background:var(--tint); box-shadow:inset 0 4px 0 var(--form); }
-  .pg-picks button[aria-checked="true"] b::after { content:" \2713"; color:var(--form); }
-  .pg-grid { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.25fr); gap:26px; align-items:start; }
-  .pg-doc { margin:0; position:sticky; top:84px; }
-  .pg-doc .sheetimg { display:block; width:100%; aspect-ratio:595/400; object-fit:cover; object-position:top; background:#fff; border:1.5px solid var(--form); border-radius:3px; box-shadow:0 18px 36px -22px rgba(24,32,44,.6); }
-  .pg-doc figcaption { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:14px; color:var(--ink-2); }
-  .pg-bar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 16px; }
-  .pg-bar .status { font-size:15px; color:var(--ink-2); }
-  .pg-sum { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:center; padding:14px 16px; margin:0 0 14px; border:1.5px solid var(--form); border-radius:3px; background:var(--paper); }
-  .pg-sum[hidden] { display:none; }
-  .meter { position:relative; width:84px; height:84px; border-radius:50%; background:conic-gradient(var(--check) calc(var(--v,0) * 1%), var(--form-line) 0); display:grid; place-items:center; grid-row:span 2; }
-  .meter::before { content:""; position:absolute; inset:9px; border-radius:50%; background:var(--paper); }
-  .meter b { position:relative; font:600 20px var(--mono); color:var(--ink); }
-  .meter span { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:11.5px; color:var(--ink-2); white-space:nowrap; }
-  .badges { display:flex; flex-wrap:wrap; gap:8px; }
-  .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font:600 13.5px var(--text); border:1.5px solid var(--form-line); background:var(--paper-2); color:var(--ink); }
-  .badge.good { border-color:var(--check); color:var(--check); background:rgba(31,122,77,.07); }
-  .badge.warn { border-color:var(--stamp); color:var(--stamp); background:#fff4f2; }
-  .badge.mark { border-color:#e3b341; background:var(--marker-soft, #fff1b8); }
-  .hdr { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--ink-2); }
-  .hdr b { color:var(--ink); font-weight:600; }
-  .pg-views { display:flex; gap:4px; margin:0 0 -1.5px; position:relative; z-index:2; }
-  .pg-views button { font:600 14.5px/1 var(--text); padding:10px 15px 9px; background:var(--paper-2); color:var(--ink-2); border:1.5px solid var(--form-line); border-bottom:0; border-radius:4px 4px 0 0; cursor:pointer; }
-  .pg-views button[aria-selected="true"] { background:var(--paper); color:var(--form); border-color:var(--form); box-shadow:inset 0 3px 0 var(--form); }
-  .pg-out pre { max-height:420px; border-top-left-radius:0; }
-  .pg-table td.n { white-space:nowrap; }
-  .pg-table tr.wrong td { background:var(--marker-soft, #fff1b8); }
-  .pg-table tr.wrong td.n:last-of-type { color:var(--stamp); font-weight:700; }
-  .pg-table .why { display:block; font:600 12.5px var(--text); color:var(--stamp); }
-  .pg-table .okc { color:var(--check); font-weight:700; }
-  .pg-empty { padding:40px 20px; text-align:center; color:var(--ink-2); border:1.5px dashed var(--form-line); border-radius:3px; background:var(--paper); }
-  .pg-actions { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 0; }
-  .skeleton { height:14px; margin:10px 0; border-radius:2px; background:linear-gradient(90deg, var(--paper-2), var(--tint), var(--paper-2)); background-size:200% 100%; animation:shimmer 1.1s linear infinite; }
-  @keyframes shimmer { to { background-position:-200% 0; } }
-  @media (prefers-reduced-motion:reduce) { .skeleton { animation:none; } .pg-picks button { transition:none; } }
-  @media (max-width:980px) { .pg-grid { grid-template-columns:1fr; } .pg-doc { position:static; max-width:520px; } }
-  @media (max-width:620px) { .pg-picks { grid-template-columns:1fr; } .pg-sum { grid-template-columns:1fr; } .meter { grid-row:auto; } }
-
-  /* Cost estimate under the price */
-  .estimate { margin:18px 0 0; padding:14px 0 0; border-top:1px dashed var(--form-line); }
-  .estimate legend { padding:0; font:600 13.5px var(--text); color:var(--form); margin-bottom:8px; }
-  .estimate .row > div { flex:1 1 120px; }
-  .estimate p { margin:8px 0 0; font-size:15px; color:var(--ink-2); }
-  .estimate p b { color:var(--ink); font-family:var(--mono); }
-  .estimate .linkbtn { margin-top:6px; background:none; border:0; padding:0; color:var(--form); font:600 14.5px var(--text); border-bottom:1px solid currentColor; cursor:pointer; }
-
-  /* A payment problem, said plainly */
-  .payproblem { margin-top:12px; padding:14px 16px; border:1.5px solid var(--stamp); border-left-width:5px; border-radius:3px; background:#fff8f6; color:var(--ink); font-size:15px; }
-  .payproblem b { display:block; color:var(--stamp); margin-bottom:4px; }
-  .payproblem .btn { margin-top:10px; }
-  .tabs { flex-wrap:wrap; }
-</style>
+{PART:fonts}
+<script src="{ASSET:tools.js}" defer></script>
+<script src="{ASSET:menu.js}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="logo" href="/"><b></b>StructuraMCP</a>
-    <nav aria-label="Sections">
-      <a href="#how">How it works</a><a href="#playground">Try a sample</a><a href="#features">Features</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Developers</a><a href="#faq">Questions</a>
-    </nav>
-    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav"><i aria-hidden="true"></i>Menu</button>
-    <a class="btn small" href="/app">Read a file free</a>
-  </div>
-  <nav class="mnav" id="mnav" aria-label="Sections (menu)">
-    <a href="#how">How it works</a><a href="#playground">Try a sample</a><a href="#features">Features</a><a href="#try">Check the sums</a><a href="#compare">Compared</a><a href="#pricing">Pricing</a><a href="#start">Developers</a><a href="#faq">Questions</a><a href="/app">Open the app</a><a href="/trust">Your files</a>
-  </nav>
-</header>
+{PART:nav}
+<main id="main" tabindex="-1">
 
-<main class="paper" id="main" tabindex="-1">
-<div class="hero">
-  <div class="ledger" aria-hidden="true">
-    <p>Item &nbsp;Description &nbsp;Qty &nbsp;Rate &nbsp;Amount</p>
-    <p>A1.1 Excavation 420 &times; 3.250 = 1,365.000</p>
-    <p>A1.2 Blinding 180 &times; 4.800 = 864.000</p>
-    <p>A1.3 Footings 64 &times; 58.500 = <b>3,744.000</b></p>
-    <p>B2.1 Blockwork 1,240 &times; 2.150 = 2,666.000</p>
-    <p>Carried to summary &nbsp;quantity &times; rate = amount</p>
-  </div>
-  <div class="wrap">
-    <div>
-      <h1>Find the mistake in the bill before it costs you.</h1>
-      <p class="lead">Drop in a Bill of Quantities, a supplier quote or an invoice. Every line comes back in Excel, with each quantity &times; rate and each total checked. Compare quotes and revisions side by side.</p>
-
-      <form class="add" id="add" aria-label="Add files to read">
-        <div class="add-row">
-          <button class="btn mark" type="button" id="add-btn">Read my file free</button>
-          <p>or <b>drop it here</b>. No sign-up for three files a day, up to 3 pages each. PDF, Excel, Word or CSV. Scans and photos need a free key.</p>
-          <input id="add-files" type="file" accept="application/pdf,.pdf,image/*,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple hidden>
-        </div>
-        <fieldset class="types">
-          <legend>What are they?</legend>
-          <label><input type="radio" name="doctype" value="boq" checked><span>Bill of Quantities</span></label>
-          <label><input type="radio" name="doctype" value="quote"><span>Supplier quote</span></label>
-          <label><input type="radio" name="doctype" value="invoice"><span>Invoice</span></label>
-          <label><input type="radio" name="doctype" value="spec_sheet"><span>Spec sheet</span></label>
-          <label><input type="radio" name="doctype" value="takeoff"><span>Drawing</span></label>
-          <label><input type="radio" name="doctype" value="markups"><span>Markups</span></label>
-        </fieldset>
-        <p class="add-msg" id="add-msg" role="status"></p>
-      </form>
-      <p class="fine">{FREE_TRIAL_PAGES} free pages with a free key, then ${PRICE_PER_PAGE} a page. No subscription. Checks, comparisons and Excel downloads are free. <a href="#playground">No file to hand? Read a sample.</a></p>
-    </div>
-
-    <figure class="demo" aria-label="Short demo: a scanned bill is read, every sum is checked, and an Excel workbook comes out" style="margin:0">
-      <button class="play" id="play" type="button" aria-pressed="false">Pause demo</button>
-      <div class="stage" id="stage" data-step="1">
-        <div class="rig" id="rig">
-          <div class="layer pdf" aria-hidden="true">
-            <div class="t h"></div>
-            <div class="r"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i style="width:70%"></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i style="width:60%"></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i style="width:80%"></i><i></i><i></i><i></i></div>
-            <div class="r"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="t" style="width:40%;margin-top:18px"></div>
-            <div class="t" style="width:55%"></div>
-            <div class="stamp">Scanned copy</div>
-            <div class="beam"></div>
-          </div>
-          <div class="layer tbl">
-            <h3>Section A: Substructure</h3>
-            <table>
-              <tr><th>Item</th><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr>
-              <tr class="ln"><td>A1.1</td><td>Excavation, m&sup3;</td><td class="n">420</td><td class="n">3.250</td><td class="n">1,365.000</td></tr>
-              <tr class="ln"><td>A1.2</td><td>Blinding 75 mm, m&sup2;</td><td class="n">180</td><td class="n">4.800</td><td class="n">864.000</td></tr>
-              <tr class="ln hl"><td>A1.3</td><td>RC C35 footings, m&sup3;</td><td class="n">64</td><td class="n">58.500</td><td class="n">3,474.000</td></tr>
-              <tr class="ln"><td></td><td><b>Stated total</b></td><td></td><td></td><td class="n"><b>5,703.000</b></td></tr>
-            </table>
-            <p class="tot"><span class="ok">Total matches the lines.</span> <span class="bad">1 line to check.</span></p>
-            <div class="flag">64 &times; 58.500 is 3,744.000</div>
-          </div>
-          <div class="layer xls" aria-hidden="true">
-            <div class="bar"><b>X</b>section-a.xlsx</div>
-            <div class="fx">E4 =C4*D4</div>
-            <div class="cells">
-              <span class="hd"></span><span class="hd">A</span><span class="hd">C</span><span class="hd">D</span><span class="hd">E</span>
-              <span class="hd">2</span><span>A1.1</span><span>420</span><span>3.250</span><span>1,365.000</span>
-              <span class="hd">3</span><span>A1.2</span><span>180</span><span>4.800</span><span>864.000</span>
-              <span class="hd">4</span><span class="bad">A1.3</span><span class="bad">64</span><span class="bad">58.500</span><span class="bad">3,744.000</span>
-              <span class="hd">5</span><span>Total</span><span></span><span></span><span>5,973.000</span>
-            </div>
-            <div class="tabs2"><span>Summary</span><span class="on">Section A</span></div>
-          </div>
-        </div>
+<div class="hero pad"><div class="wrap">
+  <div>
+    <h1>Find the mistake in the bill before it costs you.</h1>
+    <p class="lead">Drop in a Bill of Quantities, a quote or an invoice. Every line comes back in Excel, with every sum checked.</p>
+    <form class="drop" id="add" aria-label="Add files to read">
+      <div class="row1">
+        <button class="btn big" type="button" id="add-btn">Read my file free</button>
+        <p><span class="wide-only">or drop it here.<br></span>No sign-up for three files a day.</p>
+        <input id="add-files" type="file" accept="application/pdf,.pdf,image/*,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple hidden>
       </div>
-      <ol class="steps-cap" id="caps">
-        <li class="on">Add a bill, even a scan</li>
-        <li>Every line read</li>
-        <li>Every sum checked</li>
-        <li>Excel with live formulas</li>
-      </ol>
+      <fieldset class="types">
+        <legend>What is it?</legend>
+        <label><input type="radio" name="doctype" value="boq" checked><span>Bill of Quantities</span></label>
+        <label><input type="radio" name="doctype" value="quote"><span>Quote</span></label>
+        <label><input type="radio" name="doctype" value="invoice"><span>Invoice</span></label>
+        <label><input type="radio" name="doctype" value="spec_sheet"><span>Spec sheet</span></label>
+        <label><input type="radio" name="doctype" value="takeoff"><span>Drawing</span></label>
+        <label><input type="radio" name="doctype" value="markups"><span>Markups</span></label>
+      </fieldset>
+      <p class="add-msg" id="add-msg" role="status"></p>
+    </form>
+    <p class="fine">PDF, Excel, Word or CSV, up to 3 pages each. Scans, photos and longer files need a free key.</p>
+  </div>
+  {PART:bill}
+</div></div>
+
+<section class="white" aria-label="What happens to your file"><div class="wrap facts">
+  <div><h3>Every line, in its own row</h3><p>Item, description, unit, quantity, rate and amount. Real numbers, ready to price.</p></div>
+  <div><h3>Every sum, worked out again</h3><p>Quantity times rate on each line, then the lines against the total. What doesn't match is marked.</p></div>
+  <div><h3>Your file isn't kept</h3><p>It is read and let go. The table stays for 30 days, so the same file is free to read again. <a href="/trust">How we handle files</a></p></div>
+</div></section>
+
+<section class="band deep" id="tools"><div class="wrap">
+  <h2>Free tools. Use them right here.</h2>
+  <p class="lead">No sign-up and no limit. They work in your browser, each with an example you can type over.</p>
+  <div class="bench">
+    <div class="benchtabs" role="tablist" aria-label="Free tools" data-tabs>
+      <button type="button" role="tab" id="t-quotes" aria-controls="tool-quotes" aria-selected="true">Compare quotes<span>Who is really cheapest?</span></button>
+      <button type="button" role="tab" id="t-quantity" aria-controls="tool-quantity" aria-selected="false" tabindex="-1">Work out quantities<span>Concrete, blocks, tiles, steel</span></button>
+      <button type="button" role="tab" id="t-versions" aria-controls="tool-versions" aria-selected="false" tabindex="-1">Compare two versions<span>What did they change?</span></button>
+    </div>
+    <div class="pane" id="tool-quotes" role="tabpanel" aria-labelledby="t-quotes">{PART:quotes}</div>
+    <div class="pane" id="tool-quantity" role="tabpanel" aria-labelledby="t-quantity" hidden>{PART:quantity}</div>
+    <div class="pane" id="tool-versions" role="tabpanel" aria-labelledby="t-versions" hidden>{PART:versions}</div>
+  </div>
+</div></section>
+
+<section class="band pad" id="playground" aria-labelledby="pg-h"><div class="wrap">
+  <h2 id="pg-h">Here is a PDF it has just read.</h2>
+  <p class="lead">The page, and the table it became. Pick another one, or take this one away as Excel.</p>
+  <div class="pg-picks" role="radiogroup" aria-label="Sample document" id="pg-picks">
+    <button type="button" role="radio" aria-checked="true" data-sample="boq">Bill of Quantities</button>
+    <button type="button" role="radio" aria-checked="false" data-sample="invoice">Tax invoice</button>
+    <button type="button" role="radio" aria-checked="false" data-sample="quote">Supplier quote</button>
+  </div>
+  <div class="pg-grid">
+    <figure class="pg-doc">
+      <img id="pg-img" src="/v1/samples/boq/preview.png" width="900" height="605" alt="The sample Bill of Quantities: a ruled table of six lines with item, description, unit, quantity, rate and amount" decoding="async">
+      <figcaption><span id="pg-cap">A made-up Bill of Quantities, 1 page</span><a id="pg-pdf" href="/v1/samples/boq.pdf" target="_blank" rel="noopener">Open the PDF</a></figcaption>
     </figure>
-  </div>
-</div>
-
-<section id="how" class="how duo">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <ol class="duosteps">
-      <li><figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Drop your files in" focusable="false"><path class="ln pf" d="M18 14h34l10 10v46h-44z"/><path class="ln" d="M52 14v10h10"/><path class="ln thin" d="M25 32h30"/><path class="ln thin" d="M25 41h22"/><path class="ln thin" d="M25 50h30"/><path class="ln thin" d="M25 59h22"/><path class="ln pf" d="M30 24h34l10 10v46h-44z"/><path class="ln" d="M64 24v10h10"/><path class="ln thin" d="M37 42h30"/><path class="ln thin" d="M37 51h22"/><path class="ln thin" d="M37 60h30"/><path class="ln thin" d="M37 69h22"/><path class="ln" d="M96 82h46v14H96z"/><path class="ln thin" d="M100 89h38"/><path class="rd" d="M119 66V34"/><path class="rd" d="M111 42l8-8 8 8"/><text x="119" y="106" class="lbl" text-anchor="middle">PDF, Excel, photo</text></svg></span><figcaption><b>Drop</b>PDF, Excel, Word or a photo</figcaption></figure></li>
-      <li><figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Each line becomes a table row" focusable="false"><path class="ln pf" d="M10 22h34l10 10v46h-44z"/><path class="ln" d="M44 22v10h10"/><path class="ln thin" d="M17 40h30"/><path class="ln thin" d="M17 49h22"/><path class="ln thin" d="M17 58h30"/><path class="ln thin" d="M17 67h22"/><path class="ln" d="M62 50L86 50"/><path class="ln" d="M81 46L86 50L81 54"/><rect class="ln pf" x="92" y="30" width="54" height="40" rx="1"/><rect class="tint" x="92" y="30" width="54" height="10"/><path class="ln thin" d="M110 30v40"/><path class="ln thin" d="M128 30v40"/><path class="ln thin" d="M92 40h54"/><path class="ln thin" d="M92 50h54"/><path class="ln thin" d="M92 60h54"/><rect class="ln" fill="none" x="92" y="30" width="54" height="40" rx="1"/><circle class="ln" cx="40" cy="58" r="13" fill="none"/><path class="ln" d="M49 67l10 10"/><text x="119" y="86" class="lbl" text-anchor="middle">every line a row</text></svg></span><figcaption><b>Read</b>Every line gets its own row</figcaption></figure></li>
-      <li><figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Totals are checked: qty times rate" focusable="false"><rect class="ln pf" x="12" y="26" width="136" height="22" rx="2"/><rect class="ln pf" x="12" y="58" width="136" height="22" rx="2"/><text x="20" y="41" class="mono">12×4.500=54.000</text><path class="ok" d="M128 34l4 4l8 -9"/><text x="20" y="73" class="mono">8×3.250=28.000</text><ellipse class="rd" cx="93" cy="69" rx="23" ry="11" fill="none"/><text x="80" y="100" class="lbl rdt" text-anchor="middle">should be 26.000</text></svg></span><figcaption><b>Check</b>Quantity × rate on every line</figcaption></figure></li>
-      <li><figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Download as Excel" focusable="false"><rect class="ln pf" x="22" y="18" width="72" height="55" rx="1"/><rect class="tint" x="22" y="18" width="72" height="11"/><path class="ln thin" d="M40 18v55"/><path class="ln thin" d="M58 18v55"/><path class="ln thin" d="M76 18v55"/><path class="ln thin" d="M22 29h72"/><path class="ln thin" d="M22 40h72"/><path class="ln thin" d="M22 51h72"/><path class="ln thin" d="M22 62h72"/><rect class="ln" fill="none" x="22" y="18" width="72" height="55" rx="1"/><rect class="okf" x="22" y="18" width="18" height="55" opacity=".18"/><path class="ok" d="M126 40v34"/><path class="ok" d="M118 66l8 8 8-8"/><path class="ok" d="M112 86h28"/><text x="58" y="94" class="lbl" text-anchor="middle">.xlsx · CSV · JSON</text></svg></span><figcaption><b>Download</b>Excel, CSV or JSON</figcaption></figure></li>
-    </ol>
-    <h3 class="duosub">Then compare</h3>
-    <div class="duotools">
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Two bill versions compared" focusable="false"><path class="ln pf" d="M16 18h38l10 10v54h-48z"/><path class="ln" d="M54 18v10h10"/><path class="ln thin" d="M23 36h34"/><path class="ln thin" d="M23 45h26"/><path class="ln thin" d="M23 54h34"/><path class="ln thin" d="M23 63h26"/><path class="ln thin" d="M23 72h34"/><path class="ln pf" d="M96 18h38l10 10v54h-48z"/><path class="ln" d="M134 18v10h10"/><path class="ln thin" d="M103 36h34"/><path class="ln thin" d="M103 45h26"/><path class="ln thin" d="M103 54h34"/><path class="ln thin" d="M103 63h26"/><path class="ln thin" d="M103 72h34"/><text x="40" y="100" class="lbl" text-anchor="middle">earlier</text><text x="120" y="100" class="lbl" text-anchor="middle">later</text><path class="ok" d="M86 40h6M89 37v6"/><path class="rd" d="M86 58h6"/><path class="hl" d="M101 53h34"/><path class="ln" d="M68 30L90 30"/><path class="ln" d="M85 26L90 30L85 34"/></svg></span><figcaption><b>Revisions</b>Rev A against Rev B</figcaption></figure>
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="A quote matched line by line to the bill" focusable="false"><path class="ln pf" d="M12 16h38l10 10v56h-48z"/><path class="ln" d="M50 16v10h10"/><path class="ln thin" d="M19 34h34"/><path class="ln thin" d="M19 43h26"/><path class="ln thin" d="M19 52h34"/><path class="ln thin" d="M19 61h26"/><path class="ln thin" d="M19 70h34"/><path class="ln pf" d="M100 16h38l10 10v56h-48z"/><path class="ln" d="M138 16v10h10"/><path class="ln thin" d="M107 34h34"/><path class="ln thin" d="M107 43h26"/><path class="ln thin" d="M107 52h34"/><path class="ln thin" d="M107 61h26"/><path class="ln thin" d="M107 70h34"/><path class="ln thin" d="M58 34C78 34 82 34 102 34"/><path class="ln thin" d="M58 43C78 43 82 43 102 43"/><path class="rd dash" d="M58 52C70 52 74 60 84 60"/><path class="rd" d="M84 56l8 8M92 56l-8 8"/><text x="36" y="100" class="lbl" text-anchor="middle">your bill</text><text x="124" y="100" class="lbl" text-anchor="middle">supplier quote</text></svg></span><figcaption><b>Quote against bill</b>What the supplier left out</figcaption></figure>
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Order, delivery note and invoice matched" focusable="false"><path class="ln pf" d="M6 14h28l10 10v40h-38z"/><path class="ln" d="M34 14v10h10"/><path class="ln thin" d="M13 32h24"/><path class="ln thin" d="M13 41h16"/><path class="ln thin" d="M13 50h24"/><path class="ln pf" d="M61 14h28l10 10v40h-38z"/><path class="ln" d="M89 14v10h10"/><path class="ln thin" d="M68 32h24"/><path class="ln thin" d="M68 41h16"/><path class="ln thin" d="M68 50h24"/><path class="ln pf" d="M116 14h28l10 10v40h-38z"/><path class="ln" d="M144 14v10h10"/><path class="ln thin" d="M123 32h24"/><path class="ln thin" d="M123 41h16"/><path class="ln thin" d="M123 50h24"/><text x="25" y="76" class="lbl" text-anchor="middle">order</text><text x="80" y="76" class="lbl" text-anchor="middle">delivery</text><text x="135" y="76" class="lbl" text-anchor="middle">invoice</text><path class="ln thin" d="M25 80v8h110v-8M80 80v8"/><rect class="rdbox" x="48" y="90" width="64" height="16" rx="2" transform="rotate(-4 80 98)"/><text x="80" y="102" class="stamp" text-anchor="middle" transform="rotate(-4 80 98)">PAYABLE</text></svg></span><figcaption><b>Before you pay</b>Order, delivery and invoice matched</figcaption></figure>
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pick and rename your own columns" focusable="false"><rect class="chip" x="10" y="14" width="42" height="14" rx="7"/><rect class="chip on" x="58" y="14" width="40" height="14" rx="7"/><rect class="chip on" x="104" y="14" width="46" height="14" rx="7"/><text x="31" y="24" class="lbl" text-anchor="middle">unit</text><text x="78" y="24" class="lbl wt" text-anchor="middle">item</text><text x="127" y="24" class="lbl wt" text-anchor="middle">rate</text><path class="ln dash" d="M78 30v14M127 30v14"/><rect class="ln pf" x="40" y="48" width="80" height="44" rx="1"/><rect class="tint" x="40" y="48" width="80" height="11"/><path class="ln thin" d="M80 48v44"/><path class="ln thin" d="M40 59h80"/><path class="ln thin" d="M40 70h80"/><path class="ln thin" d="M40 81h80"/><rect class="ln" fill="none" x="40" y="48" width="80" height="44" rx="1"/><text x="60" y="56.5" class="lbl" text-anchor="middle">Item</text><text x="100" y="56.5" class="lbl" text-anchor="middle">Rate</text></svg></span><figcaption><b>Your columns</b>Pick, order, rename</figcaption></figure>
-    </div>
-    <h3 class="duosub">Pay and keep your pages</h3>
-    <div class="duotools two">
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><figcaption><span data-pay="card"><b>Pay by card</b>On a secure checkout page</span><span data-pay="paypal" hidden><b>Card or PayPal</b>No PayPal account needed</span></figcaption></figure>
-      <figure class="duocard"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span><figcaption><b>Lost your key?</b>Sign in with Google, keep your pages</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="playground" class="pg" aria-labelledby="pg-h">
-  <div class="wrap">
-    <p class="eyebrow">No sign-up. No key. The real parser.</p>
-    <h2 id="pg-h">Read a real PDF right now.</h2>
-    <p class="intro">Pick a sample and press Read. It goes through the same parser as your own files: every line becomes a row, every quantity &times; rate and every total is checked, and you can take the result away as Excel, CSV or JSON.</p>
-    <div class="pg-picks" role="radiogroup" aria-label="Sample document" id="pg-picks">
-      <button type="button" role="radio" aria-checked="true" data-sample="boq"><b>Bill of Quantities</b>Six lines. One of them doesn't add up.</button>
-      <button type="button" role="radio" aria-checked="false" data-sample="invoice"><b>Tax invoice</b>Item and HS codes, VAT and total due.</button>
-      <button type="button" role="radio" aria-checked="false" data-sample="quote"><b>Supplier quote</b>Brands, unit prices and lead times.</button>
-    </div>
-    <div class="pg-grid">
-      <figure class="pg-doc">
-        <img class="sheetimg" id="pg-img" src="/v1/samples/boq/preview.png" width="900" height="605" alt="The sample Bill of Quantities: a ruled table of six lines with item, description, unit, quantity, rate and amount" loading="lazy" decoding="async">
-        <figcaption><span id="pg-cap">Sample Bill of Quantities, 1 page</span><a id="pg-pdf" href="/v1/samples/boq.pdf" target="_blank" rel="noopener">Open the PDF</a></figcaption>
-      </figure>
-      <div class="pg-out">
-        <div class="pg-bar">
-          <button class="btn" type="button" id="pg-run">Read this PDF</button>
-          <span class="status" id="pg-status" role="status" aria-live="polite">Free. Takes a second.</span>
-        </div>
-        <div id="pg-sum" class="pg-sum" hidden></div>
+    <div class="pg-out sheetbox">
+      <div class="pg-bar">
+        <button class="btn small light" type="button" id="pg-run">Read it again</button>
+        <span class="status" id="pg-status" role="status" aria-live="polite"></span>
         <div class="pg-views" role="tablist" aria-label="Show the result as">
           <button type="button" role="tab" aria-selected="true" aria-controls="pg-table" id="pg-v-table" data-view="table">Table</button>
           <button type="button" role="tab" aria-selected="false" aria-controls="pg-json" id="pg-v-json" data-view="json">JSON</button>
           <button type="button" role="tab" aria-selected="false" aria-controls="pg-csv" id="pg-v-csv" data-view="csv">CSV</button>
         </div>
-        <div id="pg-table" class="tablewrap pg-table" role="tabpanel" aria-labelledby="pg-v-table"><div class="pg-empty">Press <b>Read this PDF</b> to see every line it finds.</div></div>
-        <pre id="pg-json" role="tabpanel" aria-labelledby="pg-v-json" hidden tabindex="0"><code></code></pre>
-        <pre id="pg-csv" role="tabpanel" aria-labelledby="pg-v-csv" hidden tabindex="0"><code></code></pre>
-        <div class="pg-actions">
-          <button type="button" class="btn light small" id="pg-xlsx" disabled>Download Excel</button>
-          <button type="button" class="btn light small" id="pg-curl">Copy the API call</button>
-          <a class="btn small mark" href="/app">Read your own file now, no sign-up</a>
-        </div>
       </div>
+      <div id="pg-sum" class="pg-sum"><p class="head bad">1 line to check.</p><p class="sub">6 lines read. The total matches the lines, so the mistake is hidden in it.</p></div>
+      <div id="pg-table" class="pg-table" role="tabpanel" aria-labelledby="pg-v-table" tabindex="0"><table><tr><th scope="col">Item</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col" class="n">Qty</th><th scope="col" class="n">Rate</th><th scope="col" class="n">Amount</th><th scope="col">Check</th></tr><tr><td>A1.1</td><td>Excavate to reduce levels, max 1.5 m deep</td><td>m3</td><td class="n">420</td><td class="n">3.25</td><td class="n">1,365</td><td><span class="tick">Right</span></td></tr><tr><td>A1.2</td><td>Concrete blinding 75 mm thick</td><td>m2</td><td class="n">180</td><td class="n">4.8</td><td class="n">864</td><td><span class="tick">Right</span></td></tr><tr class="wrong"><td>A1.3</td><td>Reinforced concrete C35 in footings</td><td>m3</td><td class="n">64</td><td class="n">58.5</td><td class="n">3,474</td><td><span class="why pen">64 × 58.5 is 3,744</span></td></tr><tr><td>A1.4</td><td>Formwork to sides of footings</td><td>m2</td><td class="n">96</td><td class="n">6.25</td><td class="n">600</td><td><span class="tick">Right</span></td></tr><tr><td>B2.1</td><td>Blockwork 200 mm hollow, in walls</td><td>m2</td><td class="n">1,240</td><td class="n">2.15</td><td class="n">2,666</td><td><span class="tick">Right</span></td></tr><tr><td>B2.2</td><td>Damp proof course 150 mm wide</td><td>m</td><td class="n">310</td><td class="n">0.9</td><td class="n">279</td><td><span class="tick">Right</span></td></tr></table></div>
+      <pre id="pg-json" role="tabpanel" aria-labelledby="pg-v-json" hidden tabindex="0"><code></code></pre>
+      <pre id="pg-csv" role="tabpanel" aria-labelledby="pg-v-csv" hidden tabindex="0"><code></code></pre>
+      <div class="pg-actions"><a class="btn small" href="/app">Read my own file</a><button type="button" class="btn light small" id="pg-xlsx">Download Excel</button><button type="button" class="linkbtn" id="pg-curl">Copy the API call</button></div>
     </div>
   </div>
-</section>
+</div></section>
 
-<section id="features" class="print">
+<section class="band white" id="features"><div class="wrap">
+  <h2>Then it catches what a tired eye misses.</h2>
+  <p class="lead">All of this happens in the app, on your own files. The checks, comparisons and downloads are free.</p>
+  <div class="does">
+    <article class="w7"><div class="pic"><svg viewBox="0 0 600 246" role="img" aria-label="An order for 100 bags, a delivery note for 90 and an invoice for 100: only 90 are payable"><rect class="p" x="4" y="6" width="182" height="114" rx="3"/><rect class="dk" x="4" y="6" width="182" height="26" rx="3"/><text class="wt b" x="14" y="24" style="fill:#fff">Your order</text><text x="14" y="52">Cement, bags</text><text x="176" y="52" text-anchor="end" class="b">100</text><text x="14" y="76">Sand, m³</text><text x="176" y="76" text-anchor="end" class="b">12</text><text x="14" y="100">Rate, bag</text><text x="176" y="100" text-anchor="end" class="b">2.10</text><rect class="p" x="209" y="6" width="182" height="114" rx="3"/><rect class="dk" x="209" y="6" width="182" height="26" rx="3"/><text class="wt b" x="219" y="24" style="fill:#fff">Delivery note</text><rect class="h" x="210" y="35" width="180" height="24"/><text x="219" y="52">Cement, bags</text><text x="381" y="52" text-anchor="end" class="b">90</text><text x="219" y="76">Sand, m³</text><text x="381" y="76" text-anchor="end" class="b">12</text><rect class="p" x="414" y="6" width="182" height="114" rx="3"/><rect class="dk" x="414" y="6" width="182" height="26" rx="3"/><text class="wt b" x="424" y="24" style="fill:#fff">Invoice</text><rect class="rr" x="415" y="35" width="180" height="24"/><text x="424" y="52">Cement, bags</text><text x="586" y="52" text-anchor="end" class="b">100</text><text x="424" y="76">Sand, m³</text><text x="586" y="76" text-anchor="end" class="b">12</text><text x="424" y="100">Rate, bag</text><text x="586" y="100" text-anchor="end" class="b">2.10</text><path class="k" d="M95 120v24h410v-24M300 120v24M300 144v16"/><rect class="dk" x="90" y="160" width="420" height="76" rx="6"/><text x="112" y="190" style="fill:#fff;font-size:17px">Billed for 10 bags that never came.</text><text x="112" y="218" class="b" style="fill:#ffe74a;font-size:21px">Pay 21.00 less.</text></svg></div><div class="txt"><h3>Pay only for what arrived</h3><p>Order, delivery note and invoice, matched line by line. You see what was over-billed and the amount to pay.</p></div></article>
+    <article class="w5"><div class="pic"><svg viewBox="0 0 440 238" role="img" aria-label="A bill beside a supplier's quote: the supplier left out the skirting and changed a quantity"><rect class="p" x="6" y="8" width="200" height="162" rx="3"/><rect class="dk" x="6" y="8" width="200" height="26" rx="3"/><text class="wt b" x="16" y="26" style="fill:#fff">Your bill</text><text x="16" y="54">Floor tiles</text><text x="196" y="54" text-anchor="end" class="b">450 m²</text><text x="16" y="78">Adhesive</text><text x="196" y="78" text-anchor="end" class="b">90 bags</text><text x="16" y="102">Laying</text><text x="196" y="102" text-anchor="end" class="b">450 m²</text><text x="16" y="126">Skirting</text><text x="196" y="126" text-anchor="end" class="b">160 m</text><text x="16" y="150">Grout</text><text x="196" y="150" text-anchor="end" class="b">30 kg</text><rect class="p" x="234" y="8" width="200" height="162" rx="3"/><rect class="dk" x="234" y="8" width="200" height="26" rx="3"/><text class="wt b" x="244" y="26" style="fill:#fff">Their quote</text><text x="244" y="54">Floor tiles</text><text x="424" y="54" text-anchor="end" class="b">450 m²</text><rect class="h" x="235" y="61" width="198" height="24"/><text x="244" y="78">Adhesive</text><text x="424" y="78" text-anchor="end" class="b">60 bags</text><text x="244" y="102">Laying</text><text x="424" y="102" text-anchor="end" class="b">450 m²</text><rect class="rr" x="235" y="109" width="198" height="24"/><text x="244" y="126"></text><text x="424" y="126" text-anchor="end" class="b"></text><text x="244" y="150">Grout</text><text x="424" y="150" text-anchor="end" class="b">30 kg</text><text class="hw" x="244" y="126">Skirting left out</text><path class="l" d="M206 50h28M206 98h28M206 146h28"/><path class="r" d="M206 74h28M206 122h10M224 122h10"/><text x="6" y="206" class="b" style="font-size:15px">One line missing, one quantity short.</text><text x="6" y="226" class="hd">Priced again at your quantities, so it compares fairly.</text></svg></div><div class="txt"><h3>See what the supplier left out</h3><p>Their quote against your bill: missing lines, extra lines, and different quantities or units.</p></div></article>
+    <article><div class="pic"><svg viewBox="0 0 360 236" role="img" aria-label="A floor plan with the area of each room measured"><rect class="p" x="8" y="8" width="344" height="196"/><rect class="h" x="14" y="14" width="150" height="104"/><path class="k" style="stroke-width:5" d="M11 11h338v190H11zM166 11v62M166 100v101M11 120h62M102 120h64M166 134h84M280 134h69"/><path class="l" style="stroke:#10352a" d="M166 73a27 27 0 0 1 27 27M73 120a29 29 0 0 0 29 29"/><text x="88" y="60" text-anchor="middle" class="b">Waiting room</text><text x="88" y="82" text-anchor="middle" class="hw">24.6 m²</text><text x="258" y="68" text-anchor="middle" class="b">Treatment</text><text x="258" y="90" text-anchor="middle" class="hw">31.2 m²</text><text x="88" y="164" text-anchor="middle" class="b">Store</text><text x="88" y="185" text-anchor="middle" class="hw">12.9 m²</text><text x="258" y="166" text-anchor="middle" class="b">Office</text><text x="258" y="187" text-anchor="middle" class="hw">15.4 m²</text><text x="8" y="228" class="hd">Scale 1:100, read from the title block</text></svg></div><div class="txt"><h3>Measure a drawing</h3><p>Room areas, lengths and counts from CAD plans and scans, and the markups made in Bluebeam or Acrobat.</p></div></article>
+    <article><div class="pic"><svg viewBox="0 0 360 236" role="img" aria-label="A photographed page on the left, and the same line found in the table on the right"><g transform="rotate(-5 90 110)"><rect class="p" x="22" y="18" width="140" height="186"/><g class="l" style="stroke:#8da79a;stroke-width:5"><path d="M36 42h70M36 62h112M36 82h98M36 122h112M36 142h84M36 162h106M36 182h60"/></g><rect class="h" x="30" y="92" width="124" height="20"/><text x="36" y="107" class="b">64 m³ × 58.50</text></g><path class="r" d="M160 96C186 84 190 110 212 102"/><path class="r" d="M204 95l9 7-9 8"/><rect class="p" x="220" y="40" width="134" height="124" rx="3"/><path class="l" d="M220 66h134M220 91h134M220 116h134M220 141h134M288 40v124"/><text x="228" y="58" class="hd">Qty</text><text x="296" y="58" class="hd">Rate</text><text x="228" y="83">180</text><text x="296" y="83">4.80</text><rect class="h" x="221" y="92" width="132" height="23"/><text x="228" y="108" class="b">64</text><text x="296" y="108" class="b">58.50</text><text x="228" y="133">96</text><text x="296" y="133">6.25</text><text x="228" y="157">1,240</text><text x="296" y="157">2.15</text><text x="220" y="190" class="hw">press a line,</text><text x="220" y="210" class="hw">see it on the page</text></svg></div><div class="txt"><h3>Know where a number came from</h3><p>Photos and scans work too. Anything it is unsure of is marked, and one press shows the line on the page.</p></div></article>
+    <article><div class="pic"><svg viewBox="0 0 360 236" role="img" aria-label="Many files become one Excel workbook with a summary sheet"><rect class="p" x="14" y="34" width="92" height="120" rx="2"/><rect class="p" x="23" y="45" width="92" height="120" rx="2"/><rect class="p" x="32" y="56" width="92" height="120" rx="2"/><rect class="p" x="41" y="67" width="92" height="120" rx="2"/><rect class="p" x="50" y="78" width="92" height="120" rx="2"/><path class="l" style="stroke:#8da79a;stroke-width:4" d="M62 96h60M62 112h72M62 128h54M62 144h66M62 160h42"/><path class="r" d="M156 128h26"/><path class="r" d="M174 120l9 8-9 8"/><rect class="p" x="196" y="26" width="158" height="176" rx="3"/><rect class="dk" x="196" y="26" width="158" height="26" rx="3"/><text x="206" y="44" class="b" style="fill:#fff">Summary</text><path class="l" d="M196 76h158M196 101h158M196 126h158M196 151h158M196 176h158"/><text x="206" y="69">File 1</text><text x="206" y="94">File 2</text><rect class="h" x="197" y="102" width="156" height="23"/><text x="206" y="119">File 3</text><text x="206" y="144">File 4</text><text x="206" y="169">File 5</text><text x="206" y="194" class="hd">and up to 500</text><path class="ok" d="M330 64l4 5 8-10M330 89l4 5 8-10M330 139l4 5 8-10M330 164l4 5 8-10"/><text x="344" y="119" text-anchor="end" class="hw" style="font-size:13px">2 to check</text></svg></div><div class="txt"><h3>A whole folder in one workbook</h3><p>Up to 500 files at once, one sheet each, with a summary in front. Choose your own columns and names.</p></div></article>
+  </div>
+</div></section>
 
-  <div class="wrap">
-    <h2>Everything a quantity surveyor checks by hand, done in seconds.</h2>
-    <div class="jobs">
-      <div class="job">
-        <h3><span class="iso" aria-hidden="true"><i></i><i></i><i></i></span>Read</h3>
-        <ul>
-          <li><b>Bills of Quantities</b><span>Item codes, sections, units, quantities, rates and amounts.</span></li>
-          <li><b>Quotes and invoices</b><span>Supplier, line items, tax, totals and lead times.</span></li>
-          <li><b>Spec sheets</b><span>Product properties as clean name and value pairs.</span></li>
-          <li><b>PDF, Excel, Word, CSV and pictures</b><span class="new">New</span><span>Excel, Word and CSV files read without AI. Photos and scans use the AI reader.</span></li>
-          <li><b>Up to 500 files at once</b><span>One problem file doesn't stop the rest.</span></li>
-        </ul>
-      </div>
-      <div class="job">
-        <h3><span class="iso" aria-hidden="true"><i></i><i></i><i></i></span>Check</h3>
-        <ul>
-          <li><b>Quantity &times; rate on every line</b><span>Lines that don't add up are marked.</span></li>
-          <li><b>Totals against the lines</b><span>Know at once if the stated total is right.</span></li>
-          <li><b>Confidence on every read</b><span>Pages it is unsure of are flagged for review.</span></li>
-        </ul>
-      </div>
-      <div class="job">
-        <h3><span class="iso" aria-hidden="true"><i></i><i></i><i></i></span>Compare</h3>
-        <ul>
-          <li><b>Bill revisions</b><span class="new">New</span><span>What changed, and by how much.</span></li>
-          <li><b>Quote against the bill</b><span class="new">New</span><span>Bill lines a supplier left out, extra lines, and different quantities or units.</span></li>
-          <li><b>Order, delivery note and invoice</b><span class="new">New</span><span>Over-billed lines and the amount to pay.</span></li>
-          <li><b>Quotes side by side</b><span>The cheapest rate on each line, across suppliers.</span></li>
-        </ul>
-      </div>
-      <div class="job">
-        <h3><span class="iso" aria-hidden="true"><i></i><i></i><i></i></span>Measure and export</h3>
-        <ul>
-          <li><b>Drawing takeoff</b><span>Room areas, lengths and counts from CAD and scanned plans.</span></li>
-          <li><b>Bluebeam and Acrobat markups</b><span>Listed with lengths, areas and totals.</span></li>
-          <li><b>Your own columns</b><span class="new">New</span><span>Pick, order and rename the columns you want in Excel or CSV.</span></li>
-          <li><b>Excel with live formulas</b><span>One file per document, or all in one workbook.</span></li>
-        </ul>
-      </div>
-      <p class="jobs-total"><span>Checks, comparisons and Excel downloads</span><b>US$0.00</b></p>
+<section class="band pad" id="compare"><div class="wrap proof">
+  <div>
+    <h2>Tested on drawings it had never seen.</h2>
+    <p class="lead" style="margin-top:16px">100 generated floor plans, kept out of tuning. The test script is open, so you can run it again.</p>
+    <div class="nums">
+      <div><strong>98%</strong><span>of scales read correctly from the title block</span></div>
+      <div><strong>97%</strong><span>of named rooms found</span></div>
+      <div><strong>97%</strong><span>of room areas within 2% of the true area</span></div>
     </div>
   </div>
-</section>
+  <div class="tablewrap sheetbox"><table class="vs">
+    <tr><th scope="col">The job</th><th scope="col">Here</th><th scope="col">General document APIs</th></tr>
+    <tr><td>Quantity × rate checked on every line</td><td>Built in</td><td>You write it</td></tr>
+    <tr><td>Totals checked against the lines</td><td>Built in</td><td>You write it</td></tr>
+    <tr><td>What changed between two versions of a bill</td><td>Free</td><td>Not offered</td></tr>
+    <tr><td>Quotes checked against the bill and each other</td><td>Free</td><td>Not offered</td></tr>
+    <tr><td>Invoice matched to order and delivery note</td><td>Free</td><td>You build it</td></tr>
+    <tr><td>Three decimals and R.O./Bz. columns (OMR, BHD, KWD)</td><td>Built in</td><td>Often misread</td></tr>
+    <tr><td>Measuring from drawings and markups</td><td>Built in</td><td>Not offered</td></tr>
+    <tr><td>Works inside Claude, Cursor and VS Code</td><td>Included</td><td>Sometimes</td></tr>
+  </table></div>
+</div></section>
 
-<section id="try" class="try">
-  <div class="wrap">
-    <h2>Try the checks yourself.</h2>
-    <p class="intro">Change any number in the bill below. Each line and the total are checked as you type, the same way StructuraMCP checks a real bill.</p>
-    <div class="try-tabs" role="tablist" aria-label="Interactive examples">
-      <button type="button" role="tab" id="try-tab-sums" aria-selected="true" aria-controls="try-sums" data-try="sums">Check the sums</button>
-      <button type="button" role="tab" id="try-tab-revs" aria-selected="false" aria-controls="try-revs" data-try="revs">Compare revisions</button>
-    </div>
-    <div class="try-pane" id="try-sums" role="tabpanel" aria-labelledby="try-tab-sums">
-      <div class="tablewrap">
-        <table class="sheet" id="sheet">
-          <tr><th>Item</th><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th>Check</th></tr>
-          <tr data-row><td>A1.1</td><td>Excavation, m&sup3;</td><td class="n"><input aria-label="A1.1 quantity" data-f="q" value="420" inputmode="decimal"></td><td class="n"><input aria-label="A1.1 rate" data-f="r" value="3.250" inputmode="decimal"></td><td class="n"><input aria-label="A1.1 amount" data-f="a" value="1,365.000" inputmode="decimal"></td><td class="chk"></td></tr>
-          <tr data-row><td>A1.2</td><td>Blinding 75 mm, m&sup2;</td><td class="n"><input aria-label="A1.2 quantity" data-f="q" value="180" inputmode="decimal"></td><td class="n"><input aria-label="A1.2 rate" data-f="r" value="4.800" inputmode="decimal"></td><td class="n"><input aria-label="A1.2 amount" data-f="a" value="864.000" inputmode="decimal"></td><td class="chk"></td></tr>
-          <tr data-row><td>A1.3</td><td>RC C35 footings, m&sup3;</td><td class="n"><input aria-label="A1.3 quantity" data-f="q" value="64" inputmode="decimal"></td><td class="n"><input aria-label="A1.3 rate" data-f="r" value="58.500" inputmode="decimal"></td><td class="n"><input aria-label="A1.3 amount" data-f="a" value="3,474.000" inputmode="decimal"></td><td class="chk"></td></tr>
-          <tr data-row><td>A1.4</td><td>Formwork to footings, m&sup2;</td><td class="n"><input aria-label="A1.4 quantity" data-f="q" value="96" inputmode="decimal"></td><td class="n"><input aria-label="A1.4 rate" data-f="r" value="6.250" inputmode="decimal"></td><td class="n"><input aria-label="A1.4 amount" data-f="a" value="600.000" inputmode="decimal"></td><td class="chk"></td></tr>
-          <tr class="totrow"><td></td><td><b>Stated total</b></td><td></td><td></td><td class="n"><input aria-label="Stated total" id="sheet-total" value="6,303.000" inputmode="decimal"></td><td class="chk" id="sheet-total-chk"></td></tr>
-        </table>
-      </div>
-      <p class="verdict" id="sheet-verdict" aria-live="polite"></p>
-      <button type="button" class="btn light small" id="sheet-reset">Put the example back</button>
-    </div>
-    <div class="try-pane" id="try-revs" role="tabpanel" aria-labelledby="try-tab-revs" hidden>
-      <div class="rev-switch" role="group" aria-label="Choose what to show">
-        <button type="button" data-rev="a" aria-pressed="false">Rev A</button>
-        <button type="button" data-rev="b" aria-pressed="false">Rev B</button>
-        <button type="button" data-rev="diff" aria-pressed="true">What changed</button>
-      </div>
-      <div class="tablewrap"><table class="sheet" id="revtable"></table></div>
-      <p class="verdict" id="rev-verdict" aria-live="polite"></p>
-    </div>
-  </div>
-</section>
-
-<section class="dark">
-  <div class="wallpaper" aria-hidden="true"><span style="top:6%;left:-2%">arithmetic_ok</span><span style="bottom:4%;right:-4%">totals_reconcile</span></div>
-  <div class="wrap split">
+<section class="band white" id="pricing"><div class="wrap">
+  <h2>Pay for the pages you read. Nothing else.</h2>
+  <p class="lead">Your first {FREE_TRIAL_PAGES} pages are free. After that, buy pages when you need them with <span data-pay="paypal" hidden>PayPal or </span>a debit or credit card.</p>
+  <div class="price sheetbox">
     <div>
-      <h2>Answers your agent can act on.</h2>
-      <p class="intro" style="margin-bottom:20px">Every result follows a strict schema, so a script or an AI agent can read it without guessing. Each line says whether its arithmetic is right, and the document says whether its totals reconcile.</p>
-      <p class="intro" style="margin-bottom:0">Add the MCP server to Claude, Cursor or VS Code and ask in plain words: "Read both revisions of this bill and tell me which lines changed."</p>
-    </div>
-<pre><code>{ "item_code": "A1.3", "qty": 64, "rate": 58.5,
-  "amount": 3474.0, "arithmetic_ok": false }
-<span class="c">...</span>
-{ "stated_total": 5703.0, "computed_total": 5703.0,
-  "totals_reconcile": true }
-
-<span class="c">// compare_boq_revisions</span>
-{ "summary": { "added": 1, "removed": 1,
-  "changed": 2, "total_change": -3376.5 } }</code></pre>
-  </div>
-</section>
-
-<section id="compare">
-  <div class="wrap">
-    <h2>What you get here that a general PDF reader leaves to you.</h2>
-    <p class="intro">General document APIs return text and tables. The construction checks are left for your team to build.</p>
-    <div class="tablewrap">
-    <table class="vs">
-      <tr><th></th><th>StructuraMCP</th><th>General document APIs</th></tr>
-      <tr><td>Quantity &times; rate checked on every line</td><td class="ok">Built in</td><td>You write it</td></tr>
-      <tr><td>Stated totals checked against the lines</td><td class="ok">Built in</td><td>You write it</td></tr>
-      <tr><td>What changed between two bill revisions</td><td class="ok">Free</td><td>Not offered</td></tr>
-      <tr><td>Supplier quote checked against the bill</td><td class="ok">Free</td><td>Not offered</td></tr>
-      <tr><td>Invoice matched to purchase order and delivery note</td><td class="ok">Free</td><td>You build it</td></tr>
-      <tr><td>Supplier quotes compared side by side</td><td class="ok">Free</td><td>Not offered</td></tr>
-      <tr><td>Your own columns, order and names in Excel or CSV</td><td class="ok">Free</td><td>You map the fields</td></tr>
-      <tr><td>3-decimal currencies (OMR, BHD, KWD) and R.O./Bz. columns</td><td class="ok">Built in</td><td>Often misread</td></tr>
-      <tr><td>Measured takeoff from drawings and markups</td><td class="ok">Built in</td><td>Not offered</td></tr>
-      <tr><td>Up to 500 files in one Excel workbook with a summary sheet</td><td class="ok">Free</td><td>You merge the files</td></tr>
-      <tr><td>Pages left, monthly use and spend in the app</td><td class="ok">Built in</td><td>Often only in a billing console</td></tr>
-      <tr><td>MCP server for Claude, Cursor and VS Code</td><td class="ok">Included</td><td>Sometimes</td></tr>
-      <tr><td>Read a real sample PDF before you sign up</td><td class="ok">Free, no key</td><td>Often after sign-up</td></tr>
-      <tr><td>Up to 20 files per background job, with a signed webhook</td><td class="ok">Included</td><td>Sometimes, at a higher tier</td></tr>
-    </table>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wallpaper" aria-hidden="true"><span style="top:8%;left:-3%">quantity &times; rate</span><span style="bottom:2%;right:-3%">= amount</span></div>
-  <div class="wrap">
-    <h2>Measured on drawings it had never seen.</h2>
-    <p class="intro">We tested the scanned-drawing reader on 100 generated floor plans that were kept out of tuning. You can rerun the test from the open benchmark script.</p>
-    <div class="figures">
-      <div><strong>98%</strong><span>of plans had the scale read correctly from the title block</span></div>
-      <div><strong>97%</strong><span>of named rooms were found</span></div>
-      <div><strong>97%</strong><span>of room areas were within 2% of the true area</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="pricing" class="dusk">
-  <div class="wallpaper" aria-hidden="true"><span style="top:14%;right:-2%">per page</span><span style="bottom:2%;left:-2%">no subscription</span></div>
-  <div class="wrap">
-    <h2>Pay for the pages you read. Nothing else.</h2>
-    <p class="intro">Start with {FREE_TRIAL_PAGES} free pages. After that, buy pages when you need them with <span data-pay="paypal" hidden>PayPal or </span>a debit or credit card. No subscription.</p>
-    <div class="price">
-      <p class="paid-stamp" aria-hidden="true">No subscription</p>
-      <div>
-        <div class="big">${PRICE_PER_PAGE} <small>per page read</small></div>
-        <ul class="free">
-          <li>Smallest order is {MIN_PAGES} pages (${MIN_ORDER_USD})</li>
-          <li>Reading the same file again within 24 hours is free</li>
-          <li>Checks, comparisons, takeoff exports and Excel are free</li>
-          <li>Pages from a failed read go back to your balance</li>
-        </ul>
-        <fieldset class="estimate">
-          <legend>What would a month cost?</legend>
-          <div class="row">
-            <div><label for="est-docs">Documents a month</label><input id="est-docs" type="number" min="1" step="1" value="40" inputmode="numeric"></div>
-            <div><label for="est-pages">Pages each</label><input id="est-pages" type="number" min="1" step="1" value="3" inputmode="numeric"></div>
-          </div>
-          <p id="est-out" aria-live="polite"></p>
-          <button type="button" class="linkbtn" id="est-use">Buy this many pages</button>
-        </fieldset>
-      </div>
-      <div>
-        <form id="buy">
-          <label for="buy-pages">How many pages?</label>
-          <input id="buy-pages" type="number" min="1" step="1" value="{MIN_PAGES}" required>
-          <div class="rangewrap"><input id="buy-range" type="range" min="{MIN_PAGES}" max="5000" step="50" value="{MIN_PAGES}" aria-label="Pages to buy"><div class="marks"><span>{MIN_PAGES}</span><span>2,500</span><span>5,000 pages</span></div></div>
-          <div id="calc" class="calc" aria-live="polite"></div>
-          <label for="buy-key">Your access key, if you have one</label>
-          <input id="buy-key" type="password" placeholder="Leave empty to buy without signing up" autocomplete="off">
-          <div class="paywith" role="group" aria-label="Pay with">
-            <button id="buy-btn" class="btn pay-pp" type="submit" value="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
-            <button id="buy-card" class="btn pay-card" type="submit" value="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
-          </div>
-          <p class="payfine">Card payments run on PayPal's secure checkout. No PayPal account needed, and we never see your card number.</p>
-        </form>
-        <p class="payfine">A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
-        <div id="buy-newkey" class="keybox" hidden>
-          <p style="margin:0 0 6px"><b>Save this key first.</b> It will hold the pages you buy, and it is shown only once.</p>
-          <p style="margin:0 0 10px"><code id="buy-newkey-text"></code></p>
-          <button id="buy-newkey-save" class="btn small light" type="button">Download the key</button>
-          <button id="buy-newkey-go" class="btn small pay-card" type="button">Continue to payment</button>
+      <p class="bigprice">${PRICE_PER_PAGE} <small>a page.<br>No subscription.</small></p>
+      <ul class="free">
+        <li>Checks, comparisons and Excel downloads are free</li>
+        <li>Reading the same file again within 24 hours is free</li>
+        <li>Pages from a failed read go back to your balance</li>
+        <li>Smallest order is {MIN_PAGES} pages (${MIN_ORDER_USD})</li>
+      </ul>
+      <fieldset class="estimate">
+        <legend>What would a month cost?</legend>
+        <div class="row">
+          <div><label for="est-docs">Documents a month</label><input id="est-docs" type="number" min="1" step="1" value="40" inputmode="numeric"></div>
+          <div><label for="est-pages">Pages each</label><input id="est-pages" type="number" min="1" step="1" value="3" inputmode="numeric"></div>
         </div>
-        <div id="buy-msg" class="msg" role="status"></div>
+        <p id="est-out" aria-live="polite"></p>
+        <button type="button" class="linkbtn" id="est-use">Buy this many pages</button>
+      </fieldset>
+    </div>
+    <div>
+      <form id="buy">
+        <label for="buy-pages">How many pages?</label>
+        <input id="buy-pages" type="number" min="1" step="1" value="{MIN_PAGES}" required>
+        <div class="rangewrap"><input id="buy-range" type="range" min="{MIN_PAGES}" max="5000" step="50" value="{MIN_PAGES}" aria-label="Pages to buy"><div class="marks"><span>{MIN_PAGES}</span><span>2,500</span><span>5,000 pages</span></div></div>
+        <div id="calc" class="calc" aria-live="polite"></div>
+        <label for="buy-key">Your access key, if you have one</label>
+        <input id="buy-key" type="password" placeholder="Leave empty to buy without signing up" autocomplete="off">
+        <div class="paywith" role="group" aria-label="Pay with">
+          <button id="buy-btn" class="btn pay-pp" type="submit" value="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
+          <button id="buy-card" class="btn pay-card" type="submit" value="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
+        </div>
+        <p class="payfine">Card payments run on PayPal's secure checkout. No PayPal account needed, and we never see your card number.</p>
+      </form>
+      <p class="payfine">A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
+      <div id="buy-newkey" class="keybox" hidden>
+        <p style="margin:0 0 6px"><b>Save this key first.</b> It will hold the pages you buy, and it is shown only once.</p>
+        <p style="margin:0 0 10px"><code id="buy-newkey-text"></code></p>
+        <button id="buy-newkey-save" class="btn small light" type="button">Download the key</button>
+        <button id="buy-newkey-go" class="btn small" type="button">Continue to payment</button>
       </div>
+      <div id="buy-msg" class="msg" role="status"></div>
     </div>
   </div>
-</section>
+</div></section>
 
-<section id="start" class="white">
-  <div class="wrap">
-    <h2>Start in a minute.</h2>
-    <ol class="steps">
-      <li><b>Get a free key</b> with your email. Save it with Copy or Download, because it is shown only once.</li>
-      <li><b>Read your files</b> in the <a href="/app">app</a>, or call the API or MCP server with your key.</li>
-      <li><b>Compare and download</b> revisions, quotes and your own columns as Excel, CSV or JSON.</li>
-    </ol>
-    <div class="split">
-      <div>
-        <form id="signup">
-          <label for="email">Email for your free key</label>
-          <div class="row">
-            <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
-            <button id="signup-btn" class="btn" type="submit">Get my key</button>
-          </div>
-        </form>
-        <div id="google-box" class="google-box" hidden>
-          <p class="or"><span>or</span></p>
-          <div id="google-btn"></div>
-          <p class="payfine">Lost your key? Sign in with Google using the same email. You get a new key with all your pages, and the old key stops working.</p>
-        </div>
-        <div id="signup-msg" class="msg" role="status"></div>
-        <div id="keybox" class="keybox">
-          <p style="margin:0 0 6px"><b>Your API key.</b> Copy it now. It holds your pages and is shown only once.</p>
-          <p style="margin:0 0 10px"><code id="key"></code></p>
-          <button id="copy-key" class="btn small" type="button">Copy key</button>
-          <button id="download-key" class="btn small light" type="button">Download key file</button>
-        </div>
+<section class="band pad" id="files"><div class="wrap">
+  <h2>Take these with you. They're free.</h2>
+  <div class="shelf">
+    <a class="file" href="/boq-template-excel"><div class="mini" aria-hidden="true"><table><tr><th>Item</th><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr><tr><td>1.1</td><td>Site set-up</td><td class="n">1</td><td class="n">450</td><td class="n">450</td></tr><tr><td>1.2</td><td>Excavation</td><td class="n">120</td><td class="n">3.5</td><td class="n">420</td></tr><tr><td>1.3</td><td>Concrete</td><td class="n">18</td><td class="n">58</td><td class="n">1,044</td></tr><tr><td></td><td>Bill total</td><td></td><td></td><td class="n h">1,914</td></tr></table></div><div class="txt"><h3>Bill of Quantities template</h3><p>Three bills and a summary. The totals, contingency and VAT work themselves out.</p></div></a>
+    <a class="file" href="/compare-supplier-quotes-excel"><div class="mini" aria-hidden="true"><table><tr><th>Line</th><th class="n">Supplier A</th><th class="n">Supplier B</th><th class="n">Supplier C</th></tr><tr><td>Tiles</td><td class="n">3,150</td><td class="n h">3,060</td><td class="n">3,180</td></tr><tr><td>Adhesive</td><td class="n h">540</td><td class="n">562</td><td class="n">575</td></tr><tr><td>Laying</td><td class="n h">1,350</td><td class="n">1,417</td><td class="n">1,390</td></tr><tr><td>Skirting</td><td class="n">380</td><td class="n h">364</td><td class="n">395</td></tr></table></div><div class="txt"><h3>Quote comparison sheet</h3><p>The cheapest price on each line lights up, and lines left out are counted.</p></div></a>
+    <ul class="guides">
+      <li><a href="/quantity-calculator">Work out concrete, blocks, tiles and steel</a></li>
+      <li><a href="/check-boq-for-errors">Check a bill for errors</a></li>
+      <li><a href="/boq-pdf-to-excel">Turn a bill PDF into Excel</a></li>
+      <li><a href="/invoice-pdf-to-excel">Turn an invoice PDF into Excel</a></li>
+      <li><a href="/pdf-markups-to-excel">Get PDF markups into Excel</a></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band deep" id="start"><div class="wrap dev">
+  <div>
+    <h2>Use it from your own code, or ask Claude.</h2>
+    <p class="lead" style="margin-top:16px">One call reads a file and returns the lines, with each sum marked right or wrong. Add the MCP server to Claude, Cursor or VS Code and ask in plain words.</p>
+    <form id="signup">
+      <label for="email">Your email, for a free key with {FREE_TRIAL_PAGES} pages</label>
+      <div class="row">
+        <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
+        <button id="signup-btn" class="btn hi" type="submit">Get my key</button>
       </div>
-      <div>
-        <div class="tabs" role="tablist" aria-label="Code examples">
+    </form>
+    <div id="google-box" class="google-box" hidden>
+      <p class="or"><span>or</span></p>
+      <div id="google-btn"></div>
+      <p class="payfine">Lost your key? Sign in with Google using the same email. You get a new key with all your pages, and the old key stops working.</p>
+    </div>
+    <div id="signup-msg" class="msg" role="status"></div>
+    <div id="keybox" class="keybox" style="display:none">
+      <p style="margin:0 0 6px"><b>Your access key.</b> Copy it now. It holds your pages and is shown only once.</p>
+      <p style="margin:0 0 10px"><code id="key"></code></p>
+      <button id="copy-key" class="btn small" type="button">Copy key</button>
+      <button id="download-key" class="btn small light" type="button">Download key file</button>
+    </div>
+  </div>
+  <div>
+    <div class="tabs" role="tablist" aria-label="Code examples">
           <button type="button" role="tab" aria-selected="true" data-tab="rest">curl</button>
           <button type="button" role="tab" aria-selected="false" data-tab="python">Python</button>
           <button type="button" role="tab" aria-selected="false" data-tab="node">JavaScript</button>
@@ -971,15 +287,14 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
     }
   }
 }</code></pre>
-      </div>
-    </div>
+      
   </div>
-</section>
+</div></section>
 
-<section id="faq">
-  <div class="wrap">
-    <h2>Questions</h2>
-    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">Try a sample</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. You can also <a href="/app">read one of your own files</a> of up to 3 pages, twice a day, with no key. Longer files, scans, drawings and batches need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
+<section class="band pad" id="faq"><div class="wrap faq">
+  <h2>Questions people ask first</h2>
+  <div>
+    <details><summary>Can I try it before I sign up?</summary><p>Yes. In <a href="#playground">the sample reader</a> you can read a sample bill, invoice or quote with the real parser, see every line and check, and download the Excel. No key and no email needed. You can also <a href="/app">read one of your own files</a> of up to 3 pages, three a day, with no key. Longer files, scans, drawings and batches need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p></details>
     <details><summary>Can I send many files and be told when they're done?</summary><p>Yes. Send up to 20 files in one background job. You get a job number at once, and when the job ends we send a signed message to your web address with each file's result. One bad file doesn't stop the others, and you pay only for the pages read.</p></details>
     <details><summary>Which documents can it read?</summary><p>Bills of Quantities, supplier quotations, purchase orders, delivery notes, invoices and tax invoices, technical data sheets, CAD and scanned floor plans for takeoff, and Bluebeam or Acrobat markups.</p></details>
     <details><summary>Which file types can I send?</summary><p>PDF, Excel (.xlsx), Word (.docx), CSV and TSV, and pictures (JPEG, PNG, TIFF, GIF, BMP, WebP). Excel, Word and CSV files are read directly, without AI. Photos and scans need the AI reader. Drawing takeoff works on PDF drawings.</p></details>
@@ -995,18 +310,9 @@ curl -X POST {BASE_URL}/v1/webhooks/secret -H "Authorization: Bearer YOUR_KEY"</
     <details><summary>How do I pay?</summary><p><span data-pay="card">Pay by debit or credit card on Stripe's secure checkout page.</span><span data-pay="paypal" hidden>Choose Pay with PayPal to use your PayPal account, or Pay with debit or credit card to type in a card without a PayPal account.</span> Your pages are added as soon as the payment completes. If payment isn't working, the page says so plainly. Nothing is charged until you confirm on the checkout page.</p></details>
     <details><summary>I lost my key. What now?</summary><p id="faq-lost">Keys can't be recovered, because only you hold them. Download the key file when you sign up and keep it somewhere safe.</p></details>
   </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <p class="thanks">Thank you for your business.</p>
-    <span>StructuraMCP is open source under AGPL-3.0. <a href="/boq-pdf-to-excel">Bill of Quantities PDF to Excel</a>, <a href="/boq-template-excel">free BOQ template</a>, <a href="/compare-supplier-quotes-excel">free quote comparison sheet</a>, <a href="/check-boq-for-errors">check a bill for errors</a>, <a href="/invoice-pdf-to-excel">invoice PDF to Excel</a>, <a href="/pdf-markups-to-excel">PDF markups to Excel</a>, <a href="/trust">how we handle your files</a></span>
-    <span>Also from 7ee Studio: <a href="https://statement2sheet.pages.dev/">Statement2Sheet</a>, bank statement PDFs to Excel in your browser</span>
-    <span>For agents and developers: <a href="/llms.txt">llms.txt</a>, <a href="/docs">API docs</a>, <a href="/openapi.json">OpenAPI</a>, <a href="/.well-known/mcp.json">MCP manifest</a></span>
-    <span>Listed on <a href="https://glama.ai/mcp/connectors/io.github.7eeeshan/structura-mcp">Glama</a> and the official MCP Registry</span>
-  </div>
-</footer>
+</div></section>
 </main>
+{PART:foot}
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1034,7 +340,7 @@ function calc() {
   const asked = parseInt($("buy-pages").value, 10) || 0;
   const pages = Math.max(asked, MIN);
   const total = (Math.round(pages * PRICE * 100) / 100).toFixed(2);
-  $("calc").innerHTML = "<b>US$" + total + "</b> for " + pages + " pages"
+  $("calc").innerHTML = "<b>US$" + total + "</b>for " + pages.toLocaleString("en-US") + " pages"
     + (asked > 0 && asked < MIN ? "<br>The smallest order is " + MIN + " pages, so " + asked + " is rounded up to " + MIN + "." : "");
 }
 $("buy-pages").addEventListener("input", calc);
@@ -1160,7 +466,7 @@ function payProblem(e, key, pages) {
   p.textContent = "No money was taken. " + (canStripe ? "You can pay by card instead." : "Please try again in a little while. Your key and pages are safe.");
   div.append(head, p);
   if (canStripe) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "btn small pay-card"; b.textContent = "Pay by card instead";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = "Pay by card instead";
     b.addEventListener("click", async () => {
       b.disabled = true;
       try { await stripeCheckout(key, pages); } catch (err) { b.disabled = false; p.textContent = "Card checkout didn't open either. No money was taken. Please try again later."; }
@@ -1239,16 +545,7 @@ async function stripeCheckout(key, pages) {
   });
 })();
 
-// Mobile menu
-(() => {
-  const btn = $("menu-btn"), menu = $("mnav");
-  const set = (open) => { menu.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
-  btn.addEventListener("click", () => set(!menu.classList.contains("open")));
-  menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
-})();
-
-// Playground: read a built-in sample with the real parser. No key; the server only reads its own samples.
+// The sample reader: the built-in samples, read by the real parser. The result is on the page from the start.
 (() => {
   const picks = [...document.querySelectorAll("#pg-picks button")];
   const COLS = {
@@ -1256,23 +553,46 @@ async function stripeCheckout(key, pages) {
     invoice: [["item_code", "Code"], ["description", "Description"], ["hs_code", "HS code"], ["qty", "Qty", 1], ["unit_price", "Unit price", 1], ["vat_rate", "VAT %", 1], ["net_amount", "Net", 1]],
     quote: [["description", "Description"], ["brand_model", "Brand"], ["unit", "Unit"], ["qty", "Qty", 1], ["unit_price", "Unit price", 1], ["lead_time_days", "Lead (days)", 1], ["amount", "Amount", 1]],
   };
-  const TITLES = { boq: "Sample Bill of Quantities", invoice: "Sample tax invoice", quote: "Sample supplier quote" };
+  const TITLES = { boq: "A made-up Bill of Quantities", invoice: "A made-up tax invoice", quote: "A made-up supplier quote" };
   const ALTS = { boq: "The sample Bill of Quantities: a ruled table of six lines with item, description, unit, quantity, rate and amount",
                  invoice: "The sample tax invoice: seller, buyer, invoice number and dates above a table of four lines with VAT and a total due",
                  quote: "The sample supplier quotation: four lines with brand, unit price, lead time and amount, and a grand total" };
-  let name = "boq", last = null;
+  let name = "boq", last = null, turn = 0;
   const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const num = (v) => (v === null || v === undefined || v === "") ? "" : Number(v).toLocaleString(undefined, { maximumFractionDigits: 3 });
+  const num = (v) => (v === null || v === undefined || v === "") ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 3 });
   const status = $("pg-status");
+  function render(r) {
+    const doc = r.document || {}, items = doc.items || doc.line_items || [];
+    const wrong = items.filter((it) => it.arithmetic_ok === false).length, recon = doc.totals_reconcile;
+    const total = doc.stated_total ?? doc.total;
+    const head = wrong ? wrong + (wrong === 1 ? " line to check." : " lines to check.") : "Every line adds up.";
+    const sub = items.length + " lines read." + (recon === true ? (wrong ? " The total matches the lines, so the mistake is hidden in it." : " The total matches the lines.") : recon === false ? " The total doesn't match the lines." : "")
+      + (total != null ? " Total " + (doc.currency ? doc.currency + " " : "") + num(total) + "." : "") + (doc.due_date ? " Due " + doc.due_date + "." : "") + (doc.valid_until ? " Valid until " + doc.valid_until + "." : "");
+    $("pg-sum").innerHTML = '<p class="head ' + (wrong || recon === false ? "bad" : "good") + '">' + head + '</p><p class="sub">' + esc(sub) + '</p>';
+    const cols = COLS[r.schema] || COLS.boq, rateF = r.schema === "boq" ? "rate" : "unit_price";
+    $("pg-table").innerHTML = '<table><caption class="sr">Lines read from the sample</caption><tr>' + cols.map((c) => '<th scope="col"' + (c[2] ? ' class="n"' : '') + '>' + c[1] + '</th>').join("") + '<th scope="col">Check</th></tr>'
+      + items.map((it) => '<tr' + (it.arithmetic_ok === false ? ' class="wrong"' : '') + '>' + cols.map((c) => '<td' + (c[2] ? ' class="n"' : '') + '>' + esc(c[2] ? num(it[c[0]]) : it[c[0]]) + '</td>').join("")
+        + '<td>' + (it.arithmetic_ok === false ? '<span class="why pen">' + num(it.qty) + ' × ' + num(it[rateF]) + ' is ' + num(Number(it.qty) * Number(it[rateF])) + '</span>' : it.arithmetic_ok ? '<span class="tick">Right</span>' : '') + '</td></tr>').join("") + '</table>';
+    $("pg-json").firstChild.textContent = JSON.stringify({ schema: r.schema, confidence: r.confidence, needs_review: r.needs_review, method: r.method, warnings: r.warnings, document: r.document }, null, 2);
+    $("pg-csv").firstChild.textContent = r.csv || "";
+  }
+  async function read(quiet) {
+    const mine = ++turn, t0 = performance.now(), want = name;
+    if (!quiet) status.textContent = "Reading...";
+    try {
+      const r = await post("/v1/samples/" + want + "/parse", {});
+      if (mine !== turn) return null;
+      last = r; render(r);
+      if (!quiet) status.textContent = "Read in " + Math.max(1, Math.round(performance.now() - t0)) + " ms.";
+      return r;
+    } catch (e) { if (!quiet && mine === turn) status.textContent = "Couldn't read the sample just now. Please try again."; return null; }
+  }
   function pick(n) {
     name = n; last = null;
     picks.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.sample === n)));
     $("pg-img").src = "/v1/samples/" + n + "/preview.png"; $("pg-img").alt = ALTS[n];
     $("pg-pdf").href = "/v1/samples/" + n + ".pdf"; $("pg-cap").textContent = TITLES[n] + ", 1 page";
-    $("pg-sum").hidden = true; $("pg-xlsx").disabled = true;
-    $("pg-table").innerHTML = '<div class="pg-empty">Press <b>Read this PDF</b> to see every line it finds.</div>';
-    $("pg-json").firstChild.textContent = ""; $("pg-csv").firstChild.textContent = "";
-    status.textContent = "Free. Takes a second.";
+    read(false);
   }
   picks.forEach((b, i) => {
     b.addEventListener("click", () => pick(b.dataset.sample));
@@ -1282,103 +602,25 @@ async function stripeCheckout(key, pages) {
       const next = picks[(i + d + picks.length) % picks.length]; next.focus(); pick(next.dataset.sample);
     });
   });
-  function render(r) {
-    const doc = r.document || {}, items = doc.items || doc.line_items || [];
-    const wrong = items.filter((it) => it.arithmetic_ok === false);
-    const pct = Math.round((r.confidence || 0) * 100);
-    const head = [];
-    if (doc.project_name) head.push(["Project", doc.project_name]);
-    if (doc.invoice_number) head.push(["Invoice", doc.invoice_number]);
-    if (doc.quote_number) head.push(["Quote", doc.quote_number]);
-    const party = (doc.seller || doc.supplier || {}).name; if (party) head.push([doc.seller ? "Seller" : "Supplier", party]);
-    if (doc.invoice_date || doc.quote_date) head.push(["Date", doc.invoice_date || doc.quote_date]);
-    if (doc.due_date) head.push(["Due", doc.due_date]);
-    if (doc.valid_until) head.push(["Valid until", doc.valid_until]);
-    const total = doc.stated_total ?? doc.total;
-    if (total != null) head.push(["Total", (doc.currency ? doc.currency + " " : "") + num(total)]);
-    const recon = doc.totals_reconcile;
-    $("pg-sum").innerHTML = '<div class="meter" style="--v:' + pct + '" aria-label="Confidence ' + pct + ' percent"><b>' + pct + '%</b><span>confidence</span></div>'
-      + '<div class="badges">'
-      + '<span class="badge">' + items.length + ' lines read</span>'
-      + (recon === true ? '<span class="badge good">&#10003; Total matches the lines</span>' : recon === false ? '<span class="badge warn">&#10007; Total doesn\'t match the lines</span>' : '')
-      + (wrong.length ? '<span class="badge warn">' + wrong.length + ' line' + (wrong.length > 1 ? 's' : '') + ' to check</span>' : '<span class="badge good">&#10003; Every line adds up</span>')
-      + '<span class="badge mark">' + (r.method === "deterministic" ? "Read without AI" : esc(r.method)) + '</span>'
-      + '<span class="badge">US$0.00 &middot; sample</span></div>'
-      + '<div class="hdr">' + head.map(([k, v]) => '<span>' + esc(k) + ': <b>' + esc(v) + '</b></span>').join("") + '</div>';
-    $("pg-sum").hidden = false;
-    const cols = COLS[r.schema] || COLS.boq;
-    const qtyF = "qty", rateF = r.schema === "boq" ? "rate" : "unit_price", amtF = r.schema === "boq" || r.schema === "quote" ? "amount" : "net_amount";
-    let html = '<table><caption class="sr">Lines read from the sample</caption><tr>'
-      + cols.map((c) => '<th scope="col"' + (c[2] ? ' class="n"' : '') + '>' + c[1] + '</th>').join("") + '<th scope="col">Check</th></tr>';
-    for (const it of items) {
-      const bad = it.arithmetic_ok === false;
-      const should = (it[qtyF] != null && it[rateF] != null) ? Number(it[qtyF]) * Number(it[rateF]) : null;
-      html += '<tr' + (bad ? ' class="wrong"' : '') + '>' + cols.map((c) => '<td' + (c[2] ? ' class="n"' : '') + '>' + esc(c[2] ? num(it[c[0]]) : it[c[0]]) + '</td>').join("")
-        + '<td>' + (bad ? '<span class="why">&#10007; ' + num(it[qtyF]) + ' &times; ' + num(it[rateF]) + ' is ' + num(should) + '</span>' : it.arithmetic_ok ? '<span class="okc">&#10003;</span>' : '') + '</td></tr>';
-    }
-    html += '</table>';
-    $("pg-table").innerHTML = html;
-    $("pg-json").firstChild.textContent = JSON.stringify({ schema: r.schema, confidence: r.confidence, needs_review: r.needs_review, method: r.method, warnings: r.warnings, document: r.document }, null, 2);
-    $("pg-csv").firstChild.textContent = r.csv || "";
-    $("pg-xlsx").disabled = false;
-    status.textContent = "Read " + items.length + " lines in " + r._ms + " ms" + (wrong.length ? ". The marked line doesn't add up." : ".");
-  }
-  $("pg-run").addEventListener("click", async () => {
-    const btn = $("pg-run"); btn.disabled = true; status.textContent = "Reading...";
-    $("pg-table").innerHTML = '<div style="padding:14px 16px"><div class="skeleton"></div><div class="skeleton" style="width:86%"></div><div class="skeleton" style="width:72%"></div><div class="skeleton" style="width:90%"></div></div>';
-    const t0 = performance.now();
-    try {
-      const r = await post("/v1/samples/" + name + "/parse", {});
-      r._ms = Math.max(1, Math.round(performance.now() - t0));
-      last = r; render(r);
-    } catch (e) { status.textContent = "Couldn't read the sample just now. Please try again."; $("pg-table").innerHTML = '<div class="pg-empty">Nothing to show yet.</div>'; }
-    btn.disabled = false;
-  });
-  document.querySelectorAll(".pg-views button").forEach((b) => b.addEventListener("click", () => {
+  $("pg-run").addEventListener("click", () => read(false));
+  document.querySelectorAll(".pg-views button").forEach((b) => b.addEventListener("click", async () => {
     document.querySelectorAll(".pg-views button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
     ["table", "json", "csv"].forEach((v) => { $("pg-" + v).hidden = v !== b.dataset.view; });
+    if (!last) await read(false);
   }));
   $("pg-xlsx").addEventListener("click", async () => {
-    if (!last) return;
-    const r = await fetch("/v1/export/xlsx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ schema: last.schema, document: last.document }) });
-    if (!r.ok) { status.textContent = "The Excel file couldn't be made just now."; return; }
+    const r0 = last || await read(false);
+    if (!r0) return;
+    const r = await fetch("/v1/export/xlsx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ schema: r0.schema, document: r0.document }) }).catch(() => null);
+    if (!r || !r.ok) { status.textContent = "The Excel file couldn't be made just now."; return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "sample-" + name + ".xlsx";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    status.textContent = "Downloaded.";
   });
   $("pg-curl").addEventListener("click", async () => {
     const cmd = "curl -X POST " + location.origin + "/v1/samples/" + name + "/parse";
     try { await navigator.clipboard.writeText(cmd); status.textContent = "Copied: " + cmd; } catch (e) { status.textContent = cmd; }
   });
-})();
-
-// Header turns light once the dark hero has scrolled away.
-(() => {
-  const nav = $("nav"), hero = document.querySelector(".hero");
-  const set = () => nav.classList.toggle("solid", window.scrollY > hero.offsetHeight - 70);
-  window.addEventListener("scroll", set, { passive: true }); set();
-})();
-
-// Demo: four steps on a loop. Pausable, and shown as the finished result when motion is reduced.
-(() => {
-  const stage = $("stage"), caps = [...$("caps").children], play = $("play"), rig = $("rig");
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let step = 1, timer = null;
-  const show = (n) => { step = n; stage.dataset.step = n; caps.forEach((c, i) => c.classList.toggle("on", i === n - 1)); };
-  const start = () => { timer = setInterval(() => show(step % 4 + 1), 2800); play.textContent = "Pause demo"; play.setAttribute("aria-pressed", "false"); };
-  const stop = () => { clearInterval(timer); timer = null; play.textContent = "Play demo"; play.setAttribute("aria-pressed", "true"); };
-  play.addEventListener("click", () => (timer ? stop() : start()));
-  caps.forEach((c, i) => c.addEventListener("click", () => { stop(); show(i + 1); }));
-  if (still) { show(4); stop(); } else { start(); }
-  // A small tilt that follows the pointer, on screens with a mouse.
-  if (!still && window.matchMedia("(pointer:fine)").matches) {
-    stage.addEventListener("pointermove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      rig.style.setProperty("--ry", (-24 + x * 16).toFixed(1) + "deg");
-      rig.style.setProperty("--rx", (16 - y * 10).toFixed(1) + "deg");
-    });
-    stage.addEventListener("pointerleave", () => { rig.style.removeProperty("--ry"); rig.style.removeProperty("--rx"); });
-  }
 })();
 
 // Add files: keep the chosen files in this browser and open the app with them ready to read.
@@ -1413,99 +655,6 @@ async function stripeCheckout(key, pages) {
   add.addEventListener("drop", (e) => { e.preventDefault(); take(e.dataTransfer.files); });
 })();
 
-// Benchmark figures count up once when they come into view
-(() => {
-  const nums = [...document.querySelectorAll(".figures strong")];
-  if (!nums.length || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const run = (el) => {
-    const end = parseInt(el.textContent, 10); if (!end) return;
-    const t0 = performance.now(), dur = 1100;
-    const tick = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + "%"; if (k < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  };
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }), { threshold: .6 });
-  nums.forEach((n) => io.observe(n));
-})();
-
-// Try it: an editable bill whose sums are checked as you type.
-(() => {
-  const sheet = $("sheet"); if (!sheet) return;
-  const num = (s) => { const v = parseFloat(String(s).replace(/[,\s]/g, "")); return isFinite(v) ? v : NaN; };
-  const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  const close = (a, b) => Math.abs(a - b) < 0.0055;
-  const start = [...sheet.querySelectorAll("input")].map((i) => i.value);
-  function check() {
-    let wrong = 0, statedSum = 0, rightSum = 0, bad = false;
-    sheet.querySelectorAll("tr[data-row]").forEach((tr) => {
-      const [q, r, a] = ["q", "r", "a"].map((f) => num(tr.querySelector(`[data-f="${f}"]`).value));
-      const cell = tr.querySelector(".chk");
-      if ([q, r, a].some(isNaN)) { tr.classList.remove("wrong"); cell.innerHTML = '<span class="no">Enter a number</span>'; bad = true; return; }
-      const should = Math.round(q * r * 1000) / 1000;
-      statedSum += a; rightSum += should;
-      if (close(should, a)) { tr.classList.remove("wrong"); cell.innerHTML = '<span class="yes">&#10003; Right</span>'; }
-      else { wrong++; tr.classList.add("wrong"); cell.innerHTML = `<span class="no">Should be ${fmt(should)}</span><span class="no"><button type="button" data-fix="${should}">Fix it</button></span>`; }
-    });
-    const total = num($("sheet-total").value), trow = sheet.querySelector(".totrow"), tchk = $("sheet-total-chk"), v = $("sheet-verdict");
-    if (bad || isNaN(total)) { v.className = "verdict"; v.textContent = "Every box needs a number to check the bill."; tchk.innerHTML = ""; trow.classList.remove("wrong"); return; }
-    const totOk = close(total, statedSum);
-    trow.classList.toggle("wrong", !totOk);
-    tchk.innerHTML = totOk ? '<span class="yes">&#10003; Matches the lines</span>' : `<span class="no">Lines add up to ${fmt(statedSum)}</span>`;
-    const diff = rightSum - total;
-    if (!wrong && totOk) { v.className = "verdict allgood"; v.innerHTML = "<b>Every line and the total are right.</b> This bill can go out."; }
-    else if (wrong && totOk) { v.className = "verdict"; v.innerHTML = `The total matches the lines as written, but <b>${wrong} ${wrong === 1 ? "line is" : "lines are"} wrong</b>. The correct total is ${fmt(rightSum)}, ${fmt(Math.abs(diff))} ${diff >= 0 ? "more" : "less"}.`; }
-    else { v.className = "verdict"; v.innerHTML = `<b>The stated total is off.</b> With every line corrected, the bill comes to ${fmt(rightSum)}.`; }
-  }
-  sheet.addEventListener("input", check);
-  sheet.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-fix]"); if (!b) return;
-    const a = b.closest("tr").querySelector('[data-f="a"]'); a.value = fmt(parseFloat(b.dataset.fix)); check(); a.focus();
-  });
-  $("sheet-reset").addEventListener("click", () => { sheet.querySelectorAll("input").forEach((i, n) => { i.value = start[n]; }); check(); });
-  check();
-
-  // Revision compare: two versions of the same bill, and what changed between them.
-  const A = [["A1.1", "Excavation, m³", 420, 3.25], ["A1.2", "Blinding 75 mm, m²", 180, 4.8], ["A1.3", "RC C35 footings, m³", 64, 58.5], ["A1.4", "Formwork to footings, m²", 96, 6.25]];
-  const B = [["A1.1", "Excavation, m³", 450, 3.25], ["A1.2", "Blinding 75 mm, m²", 180, 4.8], ["A1.4", "Formwork to footings, m²", 96, 6.75], ["A1.5", "RC ground beams, m³", 28, 61]];
-  const amt = (l) => l[2] * l[3], sum = (ls) => ls.reduce((t, l) => t + amt(l), 0);
-  const head = '<tr><th>Item</th><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th>Change</th></tr>';
-  const cells = (l) => `<td>${l[0]}</td><td>${l[1]}</td><td class="n">${l[2]}</td><td class="n">${fmt(l[3])}</td><td class="n">${fmt(amt(l))}</td>`;
-  function showRev(which) {
-    document.querySelectorAll("[data-rev]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rev === which)));
-    const t = $("revtable"), v = $("rev-verdict");
-    if (which !== "diff") {
-      const ls = which === "a" ? A : B;
-      t.innerHTML = head.replace("<th>Change</th>", "<th></th>") + ls.map((l) => `<tr>${cells(l)}<td></td></tr>`).join("") +
-        `<tr class="totrow"><td></td><td><b>Total</b></td><td></td><td></td><td class="n"><b>${fmt(sum(ls))}</b></td><td></td></tr>`;
-      v.className = "verdict"; v.textContent = which === "a" ? "Rev A, as first issued." : "Rev B, as reissued. Press What changed to see the difference.";
-      return;
-    }
-    const codes = [...new Set([...A, ...B].map((l) => l[0]))].sort();
-    let rows = "", n = { add: 0, rem: 0, chg: 0 };
-    codes.forEach((c) => {
-      const a = A.find((l) => l[0] === c), b = B.find((l) => l[0] === c);
-      if (a && !b) { n.rem++; rows += `<tr class="rem">${cells(a)}<td><span class="tag rem">Removed</span> &minus;${fmt(amt(a))}</td></tr>`; }
-      else if (b && !a) { n.add++; rows += `<tr class="add">${cells(b)}<td><span class="tag add">Added</span> +${fmt(amt(b))}</td></tr>`; }
-      else if (a[2] !== b[2] || a[3] !== b[3]) {
-        n.chg++; const d = amt(b) - amt(a);
-        rows += `<tr class="chg"><td>${b[0]}</td><td>${b[1]}</td><td class="n">${b[2]}${a[2] !== b[2] ? `<span class="was">was ${a[2]}</span>` : ""}</td>` +
-          `<td class="n">${fmt(b[3])}${a[3] !== b[3] ? `<span class="was">was ${fmt(a[3])}</span>` : ""}</td><td class="n">${fmt(amt(b))}</td>` +
-          `<td><span class="tag chg">Changed</span> ${d >= 0 ? "+" : "&minus;"}${fmt(Math.abs(d))}</td></tr>`;
-      } else rows += `<tr>${cells(b)}<td><span class="tag same">Same</span></td></tr>`;
-    });
-    const d = sum(B) - sum(A);
-    t.innerHTML = head + rows + `<tr class="totrow"><td></td><td><b>Total</b></td><td></td><td></td><td class="n"><b>${fmt(sum(B))}</b><span class="was">was ${fmt(sum(A))}</span></td><td><b>${d >= 0 ? "+" : "&minus;"}${fmt(Math.abs(d))}</b></td></tr>`;
-    v.className = "verdict"; v.innerHTML = `${n.add} added, ${n.rem} removed, ${n.chg} changed. <b>The bill went ${d >= 0 ? "up" : "down"} by ${fmt(Math.abs(d))}.</b>`;
-  }
-  document.querySelectorAll("[data-rev]").forEach((b) => b.addEventListener("click", () => showRev(b.dataset.rev)));
-  showRev("diff");
-
-  // The two example tabs.
-  const tabs = document.querySelectorAll("[data-try]");
-  tabs.forEach((tab) => tab.addEventListener("click", () => {
-    tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", String(on)); $(t.getAttribute("aria-controls")).hidden = !on; });
-  }));
-})();
-
 // Pages slider, kept in step with the number box.
 (() => {
   const box = $("buy-pages"), range = $("buy-range"); if (!box || !range) return;
@@ -1513,24 +662,6 @@ async function stripeCheckout(key, pages) {
   range.addEventListener("input", () => { box.value = range.value; box.dispatchEvent(new Event("input")); paint(); });
   box.addEventListener("input", () => { const v = parseInt(box.value, 10); if (v) { range.value = Math.min(Math.max(v, +range.min), +range.max); paint(); } });
   paint();
-})();
-
-// The ledger behind the hero drifts a little with the pointer.
-(() => {
-  const hero = document.querySelector(".hero"), ledger = document.querySelector(".ledger");
-  if (!hero || !ledger || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
-  hero.addEventListener("pointermove", (e) => {
-    const r = hero.getBoundingClientRect();
-    ledger.style.setProperty("--px", ((e.clientX - r.left) / r.width - .5).toFixed(3));
-    ledger.style.setProperty("--py", ((e.clientY - r.top) / r.height - .5).toFixed(3));
-  });
-  hero.addEventListener("pointerleave", () => { ledger.style.removeProperty("--px"); ledger.style.removeProperty("--py"); });
-})();
-
-// The invoice header carries today's date.
-(() => {
-  const d = document.getElementById("inv-date"); if (!d) return;
-  d.textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 })();
 </script>
 </body>

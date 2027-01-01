@@ -38,7 +38,7 @@ from src.documents import as_pdf, check_size, decode_base64_pdf, fetch_pdf
 from src.errors import AgentError, from_exception, payload
 from src.extractors.deterministic import ExtractionError, open_pdf
 from src.extractors.pipeline import PIPELINE_VERSION
-from src.guides import FILES, XLSX, guide_html, guides
+from src.guides import ASSETS, FILES, XLSX, assemble, guide_html, guides
 from src.idle import IdleMiddleware, IdleTracker, make_idle_hook
 from src.mcp_tools import TOOL_NAMES, mcp
 from src.schemas import resolve_schema, schema_catalog
@@ -316,7 +316,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         svc = get_services().settings
         from src.billing.paypal import MIN_PAGES
 
-        return text.replace("{BASE_URL}", svc.public_base_url.rstrip("/")).replace(
+        return assemble(text).replace("{BASE_URL}", svc.public_base_url.rstrip("/")).replace(
             "{PRICE_PER_PAGE}", f"{svc.price_per_page_usd:.2f}").replace(
             "{FREE_TRIAL_PAGES}", str(svc.free_trial_pages)).replace(
             "{MIN_PAGES}", str(MIN_PAGES)).replace(
@@ -348,11 +348,6 @@ def create_app(services: Services | None = None) -> FastAPI:
         # What happens to an uploaded file: what is kept, for how long, and who sees it.
         return HTMLResponse(_render_public("trust.html"))
 
-    @app.get("/boq-pdf-to-excel", response_class=HTMLResponse, include_in_schema=False)
-    async def boq_guide() -> HTMLResponse:
-        # A plain-language page for people searching for a way to get a Bill of Quantities out of a PDF.
-        return HTMLResponse(_render_public("boq-pdf-to-excel.html"))
-
     # Pages for people searching for a template, a check or a conversion (src/guides.py, public/guides.json).
     async def guide_page(request: Request) -> HTMLResponse:
         return HTMLResponse(_fill(guide_html(request.url.path.rstrip("/"))))
@@ -366,6 +361,15 @@ def create_app(services: Services | None = None) -> FastAPI:
             raise AgentError("not_found", "There is no such file.", "See /boq-template-excel.", status=404)
         return Response((ROOT / "public" / "files" / name).read_bytes(), media_type=XLSX,
                         headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "public, max-age=3600"})
+
+    # One style sheet and two small scripts for every page. The ?v= in the address follows the file's content.
+    async def asset(request: Request) -> Response:
+        name = request.url.path.lstrip("/")
+        return Response((ROOT / "public" / name).read_bytes(), media_type=ASSETS[name],
+                        headers={"Cache-Control": "public, max-age=31536000, immutable" if request.query_params.get("v") else "public, max-age=300"})
+
+    for asset_name in ASSETS:
+        app.add_api_route(f"/{asset_name}", asset, response_class=Response, include_in_schema=False)
 
     @app.get("/share.png", include_in_schema=False)
     async def share_picture() -> Response:
@@ -383,7 +387,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         base = get_services().settings.public_base_url.rstrip("/")
         updated = {path: f"<lastmod>{g['updated']}</lastmod>" for path, g in guides().items()}
         urls = "".join(f"<url><loc>{base}{path}</loc>{updated.get(path, '')}</url>"
-                       for path in ("/", "/app", "/boq-pdf-to-excel", *guides(), "/trust"))
+                       for path in ("/", "/app", *guides(), "/trust"))
         return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                         f"{urls}</urlset>\n", media_type="application/xml")
 

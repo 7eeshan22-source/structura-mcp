@@ -1,5 +1,33 @@
 [
  {
+  "path": "/boq-pdf-to-excel",
+  "title": "Bill of Quantities PDF to Excel, with the sums checked",
+  "h1": "Bill of Quantities PDF to Excel",
+  "desc": "Turn a Bill of Quantities PDF into an Excel sheet with item, description, unit, quantity, rate and amount in their own columns, and every sum checked.",
+  "intro": "Copying a priced bill out of a PDF loses the columns, splits long descriptions over several rows and turns numbers into text. StructuraMCP reads the bill as a table and checks the arithmetic before you get it.",
+  "cta": "<a href=\"/app\">Read my bill free</a> No sign-up for three files a day, up to 3 pages each. Or <a href=\"/#playground\">see one that has been read</a>.",
+  "body": "<h2>How it works</h2><dl><dt>1. Upload</dt><dd>Choose the PDF in the <a href=\"/app\">app</a>. Excel, Word and CSV bills work too.</dd><dt>2. Check</dt><dd>Lines where quantity times rate doesn't equal the amount are listed, along with totals that don't add up.</dd><dt>3. Download</dt><dd>Take the table as Excel or CSV, with real numbers you can price and sum.</dd></dl><h2>What you get for each line</h2><dl><dt>Item number</dt><dd>As printed in the bill, with the section it belongs to.</dd><dt>Description</dt><dd>One cell, even when the bill spreads it over several lines.</dd><dt>Unit, quantity, rate, amount</dt><dd>Separate columns, as numbers.</dd></dl><h2>After the bill is in Excel</h2><p>Read the supplier quotes the same way and compare them line by line, or check a quote against your bill to find missing items, different units and different quantities.</p>",
+  "faq": [
+   [
+    "Can it read a scanned bill?",
+    "Clear printed scans can be read, and pages the reader is unsure about come back marked for review. A PDF made straight from Excel, Word or estimating software gives the best result."
+   ],
+   [
+    "What does it cost?",
+    "The first {FREE_TRIAL_PAGES} pages are free. After that it is ${PRICE_PER_PAGE} for each page read, with a smallest order of {MIN_PAGES} pages. There is no subscription."
+   ],
+   [
+    "Is my bill kept?",
+    "No. The file is read in memory and not saved. The table read from it is kept for up to 30 days, so sending the same file again is instant and free."
+   ],
+   [
+    "Can it compare two versions of a bill?",
+    "Yes. Give it the old and the new bill and it lists the lines that were added, removed or changed, with the total before and after."
+   ]
+  ],
+  "updated": "2027-01-01"
+ },
+ {
   "path": "/boq-template-excel",
   "title": "Free BOQ template for Excel, with the sums built in",
   "h1": "Free bill of quantities template for Excel",
@@ -46,25 +74,29 @@
    ],
    [
     "Do you keep my prices?",
-    "The calculator runs on this page, and nothing leaves it while you type. When you press Download as Excel, the figures are sent to make the file and aren't kept."
+    "The calculator runs on this page, and nothing leaves it while you type. When you press Download Excel, the figures are sent to make the file and aren't kept."
    ],
    [
     "What counts as an odd rate?",
     "In the Excel sheet, one that is more than 50% away from the middle rate on that line. It isn't always a mistake, but it is worth a call."
    ]
   ],
-  "tool": "compare-tool.html",
+  "tool": "quotes",
   "updated": "2027-01-01"
  },
  {
   "path": "/check-boq-for-errors",
   "title": "Check a Bill of Quantities for errors, free",
   "h1": "Check a Bill of Quantities for arithmetic errors",
-  "desc": "Find lines where quantity times rate doesn't equal the amount, totals that don't add up and missing rates in a Bill of Quantities. Free for a short file.",
-  "intro": "One wrong line in a tender can cost more than the profit on the job. Upload the bill and see every line where the sum is wrong, before the client does.",
-  "cta": "<a href=\"/app\"><b>Check a bill now</b></a> A file of up to 3 pages is free with no sign-up, or <a href=\"/#playground\">watch it find the mistake in a sample</a>.",
+  "desc": "Paste a Bill of Quantities and see every line where quantity times rate doesn't equal the amount, and every total that doesn't add up. Free, no sign-up.",
+  "intro": "One wrong line in a tender can cost more than the profit on the job. Paste the bill below and see every line where the sum is wrong, before the client does.",
+  "cta": "<a href=\"/app\">Check a PDF or Excel file</a> The app reads the file for you. Up to 3 pages is free with no sign-up.",
   "body": "<h2>What gets checked</h2><dl><dt>Every line</dt><dd>Quantity times rate against the printed amount.</dd><dt>Every total</dt><dd>The sum of the lines against the total printed on the bill.</dd><dt>Missing values</dt><dd>Lines with a quantity and no rate, or a rate and no quantity.</dd><dt>Doubtful reading</dt><dd>Cells the reader isn't sure of are marked, and a click shows the place on the page once you have a free key.</dd></dl><h2>Where the mistakes come from</h2><dl><dt>Late changes</dt><dd>A quantity changes on the last evening and the amount stays.</dd><dt>Hidden rows</dt><dd>A filtered row is left out of what you see and still counts in the total, or the other way round.</dd><dt>Rounding</dt><dd>Rates shown with two decimals and stored with more give an amount that is a little off.</dd><dt>Page carry-forwards</dt><dd>A page total typed by hand is copied to the next page before the last change.</dd></dl><h2>If you find one after sending</h2><p>Tell the client in writing at once, and look at the tender conditions first. Many say whether the rate or the amount counts when they disagree. In most forms the rate stands.</p><p>Building the bill yourself? Start from the <a href=\"/boq-template-excel\">free template</a>, which checks each line as you type.</p>",
   "faq": [
+   [
+    "Do you keep the bill I paste?",
+    "No. The bill is checked on this page, and nothing leaves it while you type. When you press Download Excel, the figures are sent to make the file and aren't kept."
+   ],
    [
     "Does it work on a scanned bill?",
     "Clear printed scans can be read with a free key, and doubtful pages come back marked for review."
@@ -76,6 +108,36 @@
    [
     "Does it check my prices?",
     "No. It checks the arithmetic and what is missing. Whether a rate is right for the job is yours to judge."
+   ]
+  ],
+  "updated": "2027-01-01",
+  "tool": "bill"
+ },
+ {
+  "path": "/quantity-calculator",
+  "title": "Construction quantity calculator: concrete, blocks, tiles",
+  "h1": "Work out quantities for a small job",
+  "desc": "Free calculator for concrete, excavation, blockwork, tiles, paint and steel bars. See the drawing change as you type, build a priced bill and download it as Excel.",
+  "intro": "Type the sizes and see how much to order. Add each answer to a bill, put a rate next to it, and take it away as Excel.",
+  "tool": "quantity",
+  "cta": "<a href=\"/boq-template-excel\">Get the full bill template</a> For a bigger job: three bills, a summary, contingency and VAT.",
+  "body": "<h2>How each answer is worked out</h2><dl><dt>Concrete</dt><dd>Length × width × thickness × how many. The bill takes the net volume. The order adds your waste.</dd><dt>Excavation</dt><dd>Length × width × depth, measured in the ground. Dug soil takes more room, so the lorry loads use the swollen volume.</dd><dt>Blockwork</dt><dd>Wall length × height, less doors and windows. Each block counts with a 10 mm joint around it.</dd><dt>Tiles</dt><dd>Floor area divided by the area of one tile, plus the extra for cuts. Joints aren't taken off, so the answer is on the safe side.</dd><dt>Plaster and paint</dt><dd>All four walls, less doors and windows. Litres are the area × coats, divided by what one litre covers.</dd><dt>Steel bars</dt><dd>Bar size in mm, squared, divided by 162, gives kilos for each metre. Then times length and number.</dd></dl><h2>Before you order</h2><dl><dt>Waste</dt><dd>5% is common for concrete and blocks, and 10% for tiles in a simple room. Patterns and small rooms need more.</dd><dt>Swell</dt><dd>Sand swells by about 10 to 15%, ordinary soil by 20 to 30%, and broken rock by 50% or more.</dd><dt>Coverage</dt><dd>Use the figure on the paint tin. New plaster takes more on the first coat.</dd></dl><h2>Have a drawing already?</h2><p>The <a href=\"/app\">app</a> can measure room areas, lengths and counts from a PDF plan. Drawings need a free key, which comes with {FREE_TRIAL_PAGES} free pages.</p>",
+  "faq": [
+   [
+    "How much concrete do I need for a slab?",
+    "Multiply length by width by thickness in metres. A slab 12 m by 8 m and 150 mm thick is 12 × 8 × 0.15 = 14.4 m³. With 5% for waste, order about 15.1 m³."
+   ],
+   [
+    "How many blocks are in a square metre?",
+    "With 400 × 200 mm blocks and 10 mm joints, about 11.6. Add 5% for breakages and cuts."
+   ],
+   [
+    "How do I work out the weight of steel bars?",
+    "Square the bar size in mm and divide by 162 to get kilos for each metre. A 12 mm bar weighs 0.889 kg a metre."
+   ],
+   [
+    "Is my bill saved?",
+    "No. It stays on this page and is gone when you close it. When you press Download Excel, the figures are sent to make the file and aren't kept."
    ]
   ],
   "updated": "2027-01-01"

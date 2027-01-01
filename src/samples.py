@@ -22,8 +22,8 @@ import pymupdf
 FONT, BOLD = "helv", "hebo"
 PAGE = (595, 842)
 INK = (0.09, 0.13, 0.17)
-FORM = (0.12, 0.2, 0.79)
-TINT = (0.91, 0.92, 0.99)
+FORM = (0.05, 0.23, 0.18)
+TINT = (0.86, 0.92, 0.85)
 
 
 @dataclass(frozen=True)

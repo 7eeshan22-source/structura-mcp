@@ -1,14 +1,17 @@
 """Plain-language pages for people searching for a job this service does: templates, checks, conversions.
 
-The words live in public/guides.json. The look comes from the Bill of Quantities guide page, so there is one
-style to keep. Each page has its own title, description, canonical address and questions for search engines.
+The words live in public/guides.json, the look in public/site.css, and the pieces that pages share (menu, foot,
+free tools) in public/parts. Each page has its own title, description, canonical address and questions for
+search engines.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from functools import cache
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -18,21 +21,33 @@ FILES = ("bill-of-quantities-template.xlsx", "supplier-quote-comparison-template
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
+ASSETS = {"site.css": "text/css", "tools.js": "text/javascript", "menu.js": "text/javascript"}
+
+
+@cache
+def asset_url(name: str) -> str:
+    """The address changes when the file does, so browsers can keep it for a year."""
+    return f"/{name}?v={sha256((PUBLIC / name).read_bytes()).hexdigest()[:10]}"
+
+
+@cache
+def _part(name: str) -> str:
+    return (PUBLIC / "parts" / f"{name}.html").read_text(encoding="utf-8")
+
+
+def assemble(text: str) -> str:
+    """Put the shared pieces and the addresses of the style sheet and scripts into a page."""
+    text = re.sub(r"\{PART:([a-z]+)\}", lambda m: _part(m[1]), text)
+    return re.sub(r"\{ASSET:([a-z.]+)\}", lambda m: asset_url(m[1]), text)
+
+
 @cache
 def guides() -> dict[str, dict[str, Any]]:
     return {g["path"]: g for g in json.loads((PUBLIC / "guides.json").read_text(encoding="utf-8"))}
 
 
-@cache
-def _style() -> str:
-    page = (PUBLIC / "boq-pdf-to-excel.html").read_text(encoding="utf-8")
-    return page[page.index('<meta name="theme-color"'):page.index("</style>") + len("</style>")]
-
-
 def see_also(path: str = "") -> str:
-    links = [("/boq-pdf-to-excel", "Bill of Quantities PDF to Excel")]
-    links += [(g["path"], g["h1"]) for g in guides().values()]
-    return " · ".join(f'<a href="{p}">{escape(t)}</a>' for p, t in links if p != path)
+    return "".join(f'<li><a href="{g["path"]}">{escape(g["h1"])}</a></li>' for g in guides().values() if g["path"] != path)
 
 
 @cache
@@ -45,7 +60,11 @@ def guide_html(path: str) -> str:
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "StructuraMCP", "item": "{BASE_URL}/"},
         {"@type": "ListItem", "position": 2, "name": g["h1"], "item": "{BASE_URL}" + path}]}
-    tool = (PUBLIC / g["tool"]).read_text(encoding="utf-8") if g.get("tool") else ""
+    name = g.get("tool")
+    frame = "tool" if name == "bill" else "tool sheetbox"   # the bill checker brings its own sheet
+    tool = f'<div class="{frame}">{{PART:{name}}}</div>' if name else ""
+    wide = " wide" if name else ""
+    scripts = "".join(f'<script src="{{ASSET:{f}}}" defer></script>' for f in ("menu.js", *(["tools.js"] if name else [])))
     day = date.fromisoformat(g["updated"])
     questions = "".join(f"<dt>{escape(q)}</dt><dd>{escape(a)}</dd>" for q, a in g["faq"])
     return f"""<!DOCTYPE html>
@@ -63,29 +82,29 @@ def guide_html(path: str) -> str:
 <meta property="og:url" content="{{BASE_URL}}{path}">
 <meta property="og:image" content="{{BASE_URL}}/share.png">
 <meta name="twitter:card" content="summary_large_image">
-{_style()}
+<meta name="theme-color" content="#dcead9">
+{{PART:fonts}}{scripts}
 <script type="application/ld+json">{json.dumps(faq, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>
 </head>
 <body>
-<header class="top"><div class="in">
-  <a class="brand" href="/"><b></b>StructuraMCP</a>
-  <nav aria-label="Site"><a href="/app">App</a><a href="/#pricing">Pricing</a><a class="go" href="/app">Read a file free</a></nav>
-</div></header>
-<main class="trust">
+<a class="skip" href="#main">Skip to content</a>
+{{PART:nav}}<div class="doc"><main class="trust{wide}" id="main" tabindex="-1">
   <h1>{escape(g["h1"])}</h1>
   <p class="muted">{g["intro"]}</p>
   {tool}
   <p class="cta">{g["cta"]}</p>
+  <div class="paper sheetbox">
   {g["body"]}
   <h2>Questions</h2>
   <dl>{questions}</dl>
+  </div>
   <div class="endcta"><h2>Skip the typing</h2><p>Drop in the PDF and get the table, with every sum checked. Three files a day without signing up.</p>
   <a href="/app">Read my file free</a></div>
   <h2>More free help</h2>
-  <p>{see_also(path)}</p>
-  <footer>Updated <time datetime="{g["updated"]}">{day.day} {day:%B %Y}</time>. Read <a href="/trust">how we handle your files</a>, or go back to the <a href="/">home page</a>.</footer>
-</main>
-</body>
+  <ul class="guides">{see_also(path)}</ul>
+  <p class="updated">Updated <time datetime="{g["updated"]}">{day.day} {day:%B %Y}</time></p>
+</main></div>
+{{PART:foot}}</body>
 </html>
 """
