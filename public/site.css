@@ -133,7 +133,7 @@ input[type=checkbox], input[type=radio] { width:20px; min-height:20px; accent-co
 .bt-chk > * { margin-left:12px; } .bt-chk .pen { display:block; font-size:19px; padding-top:5px; }
 .bt-chk .fix { min-height:30px; padding:0; margin-bottom:5px; border:0; background:none; color:var(--ink); font:600 15px var(--body); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .bt tr.is-wrong td:not(.bt-chk) { background:var(--hi-soft); }
-.bt tr.is-wrong td.bt-amt:not(.bt-chk) { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cpath d='M66 4C30 1 5 11 4 26c-1 14 24 21 58 20 32-1 55-9 54-23C115 9 86 3 48 8' fill='none' stroke='%23cf2318' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/calc(100% - 2px) calc(100% - 2px) no-repeat, var(--hi-soft); }
+.bt tr.is-wrong td.bt-amt:not(.bt-chk) { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cpath d='M66 4C30 1 5 11 4 26c-1 14 24 21 58 20 32-1 55-9 54-23C115 9 86 3 48 8' fill='none' stroke='%23cf2318' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center 2px/calc(100% - 2px) 44px no-repeat, var(--hi-soft); }
 .bt tr.is-wrong .bt-amt input { font-weight:600; }
 .bt .bt-tot td { border-top:2px solid var(--deep); border-bottom:0; font-weight:700; } .bt .bt-tot input { font-weight:700; }
 .bt .bt-tot .lab { padding:12px 10px; }
