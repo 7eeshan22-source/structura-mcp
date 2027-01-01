@@ -58,7 +58,7 @@ p { margin:0; }
 /* Top bar */
 .top { position:sticky; top:0; z-index:30; background:var(--sheet); border-bottom:1px solid var(--rule); }
 .top .in { max-width:1320px; margin:0 auto; padding:0 32px; min-height:68px; display:flex; align-items:center; gap:26px; }
-.brand { display:flex; align-items:center; gap:11px; font:800 24px/1 var(--head); color:var(--ink); text-decoration:none; }
+.brand { display:flex; align-items:center; min-height:44px; gap:11px; font:800 24px/1 var(--head); color:var(--ink); text-decoration:none; }
 .brand:hover { color:var(--ink); }
 .brand b { flex:none; width:30px; height:34px; border-radius:3px; background:
   linear-gradient(var(--pen) 0 0) 5px 25px/14px 3px no-repeat, linear-gradient(#fff 0 0) 5px 7px/20px 3px no-repeat, linear-gradient(#fff 0 0) 5px 13px/14px 3px no-repeat, linear-gradient(var(--hi) 0 0) 5px 19px/20px 3px no-repeat, var(--deep); }
@@ -248,7 +248,7 @@ input[type=checkbox], input[type=radio] { width:20px; min-height:20px; accent-co
 .does > .w7 { grid-column:span 7; } .does > .w5 { grid-column:span 5; }
 .does .pic { padding:26px 26px 6px; flex:1; display:flex; align-items:center; } .does .pic svg { width:100%; height:auto; display:block; }
 .does .txt { padding:16px 26px 26px; } .does .txt p { margin-top:7px; color:var(--ink-2); font-size:17px; }
-.does svg text { font-family:var(--body); font-size:13px; fill:var(--ink); } .does svg .hd { fill:var(--ink-2); font-size:12px; } .does svg .b { font-weight:600; } .does svg .hw { font-family:var(--hand); font-weight:700; fill:var(--pen); font-size:15px; }
+.does svg text { font-family:var(--body); font-size:13px; fill:var(--ink); } .does .w7 svg text { font-size:15px; } .does svg .hd { fill:var(--ink-2); font-size:12px; } .does svg .b { font-weight:600; } .does svg .hw { font-family:var(--hand); font-weight:700; fill:var(--pen); font-size:15px; }
 .does svg .p { fill:#fff; stroke:var(--rule); } .does svg .l { stroke:var(--rule); fill:none; } .does svg .k { stroke:var(--deep); fill:none; stroke-width:2; } .does svg .r { stroke:var(--pen); fill:none; stroke-width:2.2; stroke-linecap:round; } .does svg .h { fill:var(--hi); } .does svg .g { fill:#cfe6d3; } .does svg .rr { fill:var(--pen-soft); } .does svg .dk { fill:var(--deep); } .does svg .wt { fill:#fff; } .does svg .ok { stroke:var(--ok); fill:none; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
 
 /* Measured, and compared */
@@ -259,7 +259,7 @@ input[type=checkbox], input[type=radio] { width:20px; min-height:20px; accent-co
 /* ---- Prices ---- */
 .price { display:grid; grid-template-columns:minmax(0, 6fr) minmax(0, 6fr); margin-top:42px; }
 .price > div { padding:36px 38px 38px; } .price > div + div { background:var(--sheet-2); border-left:1px solid var(--rule); }
-.bigprice { display:flex; align-items:baseline; gap:16px; font:800 clamp(88px, 9.5vw, 150px)/.82 var(--head); letter-spacing:-.035em; } .bigprice small { font:500 20px/1.2 var(--body); letter-spacing:0; color:var(--ink-2); }
+.bigprice { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 16px; font:800 clamp(88px, 9.5vw, 150px)/.82 var(--head); letter-spacing:-.035em; } .bigprice small { font:500 20px/1.2 var(--body); letter-spacing:0; color:var(--ink-2); }
 .free { list-style:none; margin:28px 0 0; padding:0; } .free li { position:relative; padding:9px 0 9px 32px; border-top:1px solid var(--rule-2); font-size:17px; } .free li::before { content:""; position:absolute; left:3px; top:17px; width:14px; height:7px; border:solid var(--ok); border-width:0 0 3px 3px; transform:rotate(-45deg); }
 .estimate { margin:26px 0 0; padding:20px 22px 12px; border:0; background:var(--pad); border-radius:8px; } .estimate legend { float:left; width:100%; padding:0; margin-bottom:12px; font:700 22px/1.1 var(--head); } .estimate .row { clear:both; } .estimate p { margin-top:14px; } .estimate b { font-size:20px; }
 .row { display:flex; flex-wrap:wrap; gap:12px; align-items:end; } .row > * { flex:1 1 180px; } .row > .btn { flex:0 0 auto; } .row label { display:block; margin-bottom:6px; }
@@ -296,7 +296,7 @@ pre { margin:0; padding:22px 24px; overflow:auto; background:var(--deep-2); colo
 
 /* ---- Foot of the page ---- */
 .foot { background:var(--deep-2); color:#bcd6c8; padding:64px 0 54px; font-size:17px; } .foot a { color:#fff; text-decoration:none; } .foot a:hover { color:var(--hi); text-decoration:underline; }
-.foot .cols { display:grid; grid-template-columns:1.5fr 1fr 1.3fr 1fr; gap:40px; } .foot h3 { color:#fff; font-size:20px; margin-bottom:10px; } .foot ul { list-style:none; margin:0; padding:0; } .foot li a { display:inline-flex; align-items:center; min-height:38px; } .foot .big { font:800 clamp(30px, 3vw, 44px)/1 var(--head); color:#fff; margin-bottom:20px; max-width:9em; } .foot .last { margin-top:42px; padding-top:20px; border-top:1px solid rgba(220,234,217,.25); font-size:16px; } .foot .last a { text-decoration:underline; text-underline-offset:3px; }
+.foot .cols { display:grid; grid-template-columns:1.5fr 1fr 1.3fr 1fr; gap:40px; } .foot h3 { color:#fff; font-size:20px; margin-bottom:10px; } .foot ul { list-style:none; margin:0; padding:0; } .foot li a { display:inline-flex; align-items:center; min-height:42px; } .foot .big { font:800 clamp(30px, 3vw, 44px)/1 var(--head); color:#fff; margin-bottom:20px; max-width:9em; } .foot .last { margin-top:42px; padding-top:20px; border-top:1px solid rgba(220,234,217,.25); font-size:16px; } .foot .last a { text-decoration:underline; text-underline-offset:3px; }
 
 /* ---- Guide and policy pages ---- */
 .doc { background:var(--squares), var(--pad); padding:0 0 90px; }
@@ -355,7 +355,7 @@ tr.bad td { background:var(--hi-soft); } tr.added td { background:#e6f3e8; } tr.
 @media (max-width:640px) {
   .benchtabs button span { display:none; } .does { gap:14px; } .does > article, .does > .w7, .does > .w5 { grid-column:1 / -1; } .drop .row1 .btn.big, .endcta a { width:100%; }
   .bt thead, .vt thead, .qt-bill thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .bt table, .bt tbody, .bt tfoot, .vt table, .vt tbody, .qt-bill table, .qt-bill tbody { display:block; }
-  .bt tr { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"code text text" "nums nums nums" "chk chk chk"; border-bottom:1.5px solid var(--rule); } .bt tbody tr { grid-template-columns:58px 1fr 1.05fr 1.5fr; grid-template-areas:"code text text chk" "unit qty rate amt"; } .bt tbody tr.is-wrong, .bt tbody tr.is-missing, .bt tbody tr.is-unpriced { grid-template-areas:"code text text text" "unit qty rate amt" "chk chk chk chk"; } .bt tbody tr:not([class*=is-]) .bt-chk { justify-content:flex-end; padding:0 9px; } .strip > :nth-child(3) { display:none; } .strip > :nth-child(2) { border-right:0; } .wide-only { display:none; }
+  .bt tr { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"code text text" "nums nums nums" "chk chk chk"; border-bottom:1.5px solid var(--rule); } .bt tbody tr { grid-template-columns:58px 1fr 1.05fr 1.5fr; grid-template-areas:"code text text chk" "unit qty rate amt"; } .bt tbody tr.is-wrong, .bt tbody tr.is-missing, .bt tbody tr.is-unpriced { grid-template-areas:"code text text text" "unit qty rate amt" "chk chk chk chk"; } .bt tbody tr:not([class*=is-]) .bt-chk { justify-content:flex-end; padding:0 9px; } .bt tbody .tick { font-size:0; gap:0; } .strip > :nth-child(3) { display:none; } .strip > :nth-child(2) { border-right:0; } .wide-only { display:none; }
   .bt td { border:0; } .bt .bt-code { grid-area:code; } .bt .bt-text { grid-area:text; } .bt .bt-unit { grid-area:unit; } .bt .bt-qty { grid-area:qty; } .bt .bt-rate { grid-area:rate; } .bt .bt-amt { grid-area:amt; } .bt .bt-chk { grid-area:chk; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; min-height:30px; padding:0 9px 8px; } .bt-chk > * { margin:0; } .bt-chk .pen { padding:0; } .bt-chk .fix { min-height:40px; margin:0; } .bt-chk:empty { display:none; }
   .bt input { min-height:44px; font-size:17px; } .bt .bt-text input, .bt .bt-code input { font-weight:600; } .bt .bt-qty, .bt .bt-rate { position:relative; } .bt .bt-rate::before { content:"×"; position:absolute; left:-2px; top:11px; color:var(--ink-2); } .bt .bt-amt { position:relative; } .bt .bt-amt::before { content:"="; position:absolute; left:2px; top:11px; color:var(--ink-2); }
   .bt tbody tr td.bt-n input, .bt .bt-unit input { background:transparent; }
