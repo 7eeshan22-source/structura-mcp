@@ -857,7 +857,7 @@ async function render(entry) {
     if (doc[k] !== undefined && doc[k] !== null) totals.push(`<span class="chip">${label}: ${esc(nice(doc[k]))}${esc(cur)}</span>`);
   }
   const reconcile = doc.totals_reconcile === true ? '<span class="chip ok">Totals match</span>'
-    : doc.totals_reconcile === false ? '<span class="chip err">Totals don't match</span>' : "";
+    : doc.totals_reconcile === false ? '<span class="chip err">The total is off</span>' : "";
   const rg = result.region || {};
   const regionChips = [];
   if (rg.country_name) regionChips.push(`<span class="chip muted">${esc(rg.country_name)}</span>`);
