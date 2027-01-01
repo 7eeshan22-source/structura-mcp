@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>wall</title><style>body{margin:0;background:#777;overflow:hidden}#w{display:flex;gap:10px;padding:6px}#w iframe{border:0;background:#fff;flex:none}</style>
-<div id="w" aria-hidden="true"></div><p id="log" style="position:fixed;left:0;bottom:0;margin:0;background:#fff;font:13px monospace;max-width:100%"></p>
+<div id="host"></div><p id="log" style="position:fixed;left:0;bottom:0;margin:0;background:#fff;font:13px monospace;max-width:100%"></p>
 <script>
 // wall.html#index|390|900|0,900,1800|click css;click css   : the same page at several heights, at a real phone width
-const go = async () => { const [p, w, h, ys, act] = decodeURIComponent(location.hash.slice(1)).split("|"), box = document.getElementById("w"), log = document.getElementById("log"); box.replaceChildren(); log.textContent = "loading";
+const root = document.getElementById("host").attachShadow({ mode: "closed" }); root.innerHTML = "<style>#w{display:flex;gap:10px;padding:6px}iframe{border:0;background:#fff;flex:none}</style><div id=w></div>";
+const go = async () => { const [p, w, h, ys, act] = decodeURIComponent(location.hash.slice(1)).split("|"), box = root.getElementById("w"), log = document.getElementById("log"); box.replaceChildren(); log.textContent = "loading";
   const fs = ys.split(",").map(() => { const f = document.createElement("iframe"); f.width = w; f.height = h; f.src = p + ".html?" + Date.now(); box.append(f); return f; });
   await Promise.all(fs.map((f) => new Promise((r) => { f.onload = r; }))); await new Promise((r) => setTimeout(r, 900));
   let wide = ""; for (const [i, f] of fs.entries()) { const d = f.contentDocument, W = f.contentWindow; await d.fonts.ready;
