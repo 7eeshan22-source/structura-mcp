@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill, quote or invoice PDF to Excel, 3 files a day free | StructuraMCP</title>
+<meta name="description" content="Upload a Bill of Quantities, supplier quote or invoice and get a checked Excel table. Three files a day, up to 3 pages each, are free with no sign-up.">
+<link rel="canonical" href="{BASE_URL}/app">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StructuraMCP">
+<meta property="og:title" content="Read a bill, quote or invoice PDF into Excel">
+<meta property="og:description" content="Three files a day, up to 3 pages each, are free with no sign-up. Every sum is checked.">
+<meta property="og:url" content="{BASE_URL}/app">
+<meta property="og:image" content="{BASE_URL}/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a4a9a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f3ede1; --panel:#fbf8f1; --line:#cdbfa6; --line-2:#a8977a; --text:#211c16; --muted:#5e5547; --accent:#211c16;
+          --linen:#1d211e; --cream:#efe7d6; --cream-2:#bdb3a0; --oxblood:#8b2a22; --brass:#b08a3e; --brass-2:#d2b06a;
+          --marker:#e9c95a; --marker-soft:#f6e6a8;
+          --ok:#2f6b45; --err:#8b2a22; --warn:#7a5a12; --blue:#8b2a22;
+          --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .17 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          --weave:repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+          --head:"Libre Caslon Display", Georgia, "Times New Roman", serif; --body:"Source Serif 4", Georgia, "Times New Roman", serif; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:17px/1.55 var(--body); background:var(--paper) var(--grain); color:var(--text); }
+  a { color:var(--oxblood); text-underline-offset:3px; }
+  :focus-visible { outline:3px solid var(--brass); outline-offset:2px; }
+  .top { position:sticky; top:0; z-index:10; background-color:var(--linen); background-image:var(--grain-light), var(--weave); border-bottom:3px double rgba(210,176,106,.55); }
+  .top .in { max-width:1180px; margin:0 auto; padding:0 20px; height:60px; display:flex; align-items:center; gap:18px; }
+  .brand { font:400 24px/1 var(--head); color:var(--cream); text-decoration:none; display:flex; align-items:center; }
+  .brand b { display:inline-block; width:12px; height:12px; margin-right:10px; border:1.5px solid var(--brass-2); transform:rotate(45deg); box-shadow:inset 0 0 0 5px var(--brass); }
+  .top nav { margin-left:auto; display:flex; gap:18px; }
+  .top nav a { color:var(--cream-2); text-decoration:none; font-size:16px; }
+  .top nav a:hover { color:var(--cream); text-decoration:underline; }
+  main { max-width:1180px; margin:0 auto; padding:30px 20px 80px; }
+  h1 { font:400 clamp(32px,4.2vw,50px)/1.08 var(--head); margin:8px 0 8px; }
+  .muted { color:var(--muted); }
+  .panel { background:var(--panel) var(--grain); border:1px solid var(--line-2); border-radius:2px; padding:22px; margin-top:18px; }
+  .panel.main { border-color:var(--text); outline:1px solid var(--line-2); outline-offset:5px; margin:24px 6px 0; box-shadow:0 24px 50px -30px rgba(33,28,22,.45); }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+  label { display:flex; flex-direction:column; gap:5px; font-size:15px; font-weight:600; color:var(--muted); flex:1 1 200px; }
+  input, select { padding:10px 12px; border-radius:2px; border:1px solid var(--line-2); background:#fffdf8; color:var(--text); font:16px var(--body); }
+  input:focus, select:focus { outline:none; border-color:var(--text); box-shadow:0 0 0 3px rgba(176,138,62,.35); }
+  input[type=file] { padding:8px; }
+  input[type=checkbox], input[type=radio] { accent-color:var(--oxblood); }
+  button { padding:10px 18px; border-radius:2px; border:1px solid var(--text); background:var(--text); color:var(--panel); font:600 15px var(--body); cursor:pointer;
+           box-shadow:inset 0 0 0 3px var(--text), inset 0 0 0 4px rgba(251,248,241,.35); }
+  button:hover { background:#3a3229; }
+  button.ghost { background:transparent; color:var(--text); box-shadow:none; }
+  button.ghost:hover { background:var(--panel); }
+  button:disabled { opacity:.6; cursor:wait; }
+  .msg { margin-top:10px; min-height:1.4em; }
+  .err { color:var(--err); } .ok { color:var(--ok); } .warn { color:var(--warn); }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px; }
+  .chip { border:1px solid var(--line-2); border-radius:2px; padding:2px 10px; font-size:14px; background:#fffdf8; }
+  .chip.ok { border-color:#8fb39b; background:#eef4ec; } .chip.err { border-color:#c99a92; background:#f7ebe6; } .chip.warn { border-color:#c9a94a; background:var(--marker-soft); }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line-2); border-radius:2px; max-height:560px; background:#fffdf8; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:#efe8da; position:sticky; top:0; font-size:14px; font-style:italic; font-weight:600; color:var(--muted); border-bottom:3px double var(--text); }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums lining-nums; white-space:nowrap; }
+  tr.bad td { background:var(--marker-soft); }
+  tr.added td { background:#eef4ec; } tr.removed td { background:#f7ebe6; text-decoration:line-through; text-decoration-color:#b9776d; }
+  td.best { color:var(--ok); font-weight:700; }
+  h2 { font:400 26px/1.15 var(--head); margin:0 0 6px; }
+  h3 { font:400 20px/1.25 var(--head); margin:18px 0 6px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  #drop { margin-top:14px; border:3px double var(--line-2); border-radius:2px; padding:28px; text-align:center; color:var(--muted); cursor:pointer; background:#fffdf8 var(--grain); font-style:italic; }
+  #drop:hover { border-color:var(--text); color:var(--text); }
+  #drop.over { border-color:var(--oxblood); color:var(--text); background-color:var(--marker-soft); }
+  #queue { list-style:none; padding:0; margin:10px 0 0; font-size:15px; }
+  #queue li { padding:3px 0; }
+  .stat { font:400 38px/1.05 var(--head); display:block; color:var(--oxblood); }
+  .stats { display:flex; gap:36px; flex-wrap:wrap; margin:8px 0; }
+  .twocol { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .tabbar { display:flex; gap:6px; flex-wrap:wrap; border-bottom:3px double var(--text); margin:6px 0 16px; }
+  .tabbar button { background:transparent; color:var(--muted); border:1px solid var(--line-2); border-bottom:0; border-radius:2px 2px 0 0; font-weight:500; box-shadow:none; }
+  .tabbar button:hover { color:var(--text); background:var(--panel); }
+  .tabbar button[aria-selected="true"] { background:var(--text); color:var(--panel); border-color:var(--text); }
+  .colpick { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px 14px; margin:8px 0; }
+  .colpick div { display:flex; gap:8px; align-items:center; }
+  .colpick input[type=text] { flex:1; padding:6px 8px; font-size:15px; }
+  .new { display:inline-block; color:var(--oxblood); border:1px solid var(--oxblood); border-radius:2px; font-size:12px; font-weight:600; font-style:italic; padding:0 6px; margin-left:6px; vertical-align:3px; }
+  .review { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; align-items:start; }
+  .review.solo { grid-template-columns:1fr; }
+  .source { border:1px solid var(--line-2); border-radius:2px; padding:10px 12px; position:sticky; top:74px; background:#fffdf8; }
+  .source p { margin:0 0 8px; font-size:15px; }
+  .pagebox { position:relative; line-height:0; }
+  .pagebox img { width:100%; height:auto; display:block; border:1px solid var(--line); }
+  .hl { position:absolute; pointer-events:none; display:none; }
+  .hl.row { background:rgba(233,201,90,.42); outline:2px solid var(--marker); mix-blend-mode:multiply; }
+  .hl.cell { outline:2px solid var(--oxblood); outline-offset:1px; }
+  .reasons { margin:8px 0 0; padding-left:18px; font-size:15px; }
+  .reasons li { margin:3px 0; }
+  tr[data-i] { cursor:pointer; }
+  tr[data-i]:focus-visible { outline:2px solid var(--text); outline-offset:-2px; }
+  tr.sel td { background:var(--marker-soft); box-shadow:inset 0 1px 0 var(--marker), inset 0 -1px 0 var(--marker); }
+  td.flag { background:#f7ebe6; box-shadow:inset 0 -2px 0 var(--oxblood); }
+  .onlycheck { display:inline-flex; gap:6px; align-items:center; font-size:15px; }
+  @media (max-width:980px) { .review { grid-template-columns:1fr; } .source { position:static; } }
+  @media (max-width:860px) { .twocol { grid-template-columns:1fr; } .top nav { gap:14px; overflow-x:auto; white-space:nowrap; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg, #000 85%, transparent); mask-image:linear-gradient(90deg, #000 85%, transparent); } .top nav a { font-size:15px; } }
+
+  /* ===== Colourful classic: De Stijl primaries on cream paper ===== */
+  :root { --paper:#f6f0e3; --panel:#fffaf0; --line:#cfc3ab; --line-2:#8f846f; --text:#151412; --muted:#4f4a40;
+          --red:#d33a2c; --yellow:#f3c22f; --yellow-soft:#fbe7a2; --mblue:#1d4f9f; --cream:#f8f2e4; --cream-2:#c9d6ee;
+          --oxblood:#d33a2c; --brass:#f3c22f; --brass-2:#f3c22f; --marker:#f3c22f; --marker-soft:#fbe7a2; --err:#b72e21; --blue:#1d4f9f;
+          --strip:linear-gradient(90deg, var(--red) 0 21%, var(--text) 21% calc(21% + 5px), var(--panel) calc(21% + 5px) 47%, var(--text) 47% calc(47% + 5px),
+                  var(--yellow) calc(47% + 5px) 60%, var(--text) 60% calc(60% + 5px), var(--mblue) calc(60% + 5px) 83%, var(--text) 83% calc(83% + 5px), var(--panel) calc(83% + 5px)); }
+  a { color:var(--mblue); }
+  :focus-visible { outline-color:var(--red); }
+  .top { background-color:var(--mblue); background-image:var(--grain-light); border-bottom:0; }
+  .top::after { content:""; position:absolute; left:0; right:0; bottom:-14px; height:14px; background:var(--strip); border-top:4px solid var(--text); border-bottom:4px solid var(--text); box-sizing:content-box; }
+  main { padding-top:44px; }
+  .brand b { border:0; transform:none; width:15px; height:15px; box-shadow:none; outline:2px solid var(--text);
+             background:linear-gradient(90deg, var(--red) 0 50%, var(--yellow) 50%) top/100% 50% no-repeat, linear-gradient(90deg, #fff 0 50%, var(--mblue) 50%) bottom/100% 50% no-repeat; }
+  .top nav a:hover { color:#fff; }
+  button { border-radius:0; border:2px solid var(--text); box-shadow:3px 3px 0 var(--text); transition:transform .1s, box-shadow .1s; }
+  button:hover { background:#2a2723; transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--text); }
+  button:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--text); }
+  button.ghost { box-shadow:none; }
+  input, select { border-radius:0; border-color:var(--text); }
+  input:focus, select:focus { border-color:var(--mblue); box-shadow:0 0 0 3px rgba(29,79,159,.3); }
+  .panel { border-radius:0; border:2px solid var(--text); }
+  .panel.main { border:4px solid var(--text); outline:0; margin:24px 0 0; box-shadow:10px 10px 0 var(--mblue); }
+  #drop { border:3px dashed var(--text); border-radius:0; background-color:var(--panel); }
+  #drop.over { border-color:var(--red); background-color:var(--yellow-soft); }
+  .stat { color:var(--red); }
+  .stats > div:nth-child(2) .stat { color:var(--mblue); }
+  .stats > div:nth-child(3) .stat { color:var(--text); text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:6px; text-underline-offset:4px; }
+  .tablewrap, .source, .chip { border-radius:0; border-color:var(--text); }
+  th { background:var(--mblue); color:var(--cream); font-style:normal; border-bottom:3px solid var(--text); }
+  .tabbar { border-bottom:4px solid var(--text); }
+  .tabbar button { border-radius:0; box-shadow:none; border-color:var(--text); }
+  .tabbar button:hover { transform:none; box-shadow:none; }
+  .tabbar button[aria-selected="true"] { background:var(--red); color:#fff8ee; border-color:var(--text); }
+  .new { color:#fff8ee; background:var(--red); border-color:var(--red); border-radius:0; font-style:normal; }
+  h2::before { content:""; display:inline-block; width:12px; height:12px; margin-right:10px; vertical-align:2px; background:var(--red); outline:2px solid var(--text); }
+  .panel:nth-of-type(3n+2) h2::before { background:var(--yellow); } .panel:nth-of-type(3n) h2::before { background:var(--mblue); }
+  .source { top:92px; }
+
+  /* ===== Classical finish: vermilion, gold and lapis on vellum ===== */
+  :root { --paper:#f4ecd8; --panel:#fbf6e8; --line:#cbbd9c; --line-2:#8a7c60; --text:#1b1712; --muted:#4e463a;
+          --red:#bf3a22; --yellow:#d9b24a; --gold:#b98f2c; --yellow-soft:#f5e3a8; --mblue:#1e3f86; --oxblood:#bf3a22; --marker:#d9b24a; --marker-soft:#f5e3a8; --blue:#1e3f86;
+          --key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 22H24M0 2H24M3 22V6H19V18H9V10H15V14' fill='none' stroke='%23d9b24a' stroke-width='2'/%3E%3C/svg%3E");
+          --strip:var(--key) left center/24px 24px repeat-x, var(--mblue); }
+  .top::after { height:24px; bottom:-32px; }
+  main { padding-top:58px; }
+  .source { top:100px; }
+  button { border:1px solid var(--text); box-shadow:inset 0 0 0 3px var(--text), inset 0 0 0 4px rgba(217,178,74,.6); transform:none; }
+  button:hover, button:active { transform:none; box-shadow:inset 0 0 0 3px #2a2520, inset 0 0 0 4px var(--yellow); }
+  button.ghost { box-shadow:none; }
+  .panel { border:1px solid var(--line-2); }
+  .panel.main { border:1px solid var(--text); box-shadow:inset 0 0 0 4px var(--panel), inset 0 0 0 5px var(--gold), 0 28px 54px -32px rgba(27,23,18,.55); outline:1px solid var(--line-2); outline-offset:6px; margin:24px 7px 0; }
+  #drop { border:3px double var(--line-2); }
+  th { font-variant:small-caps; letter-spacing:.04em; border-bottom:3px double var(--text); }
+  .tabbar { border-bottom:3px double var(--text); }
+  .tabbar button[aria-selected="true"] { box-shadow:inset 0 0 0 2px var(--red), inset 0 0 0 3px var(--yellow-soft); }
+  h2::before { content:"\2766"; width:auto; height:auto; outline:0; background:none; color:var(--red); margin-right:10px; vertical-align:0; }
+  .panel:nth-of-type(3n+2) h2::before { background:none; color:var(--gold); } .panel:nth-of-type(3n) h2::before { background:none; color:var(--mblue); }
+  .new { background:transparent; color:var(--red); border:1px solid var(--red); font-style:italic; }
+
+  /* ===== Invoice look, shared with the home page: invoice paper on a desk blotter ===== */
+  :root { --desk:#c3ccc8; --paper:#fdfdfb; --panel:#fdfdfb; --tint:#e9eef9; --line:#b9c6e4; --line-2:#2a4a9a; --text:#18202c; --muted:#4a5466;
+          --form:#2a4a9a; --form-2:#1f3a7d; --stamp:#c4302a; --check:#1f7a4d; --marker:#fff27a; --marker-soft:#fffbd6;
+          --oxblood:#c4302a; --red:#c4302a; --blue:#2a4a9a; --mblue:#2a4a9a; --brass:#2a4a9a; --brass-2:#2a4a9a; --gold:#2a4a9a; --yellow:#fff27a; --yellow-soft:#fffbd6;
+          --ok:#1f7a4d; --err:#c4302a; --warn:#7a5a12; --accent:#2a4a9a; --edge:44px;
+          --head:"Archivo", "Helvetica Neue", Arial, sans-serif; --body:"Archivo", "Helvetica Neue", Arial, sans-serif;
+          --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+  body { background:var(--desk) repeating-linear-gradient(90deg, transparent 0 3px, rgba(255,255,255,.05) 3px 4px); color:var(--text); font-family:var(--body); }
+  a { color:var(--form); }
+  :focus-visible { outline:3px solid var(--stamp); outline-offset:2px; }
+  .top { background:var(--paper); background-image:none; border-bottom:3px double var(--form); }
+  .top::after { content:none; }
+  .top .in { max-width:1220px; }
+  .brand { font:800 22px/1 var(--head); font-stretch:82%; color:var(--text); gap:10px; }
+  .brand b { width:22px; height:26px; margin:0; transform:none; outline:0; box-shadow:none; border:2px solid var(--form); border-radius:2px;
+             background:linear-gradient(var(--form) 0 0) 4px 6px/10px 2px no-repeat, linear-gradient(var(--form) 0 0) 4px 11px/8px 2px no-repeat, linear-gradient(var(--stamp) 0 0) 4px 16px/11px 2px no-repeat; }
+  .top nav a { color:var(--muted); font-weight:500; font-size:15px; }
+  .top nav a:hover { color:var(--form); }
+  main { max-width:1220px; margin:22px auto 40px; padding:34px calc(var(--edge) + 18px) 60px; background-color:var(--paper);
+         background-image:radial-gradient(circle, var(--desk) 0 5.5px, transparent 6px), radial-gradient(circle, var(--desk) 0 5.5px, transparent 6px),
+           repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px), repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px);
+         background-size:24px 24px, 24px 24px, 1px 100%, 1px 100%; background-position:left 0 top 0, right 0 top 0, left var(--edge) top 0, right var(--edge) top 0; background-repeat:repeat-y;
+         box-shadow:0 26px 50px -24px rgba(24,32,44,.45); }
+  h1 { font:750 clamp(30px,3.8vw,46px)/1.06 var(--head); font-stretch:88%; letter-spacing:-.015em; padding-bottom:14px; border-bottom:2px solid var(--form); }
+  h2 { font:700 22px/1.2 var(--head); color:var(--text); }
+  h2::before { content:none !important; }
+  h3 { font:700 17px/1.25 var(--head); color:var(--form); }
+  .panel, .panel.main { background:var(--paper); background-image:none; border:1.5px solid var(--form); border-radius:3px; outline:0; box-shadow:none; margin-left:0; margin-right:0; }
+  .panel.main { border-width:2px; }
+  label { color:var(--form); }
+  input, select { border:1.5px solid var(--line); border-radius:2px; background:var(--paper); font-family:var(--body); }
+  input:focus, select:focus { border-color:var(--form); box-shadow:0 0 0 3px rgba(42,74,154,.2); }
+  input[type=checkbox], input[type=radio] { accent-color:var(--form); }
+  button, button:hover, button:active { border:2px solid var(--form); border-radius:3px; background:var(--form); color:#fff; box-shadow:none; transform:none; font:650 15px var(--body); }
+  button:hover { background:var(--form-2); border-color:var(--form-2); }
+  button.ghost, button.ghost:hover { background:transparent; color:var(--form); }
+  button.ghost:hover { background:var(--tint); }
+  #drop { border:2px dashed var(--form); border-radius:3px; background:var(--paper); background-image:none; font-style:normal; color:var(--muted); }
+  #drop.over { border-color:var(--stamp); background-color:var(--marker-soft); }
+  .tablewrap, .source, .chip { border-radius:3px; border-color:var(--line); background:var(--paper); }
+  .tablewrap { border:1.5px solid var(--form); }
+  th { background:var(--tint); color:var(--form); font-style:normal; font-variant:normal; letter-spacing:0; border-bottom:1.5px solid var(--form); }
+  td.num { font-family:var(--mono); font-size:14px; }
+  .stat, .stats > div .stat { font:600 34px/1.05 var(--mono); color:var(--text); text-decoration:none; }
+  .tabbar { border-bottom:1.5px solid var(--form); }
+  .tabbar button, .tabbar button:hover { background:#f4f6fa; color:var(--muted); border:1.5px solid var(--line); border-bottom:0; border-radius:4px 4px 0 0; font-weight:600; }
+  .tabbar button[aria-selected="true"] { background:var(--paper); color:var(--form); border-color:var(--form); box-shadow:inset 0 3px 0 var(--form); }
+  .new { color:var(--stamp); background:transparent; border:1.5px solid var(--stamp); border-radius:2px; font-style:normal; font-weight:700; }
+  .source { top:84px; }
+  footer { border-top:3px double var(--form); }
+  @media (max-width:620px) {
+    main { --edge:10px; padding:24px 22px 48px; background-image:repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px), repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px);
+           background-size:1px 100%, 1px 100%; background-position:left var(--edge) top 0, right var(--edge) top 0; }
+  }
+
+  .draw { display:block; width:100%; height:auto; max-width:220px; }
+  .draw svg, svg.draw { overflow:visible; }
+  .draw .ln, svg .ln { fill:none; stroke:var(--form); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .draw .pf { fill:var(--paper, #fff); }
+  .draw .thin { stroke-width:1.4; opacity:.75; }
+  .draw .dash { stroke-dasharray:4 4; }
+  .draw .tint { fill:var(--tint); }
+  .draw .rd { fill:none; stroke:var(--stamp); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .draw .ok { fill:none; stroke:var(--check); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .draw .okf { fill:var(--check); }
+  .draw .hl { stroke:#fff27a; stroke-width:7; stroke-linecap:round; opacity:.65; }
+  .draw .lbl { font:600 9.5px "Archivo", "Helvetica Neue", Arial, sans-serif; fill:var(--ink-2, #4a5466); }
+  .draw .lbl.wt { fill:#fff; }
+  .draw .rdt { fill:var(--stamp); }
+  .draw .mono { font:500 11px var(--mono, monospace); fill:var(--ink, #18202c); }
+  .draw .rdbox { fill:none; stroke:var(--stamp); stroke-width:2; }
+  .draw .stamp { font:800 10px "Archivo", "Helvetica Neue", Arial, sans-serif; letter-spacing:.12em; fill:var(--stamp); }
+  .draw .chip { fill:var(--paper, #fff); stroke:var(--form); stroke-width:1.6; }
+  .draw .chip.on { fill:var(--form); }
+  .draw .goldf { fill:#e3b341; }
+  .draw .ppf { fill:#ffc439; }
+  .draw .pp { font:italic 800 24px "Archivo", "Helvetica Neue", Arial, sans-serif; fill:#11203f; }
+
+  .verdict-line { font-size:17px; margin:14px 0 10px; } .verdict-line b { display:block; font-size:24px; line-height:1.15; }
+  #steps-title { margin:44px 0 0; }
+  .appsteps { list-style:none; counter-reset:st; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; padding:0; margin:20px 0 22px; }
+  .appsteps li { counter-increment:st; position:relative; background:var(--panel); border:1.5px solid var(--line); border-radius:4px; padding:12px 12px 14px; font-size:14px; line-height:1.45; color:var(--muted); }
+  .appsteps li::before { content:counter(st); position:absolute; top:-9px; left:-7px; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:var(--stamp); color:#fff; font:700 13px var(--mono, monospace); }
+  .appsteps .draw { max-width:none; margin:0 0 8px; background:var(--tint); border-radius:3px; padding:4px; }
+  .appsteps b { display:block; color:var(--text); font-size:16px; margin-bottom:2px; }
+  .toolexplain { display:flex; gap:16px; align-items:center; margin:12px 0; }
+  .toolexplain .draw { flex:0 0 150px; background:var(--tint); border-radius:3px; padding:4px; }
+  .toolexplain p { margin:0; }
+  .draw.small { max-width:140px; }
+  .google-box .or { display:flex; align-items:center; gap:12px; margin:14px 0 10px; color:var(--muted); font-size:14px; }
+  .google-box .or::before, .google-box .or::after { content:""; flex:1; border-top:1.5px dashed var(--line); }
+  .gline { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  #google-btn { min-height:44px; }
+  .paywith { display:grid; grid-template-columns:repeat(2, minmax(0, 260px)); gap:10px; margin-top:12px; }
+  .paywith button { display:inline-flex; align-items:center; gap:10px; padding:13px 14px; font-weight:700; border-radius:3px; text-align:left; }
+  .pay-pp, .pay-pp:hover { background:#ffc439; border:2px solid #e7ad14; color:#11203f; }
+  .pay-pp:hover { background:#f2b524; }
+  .pay-card, .pay-card:hover { background:var(--text); border:2px solid var(--text); color:#fff; }
+  .pay-card:hover { background:#2c3748; }
+  .pp-mark { display:inline-grid; place-items:center; width:24px; height:24px; flex:none; border-radius:50%; background:#11203f; color:#ffc439; font:italic 800 15px/1 system-ui; }
+  .card-mark { width:28px; height:20px; flex:none; border-radius:3px; background:linear-gradient(#fff0 0 30%, #fff 30% 44%, #fff0 44%), linear-gradient(90deg, #f2c94c 0 9px, #fff0 9px); background-color:#5b6b86; background-position:0 0, 4px 12px; background-size:100% 100%, 9px 5px; background-repeat:no-repeat; }
+  .lowbal { margin:14px 0 4px; padding:10px 14px; background:var(--marker-soft); border:1.5px dashed var(--stamp); border-radius:3px; font-size:15px; }
+  .chart { margin:14px 0 4px; }
+  .chart svg { width:100%; max-width:560px; height:auto; }
+  .chart .bar { fill:var(--form); } .chart .bar.now { fill:var(--stamp); }
+  .chart text { font:500 11px var(--mono, monospace); fill:var(--muted); }
+  .chart .base { stroke:var(--line); stroke-width:1.5; }
+  @media (max-width:820px) { .appsteps { grid-template-columns:repeat(2, 1fr); } }
+  @media (max-width:560px) { .appsteps { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px 12px; } .toolexplain { flex-direction:column; align-items:stretch; } .toolexplain .draw { flex:none; max-width:220px; } .paywith { grid-template-columns:1fr; } }
+  /* Two colours: cobalt and sunflower. Red stays for errors only. */
+  :root { --duo-a:#1f33c9; --duo-a2:#16259a; --duo-b:#ffd23f;
+          --form:#1f33c9; --form-2:#16259a; --form-line:#b7bff0; --form-faint:rgba(31,51,201,.07);
+          --tint:#e8ebfc; --marker:#ffd23f; --marker-soft:#fff1b8; --line:#b7bff0; --line-2:#1f33c9; }
+
+  /* Explainers in the same two colours */
+  .appsteps li { background:var(--duo-a); border:0; border-radius:16px; padding:14px 14px 16px; color:var(--duo-b); font-size:15px; }
+  .appsteps li::before { background:var(--duo-b); color:var(--duo-a); width:32px; height:32px; font-size:16px; }
+  .appsteps b { color:var(--duo-b); font-size:20px; }
+  .appsteps .draw, .toolexplain .draw { background:var(--duo-a); border-radius:14px; padding:8px; }
+  .toolexplain .draw { flex-basis:170px; }
+  .toolexplain p b { color:var(--text); }
+  .appsteps .draw .ln, .toolexplain .draw .ln, .appsteps .draw .chip, .toolexplain .draw .chip { stroke:var(--duo-b); }
+  .appsteps .draw .pf, .toolexplain .draw .pf, .appsteps .draw .chip, .toolexplain .draw .chip { fill:var(--duo-a); }
+  .appsteps .draw .tint, .toolexplain .draw .tint { fill:var(--duo-b); opacity:.28; }
+  .appsteps .draw .rd, .toolexplain .draw .rd, .appsteps .draw .ok, .toolexplain .draw .ok, .appsteps .draw .rdbox, .toolexplain .draw .rdbox { stroke:var(--duo-b); stroke-width:3; }
+  .appsteps .draw .okf, .toolexplain .draw .okf, .appsteps .draw .goldf, .toolexplain .draw .goldf, .appsteps .draw .ppf, .toolexplain .draw .ppf, .appsteps .draw .chip.on, .toolexplain .draw .chip.on { fill:var(--duo-b); }
+  .appsteps .draw .hl, .toolexplain .draw .hl { stroke:var(--duo-b); opacity:.45; }
+  .appsteps .draw .lbl, .toolexplain .draw .lbl, .appsteps .draw .rdt, .toolexplain .draw .rdt, .appsteps .draw .mono, .toolexplain .draw .mono, .appsteps .draw .stamp, .toolexplain .draw .stamp { fill:var(--duo-b); }
+  .appsteps .draw .lbl.wt, .toolexplain .draw .lbl.wt, .appsteps .draw .pp, .toolexplain .draw .pp { fill:var(--duo-a); }
+  .skip { position:absolute; left:12px; top:-60px; z-index:50; background:#18202c; color:#fff; padding:10px 14px; border-radius:3px; font-weight:600; text-decoration:none; }
+  .skip:focus { top:10px; color:#fff; }
+  .payproblem { margin-top:12px; padding:14px 16px; border:1.5px solid var(--stamp); border-left-width:5px; border-radius:3px; background:#fff8f6; color:#18202c; }
+  .payproblem b { display:block; color:var(--stamp); margin-bottom:4px; }
+  .payproblem button { margin-top:10px; }
+  .trybox { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0 0; font-size:15px; }
+  .tryline { margin:0 0 14px; font-size:16px; }
+  .small { padding:4px 12px; min-height:0; font-size:14px; }
+  .keybox { margin-top:14px; }
+  .keybox summary { cursor:pointer; }
+  .keybox label { display:block; max-width:420px; margin:10px 0 6px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <a class="brand" href="/"><b></b>StructuraMCP</a>
+  <nav aria-label="App sections"><a href="#account">Account</a><a href="#tools">Compare and columns</a><a href="/#pricing">Pricing</a><a href="/trust">Your files</a><a href="/docs">API docs</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+  <h1>Read, check and compare construction documents</h1>
+  <p class="muted">Upload a Bill of Quantities, supplier quotes, invoices or drawings. Every line comes back as a table with qty &times; rate and total checks, ready for Excel. Then compare bill revisions, check quotes against the bill, or <a href="/compare-supplier-quotes-excel">see who is really cheapest</a>. Works with R.O./Bz. columns and 3-decimal amounts.</p>
+
+  <div class="panel main">
+    <p id="tryline" class="tryline"><b>Read your own files now. No sign-up.</b> Three files a day, up to 3 pages each: enough to compare three supplier quotes. Files are read, not stored.</p>
+    <p id="signedline" class="tryline" hidden><span class="chip ok">Signed in with your key</span> <button id="signout" type="button" class="ghost small">Sign out</button> <span id="signnote" class="muted"></span></p>
+    <div class="row">
+      <label>Document type
+        <select id="schema">
+          <option value="boq">Bill of Quantities</option>
+          <option value="quote">Supplier quotation</option>
+          <option value="invoice">Invoice / tax invoice</option>
+          <option value="spec_sheet">Technical data sheet</option>
+          <option value="takeoff">Drawing takeoff (measure CAD plans)</option>
+          <option value="markups">Markups list (Bluebeam / Acrobat markups)</option>
+        </select>
+      </label>
+      <label id="scalewrap" style="display:none">Drawing scale (optional)
+        <input id="scale" type="text" placeholder="read from the sheet, or e.g. 1:100">
+      </label>
+      <label>Files (one or more)
+        <input id="files" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/tiff,image/gif,image/bmp,image/webp,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.webp,.xlsx,.docx,.csv,.tsv,text/csv" multiple>
+      </label>
+      <button id="go">Read files</button>
+    </div>
+    <div id="drop" tabindex="0">Drop files here, or click to choose: PDF, Excel, Word, CSV or pictures. Read up to 500 at once and download them all as one Excel workbook.</div>
+    <div id="msg" class="msg muted"></div>
+    <ul id="queue"></ul>
+    <details id="keybox" class="keybox"><summary>I have an access key</summary>
+      <label>Your access key
+        <input id="key" type="password" autocomplete="off" placeholder="sk_struct_...">
+      </label>
+      <p class="muted">Signed in, you can read long files, up to 500 at once, scans and drawings. For your safety this page signs you out after 30 minutes without use.</p>
+    </details>
+  </div>
+
+  <div id="compare" class="panel" style="display:none">
+    <h2>Compare supplier quotes</h2>
+    <p class="muted">Lines up the quotes you just read, marks the cheapest price on each line, and works out who is cheapest once the lines a supplier left out are counted.</p>
+    <div class="actions"><button id="cmp" class="ghost">Compare quotes</button><button id="cmpcsv" class="ghost" style="display:none">Download comparison (Excel)</button></div>
+    <div id="cmpout"></div>
+  </div>
+
+  <div id="results"></div>
+
+  <div id="tools" class="panel" style="display:none">
+    <h2>Compare and build your own table</h2>
+    <p class="muted">Uses the documents you have read on this page. Free, no pages used.</p>
+    <div class="tabbar" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tool="rev">Bill revisions<span class="new">New</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tool="qvb">Quote against bill<span class="new">New</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tool="three">Order, delivery, invoice<span class="new">New</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tool="cols">Your own columns<span class="new">New</span></button>
+    </div>
+    <div data-pane="rev">
+      <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Two bill versions compared" focusable="false"><path class="ln pf" d="M16 18h38l10 10v54h-48z"/><path class="ln" d="M54 18v10h10"/><path class="ln thin" d="M23 36h34"/><path class="ln thin" d="M23 45h26"/><path class="ln thin" d="M23 54h34"/><path class="ln thin" d="M23 63h26"/><path class="ln thin" d="M23 72h34"/><path class="ln pf" d="M96 18h38l10 10v54h-48z"/><path class="ln" d="M134 18v10h10"/><path class="ln thin" d="M103 36h34"/><path class="ln thin" d="M103 45h26"/><path class="ln thin" d="M103 54h34"/><path class="ln thin" d="M103 63h26"/><path class="ln thin" d="M103 72h34"/><text x="40" y="100" class="lbl" text-anchor="middle">earlier</text><text x="120" y="100" class="lbl" text-anchor="middle">later</text><path class="ok" d="M86 40h6M89 37v6"/><path class="rd" d="M86 58h6"/><path class="hl" d="M101 53h34"/><path class="ln" d="M68 30L90 30"/><path class="ln" d="M85 26L90 30L85 34"/></svg></span><p class="muted"><b>Earlier bill, later bill.</b> See every change and the new total.</p></div>
+      <div class="row">
+        <label>Earlier bill<select id="rev-old"></select></label>
+        <label>Later bill<select id="rev-new"></select></label>
+        <button id="rev-go" type="button">Compare revisions</button>
+        <button id="rev-xlsx" type="button" class="ghost">Download Excel</button>
+      </div>
+      <div id="rev-out"></div>
+    </div>
+    <div data-pane="qvb" hidden>
+      <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="A quote matched line by line to the bill" focusable="false"><path class="ln pf" d="M12 16h38l10 10v56h-48z"/><path class="ln" d="M50 16v10h10"/><path class="ln thin" d="M19 34h34"/><path class="ln thin" d="M19 43h26"/><path class="ln thin" d="M19 52h34"/><path class="ln thin" d="M19 61h26"/><path class="ln thin" d="M19 70h34"/><path class="ln pf" d="M100 16h38l10 10v56h-48z"/><path class="ln" d="M138 16v10h10"/><path class="ln thin" d="M107 34h34"/><path class="ln thin" d="M107 43h26"/><path class="ln thin" d="M107 52h34"/><path class="ln thin" d="M107 61h26"/><path class="ln thin" d="M107 70h34"/><path class="ln thin" d="M58 34C78 34 82 34 102 34"/><path class="ln thin" d="M58 43C78 43 82 43 102 43"/><path class="rd dash" d="M58 52C70 52 74 60 84 60"/><path class="rd" d="M84 56l8 8M92 56l-8 8"/><text x="36" y="100" class="lbl" text-anchor="middle">your bill</text><text x="124" y="100" class="lbl" text-anchor="middle">supplier quote</text></svg></span><p class="muted"><b>Your bill, their quote.</b> See what they left out or changed.</p></div>
+      <div class="row">
+        <label>Bill<select id="qvb-boq"></select></label>
+        <label>Supplier quote<select id="qvb-quote"></select></label>
+        <button id="qvb-go" type="button">Check the quote</button>
+        <button id="qvb-xlsx" type="button" class="ghost">Download Excel</button>
+      </div>
+      <div id="qvb-out"></div>
+    </div>
+    <div data-pane="three" hidden>
+      <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Order, delivery note and invoice matched" focusable="false"><path class="ln pf" d="M6 14h28l10 10v40h-38z"/><path class="ln" d="M34 14v10h10"/><path class="ln thin" d="M13 32h24"/><path class="ln thin" d="M13 41h16"/><path class="ln thin" d="M13 50h24"/><path class="ln pf" d="M61 14h28l10 10v40h-38z"/><path class="ln" d="M89 14v10h10"/><path class="ln thin" d="M68 32h24"/><path class="ln thin" d="M68 41h16"/><path class="ln thin" d="M68 50h24"/><path class="ln pf" d="M116 14h28l10 10v40h-38z"/><path class="ln" d="M144 14v10h10"/><path class="ln thin" d="M123 32h24"/><path class="ln thin" d="M123 41h16"/><path class="ln thin" d="M123 50h24"/><text x="25" y="76" class="lbl" text-anchor="middle">order</text><text x="80" y="76" class="lbl" text-anchor="middle">delivery</text><text x="135" y="76" class="lbl" text-anchor="middle">invoice</text><path class="ln thin" d="M25 80v8h110v-8M80 80v8"/><rect class="rdbox" x="48" y="90" width="64" height="16" rx="2" transform="rotate(-4 80 98)"/><text x="80" y="102" class="stamp" text-anchor="middle" transform="rotate(-4 80 98)">PAYABLE</text></svg></span><p class="muted"><b>Order, delivery note, invoice.</b> See what is over-billed and what to pay. Read orders and delivery notes as a supplier quotation first.</p></div>
+      <div class="row">
+        <label>Purchase order<select id="three-po"></select></label>
+        <label>Delivery note<select id="three-dn"></select></label>
+        <label>Invoice<select id="three-inv"></select></label>
+        <button id="three-go" type="button">Check the invoice</button>
+        <button id="three-xlsx" type="button" class="ghost">Download Excel</button>
+      </div>
+      <div id="three-out"></div>
+    </div>
+    <div data-pane="cols" hidden>
+      <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Pick and rename your own columns" focusable="false"><rect class="chip" x="10" y="14" width="42" height="14" rx="7"/><rect class="chip on" x="58" y="14" width="40" height="14" rx="7"/><rect class="chip on" x="104" y="14" width="46" height="14" rx="7"/><text x="31" y="24" class="lbl" text-anchor="middle">unit</text><text x="78" y="24" class="lbl wt" text-anchor="middle">item</text><text x="127" y="24" class="lbl wt" text-anchor="middle">rate</text><path class="ln dash" d="M78 30v14M127 30v14"/><rect class="ln pf" x="40" y="48" width="80" height="44" rx="1"/><rect class="tint" x="40" y="48" width="80" height="11"/><path class="ln thin" d="M80 48v44"/><path class="ln thin" d="M40 59h80"/><path class="ln thin" d="M40 70h80"/><path class="ln thin" d="M40 81h80"/><rect class="ln" fill="none" x="40" y="48" width="80" height="44" rx="1"/><text x="60" y="56.5" class="lbl" text-anchor="middle">Item</text><text x="100" y="56.5" class="lbl" text-anchor="middle">Rate</text></svg></span><p class="muted"><b>Tick, order, rename.</b> One table for all your documents.</p></div>
+      <div class="row">
+        <label style="flex:0 1 260px">Document type<select id="cols-schema"></select></label>
+        <button id="cols-xlsx" type="button">Download Excel</button>
+        <button id="cols-csv" type="button" class="ghost">Download CSV</button>
+      </div>
+      <div id="cols-list" class="colpick"></div>
+      <div id="cols-out" class="msg muted"></div>
+    </div>
+  </div>
+
+  <div id="batch" class="panel" style="display:none">
+    <h2>All documents in one workbook</h2>
+    <p class="muted">A Summary sheet lists every file with its line count, lines to check and whether the totals match, then each file gets its own sheet. Free.</p>
+    <div class="actions"><button id="batchxlsx">Download all as one Excel</button></div>
+    <div id="batchmsg" class="msg muted"></div>
+  </div>
+
+  <div id="account" class="panel" style="display:none">
+    <h2>Your account</h2>
+    <div class="stats">
+      <div><span class="stat" id="acct-left">-</span><span class="muted">pages left</span></div>
+      <div><span class="stat" id="acct-used">-</span><span class="muted">pages used this month</span></div>
+      <div><span class="stat" id="acct-spent">-</span><span class="muted">spent this month</span></div>
+      <div><span class="stat" id="acct-free">-</span><span class="muted">free repeat reads this month</span></div>
+    </div>
+    <div id="acct-low" class="lowbal" hidden></div>
+    <div id="acct-chart" class="chart" hidden></div>
+    <div class="actions"><button id="acct-refresh" class="ghost" type="button">Refresh</button><button id="acct-history" class="ghost" type="button">Show the last 6 months</button><button id="acct-receipts" class="ghost" type="button">Show purchases and receipts</button><button id="acct-rotate" class="ghost" type="button">Replace my key</button></div>
+    <div id="acct-table"></div>
+  </div>
+
+  <div id="signup" class="panel">
+    <h2 id="signup-title">Longer files, scans or many files at once?</h2>
+    <p id="signup-intro" class="muted" style="margin:0 0 8px">Get a free key with your email, with free pages to start. One key per email. No card. No file to hand? <a href="/#playground">Read a sample PDF</a>.</p>
+    <form id="signupform" class="row">
+      <label>Email
+        <input id="email" type="email" required placeholder="you@company.com" autocomplete="email">
+      </label>
+      <button id="signup-btn" type="submit">Get my key</button>
+    </form>
+    <div id="google-box" class="google-box" hidden>
+      <p class="or"><span>or</span></p>
+      <div class="gline"><div id="google-btn"></div><span class="draw small"><svg viewBox="0 0 160 110" role="img" aria-label="A lost key is replaced; pages move to the new key" focusable="false"><g transform="translate(14 36)"><circle class="ln" cx="14" cy="14" r="11" fill="none"/><path class="ln" d="M25 14h30M45 14v8M52 14v6"/></g><path class="rd" d="M12 30l64 34"/><path class="ln" d="M80 50L100 50"/><path class="ln" d="M95 46L100 50L95 54"/><g transform="translate(104 36)"><circle class="ok" cx="14" cy="14" r="11" fill="none"/><path class="ok" d="M25 14h22M39 14v8M45 14v6"/></g><text x="40" y="92" class="lbl" text-anchor="middle">old key stops</text><text x="128" y="92" class="lbl" text-anchor="middle">new key</text><text x="128" y="104" class="lbl" text-anchor="middle">same pages</text></svg></span></div>
+      <p class="muted" style="margin:6px 0 0">Lost your key? Sign in with Google using the same email. You get a new key with all your pages, and the old key stops working.</p>
+    </div>
+    <div id="signupmsg" class="msg muted"></div>
+    <div id="keysave" style="display:none">
+      <p class="warn" style="margin:4px 0">Save your key now. It is shown only once, and your pages belong to it.</p>
+      <div class="row">
+        <button id="copykey" type="button" class="ghost">Copy key</button>
+        <button id="downloadkey" type="button" class="ghost">Download key file</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="buy" class="panel" style="display:none">
+    <h2>Buy pages</h2>
+    <div class="toolexplain"><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Ways to pay" focusable="false"><rect class="ln pf" x="12" y="28" width="66" height="44" rx="5"/><rect class="tint" x="12" y="38" width="66" height="8"/><rect class="goldf" x="20" y="52" width="13" height="10" rx="2"/><g data-pay="paypal" hidden><circle class="ppf" cx="118" cy="50" r="22"/><text x="118" y="58" class="pp" text-anchor="middle">P</text><text x="118" y="92" class="lbl" text-anchor="middle">PayPal</text></g><text x="48" y="92" class="lbl" text-anchor="middle">debit/credit card</text></svg></span><p class="muted"><b data-pay="card">Pay by card.</b><b data-pay="paypal" hidden>Card or PayPal.</b> Pages go onto your key. Smallest order {MIN_PAGES} pages (US${MIN_ORDER_USD}).</p></div>
+    <div class="row">
+      <label style="flex:0 1 200px">Pages
+        <input id="buypages" type="number" min="1" step="1" value="{MIN_PAGES}">
+      </label>
+      <div id="buytotal" class="muted" style="padding-bottom:10px"></div>
+    </div>
+    <div class="paywith" role="group" aria-label="Pay with">
+      <button id="pay-pp" class="pay-pp" type="button" data-method="paypal"><span class="pp-mark" aria-hidden="true">P</span>Pay with PayPal</button>
+      <button id="pay-card" class="pay-card" type="button" data-method="card"><span class="card-mark" aria-hidden="true"></span>Pay with debit or credit card</button>
+    </div>
+    <p class="muted" id="payfine" style="font-size:14px;margin:8px 0 0">Both open PayPal's secure checkout and bring you back here. We never see your card number.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">One payment, no subscription, and pages don't expire. A question before or after you buy? <a href="mailto:7eeshan.22@gmail.com?subject=StructuraMCP">7eeshan.22@gmail.com</a></p>
+    <div id="buymsg" class="msg muted"></div>
+  </div>
+
+  <h2 id="steps-title">How it works</h2>
+  <ol class="appsteps" aria-label="How it works">
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Drop your files in" focusable="false"><path class="ln pf" d="M18 14h34l10 10v46h-44z"/><path class="ln" d="M52 14v10h10"/><path class="ln thin" d="M25 32h30"/><path class="ln thin" d="M25 41h22"/><path class="ln thin" d="M25 50h30"/><path class="ln thin" d="M25 59h22"/><path class="ln pf" d="M30 24h34l10 10v46h-44z"/><path class="ln" d="M64 24v10h10"/><path class="ln thin" d="M37 42h30"/><path class="ln thin" d="M37 51h22"/><path class="ln thin" d="M37 60h30"/><path class="ln thin" d="M37 69h22"/><path class="ln" d="M96 82h46v14H96z"/><path class="ln thin" d="M100 89h38"/><path class="rd" d="M119 66V34"/><path class="rd" d="M111 42l8-8 8 8"/><text x="119" y="106" class="lbl" text-anchor="middle">PDF, Excel, photo</text></svg></span><b>Drop</b><span>Pick a type, add files</span></li>
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Each line becomes a table row" focusable="false"><path class="ln pf" d="M10 22h34l10 10v46h-44z"/><path class="ln" d="M44 22v10h10"/><path class="ln thin" d="M17 40h30"/><path class="ln thin" d="M17 49h22"/><path class="ln thin" d="M17 58h30"/><path class="ln thin" d="M17 67h22"/><path class="ln" d="M62 50L86 50"/><path class="ln" d="M81 46L86 50L81 54"/><rect class="ln pf" x="92" y="30" width="54" height="40" rx="1"/><rect class="tint" x="92" y="30" width="54" height="10"/><path class="ln thin" d="M110 30v40"/><path class="ln thin" d="M128 30v40"/><path class="ln thin" d="M92 40h54"/><path class="ln thin" d="M92 50h54"/><path class="ln thin" d="M92 60h54"/><rect class="ln" fill="none" x="92" y="30" width="54" height="40" rx="1"/><circle class="ln" cx="40" cy="58" r="13" fill="none"/><path class="ln" d="M49 67l10 10"/><text x="119" y="86" class="lbl" text-anchor="middle">every line a row</text></svg></span><b>Read</b><span>One page read, one page used</span></li>
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Totals are checked: qty times rate" focusable="false"><rect class="ln pf" x="12" y="26" width="136" height="22" rx="2"/><rect class="ln pf" x="12" y="58" width="136" height="22" rx="2"/><text x="20" y="41" class="mono">12×4.500=54.000</text><path class="ok" d="M128 34l4 4l8 -9"/><text x="20" y="73" class="mono">8×3.250=28.000</text><ellipse class="rd" cx="93" cy="69" rx="23" ry="11" fill="none"/><text x="80" y="100" class="lbl rdt" text-anchor="middle">should be 26.000</text></svg></span><b>Check</b><span>Quantity × rate, every line</span></li>
+    <li><span class="draw"><svg viewBox="0 0 160 110" role="img" aria-label="Download as Excel" focusable="false"><rect class="ln pf" x="22" y="18" width="72" height="55" rx="1"/><rect class="tint" x="22" y="18" width="72" height="11"/><path class="ln thin" d="M40 18v55"/><path class="ln thin" d="M58 18v55"/><path class="ln thin" d="M76 18v55"/><path class="ln thin" d="M22 29h72"/><path class="ln thin" d="M22 40h72"/><path class="ln thin" d="M22 51h72"/><path class="ln thin" d="M22 62h72"/><rect class="ln" fill="none" x="22" y="18" width="72" height="55" rx="1"/><rect class="okf" x="22" y="18" width="18" height="55" opacity=".18"/><path class="ok" d="M126 40v34"/><path class="ok" d="M118 66l8 8 8-8"/><path class="ok" d="M112 86h28"/><text x="58" y="94" class="lbl" text-anchor="middle">.xlsx · CSV · JSON</text></svg></span><b>Download</b><span>Excel, CSV, JSON. Free.</span></li>
+  </ol>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const keyInput = $("key");
+
+// -- Signed in or not. The key stays in this browser, so the page signs out after 30 minutes without use.
+// A key that was only just made and never copied, downloaded or typed in is kept: removing it would lose its pages.
+const IDLE_MS = 30 * 60 * 1000;
+const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const stored = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const canStore = (() => { try { localStorage.setItem("structura_t", "1"); localStorage.removeItem("structura_t"); return true; } catch (e) { return false; } })();
+let busy = false;
+function idleTooLong(now = Date.now()) {
+  const seen = Number(stored("structura_seen")) || 0;
+  return stored("structura_key_saved") === "1" && seen > 0 && now - seen > IDLE_MS;
+}
+function showSession() {
+  const key = keyInput.value.trim();
+  $("tryline").hidden = !!key;
+  $("signedline").hidden = !key;
+  $("signnote").textContent = stored("structura_key_saved") === "1" ? "Signs out by itself after 30 minutes without use."
+    : "Copy or download your key first, so signing out can't lose your pages.";
+  const unsaved = !!key && stored("structura_key_saved") !== "1";
+  $("keysave").style.display = unsaved ? "" : "none";
+  $("signup").style.display = key && !unsaved ? "none" : "";
+  $("signup-title").textContent = unsaved ? "Save your key" : "Longer files, scans or many files at once?";
+  $("signup-intro").hidden = $("signupform").hidden = !!key;
+  $("msg").textContent = $("msg").textContent || (key ? "Each page read uses one page from your balance. The same file again within 24 hours is free." : "");
+}
+function signIn(key, saved) {
+  keyInput.value = key;
+  store("structura_key", key);
+  if (saved) store("structura_key_saved", "1"); else store("structura_key_saved", null);
+  store("structura_seen", String(Date.now()));
+  showSession();
+}
+function markSaved() { store("structura_key_saved", "1"); showSession(); }
+function signOut(message) {
+  for (const k of ["structura_key", "structura_key_saved", "structura_seen"]) store(k, null);
+  keyInput.value = "";
+  for (const id of ["results", "queue", "acct-table"]) $(id).innerHTML = "";
+  for (const id of ["account", "batch", "compare", "buy"]) $(id).style.display = "none";
+  parsed.length = 0;
+  signupMsg("");
+  setMsg(message);
+  showSession();
+  refreshTools();
+}
+function checkIdle() {
+  if (busy || !keyInput.value.trim()) return;
+  if (!stored("structura_key")) return stored("structura_seen") === null && canStore ? signOut("You signed out in another tab.") : undefined;
+  if (idleTooLong()) signOut("You were signed out after 30 minutes without use. Open “I have an access key” to sign in again. Your pages are still on your key.");
+}
+function touch() {
+  if (!keyInput.value.trim()) return;
+  checkIdle();
+  if (keyInput.value.trim() && Date.now() - (Number(stored("structura_seen")) || 0) > 15000) store("structura_seen", String(Date.now()));
+}
+["pointerdown", "keydown", "scroll"].forEach((t) => window.addEventListener(t, touch, { passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
+setInterval(() => { if (busy) store("structura_seen", String(Date.now())); else checkIdle(); }, 30000);
+$("signout").onclick = () => {
+  if (stored("structura_key_saved") !== "1" && !confirm("Your key hasn't been copied or downloaded yet. If you sign out now, you could lose its pages. Sign out anyway?")) return;
+  signOut("You are signed out. Your pages stay on your key.");
+};
+let expiredOnLoad = false;
+if (idleTooLong()) { for (const k of ["structura_key", "structura_key_saved", "structura_seen"]) store(k, null); expiredOnLoad = true; }
+keyInput.value = stored("structura_key") || "";
+if (keyInput.value && !stored("structura_seen")) store("structura_seen", String(Date.now()));
+keyInput.addEventListener("change", () => {
+  const key = keyInput.value.trim();
+  if (key) signIn(key, true); else signOut("You are signed out.");
+});
+
+// -- Free key sign-up on this page, with copy and download so the key isn't lost --------------
+function saveKeyFile(key) {
+  const text = "StructuraMCP access key\n\n" + key + "\n\nKeep this file safe. The key holds your pages.\n"
+    + "Use it on " + location.origin + "/app or send 'Authorization: Bearer <key>' to the API.\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  a.download = "structuramcp-key.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function signupMsg(text, cls) { $("signupmsg").textContent = text; $("signupmsg").className = "msg " + (cls || "muted"); }
+$("signupform").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("signup-btn").disabled = true; signupMsg("Creating your key...");
+  try {
+    const r = await fetch("/v1/keys", { method: "POST", headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ email: $("email").value.trim() }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = d.error || d; throw new Error((e && (e.message || e.detail)) || ("Request failed (" + r.status + ")")); }
+    signIn(d.api_key, false);
+    $("keysave").style.display = "";
+    signupMsg("Done. You are signed in" + (d.credits_pages ? " with " + d.credits_pages + " free pages" : "") + ".", "ok");
+    if (typeof setupPayPal === "function") setupPayPal();
+  } catch (e) { signupMsg(e.message, "err"); }
+  $("signup-btn").disabled = false;
+});
+// Sign in with Google (shown only when the server has a Google client id; the server checks the token).
+(async () => {
+  let cfg;
+  try { cfg = (await (await fetch("/v1/auth/config")).json()).google; } catch (e) { return; }
+  if (!cfg || !cfg.enabled || !cfg.client_id) return;
+  const sc = document.createElement("script");
+  sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.client_id, callback: async (resp) => {
+      signupMsg("Checking your Google sign-in...");
+      try {
+        const r = await fetch("/v1/keys/google", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                  body: JSON.stringify({ credential: resp.credential }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(((d.error || {}).message) || ("Request failed (" + r.status + ")"));
+        signIn(d.api_key, false);
+        $("keysave").style.display = "";
+        signupMsg(d.recovered ? "Welcome back. You are signed in with a new key and your " + d.credits_pages + " pages. The old key no longer works."
+                              : "Done. You are signed in with " + d.credits_pages + " free pages.", "ok");
+        loadAccount(); setupPayPal();
+      } catch (e) { signupMsg(e.message, "err"); }
+    } });
+    google.accounts.id.renderButton($("google-btn"), { theme: "outline", size: "large", text: "continue_with", width: 280 });
+    $("google-box").hidden = false;
+  };
+  document.head.appendChild(sc);
+})();
+$("copykey").onclick = async () => {
+  try { await navigator.clipboard.writeText(keyInput.value.trim()); markSaved(); signupMsg("Key copied. Keep it somewhere safe.", "ok"); }
+  catch (e) { keyInput.type = "text"; keyInput.select(); signupMsg("Select the key above and copy it.", "warn"); }
+};
+$("downloadkey").onclick = () => { saveKeyFile(keyInput.value.trim()); markSaved(); };
+
+const parsed = [];        // {name, schema, result}
+const columnsCache = {};
+let lastComparison = null;
+let lastQuotes = null;
+
+const LABELS = { item_code:"Item", description:"Description", name:"Property", value:"Value", unit:"Unit", qty:"Qty",
+  rate:"Rate", amount:"Amount", unit_price:"Unit price", net_amount:"Amount", vat_rate:"VAT %", hs_code:"HS code",
+  country_of_origin:"Origin", brand_model:"Brand / model", lead_time_days:"Lead time (days)", section:"Section",
+  page:"Page", arithmetic_ok:"Qty × rate OK" };
+const NUMERIC = new Set(["qty","rate","amount","unit_price","net_amount","vat_rate","lead_time_days","page"]);
+const ITEMS = { boq:"items", quote:"items", invoice:"line_items", spec_sheet:"attributes" };
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmt(v) { if (v === null || v === undefined || v === "") return ""; if (v === true) return "yes"; if (v === false) return "NO"; return String(v); }
+function setMsg(text, cls) { const m = $("msg"); m.textContent = text; m.className = "msg " + (cls || "muted"); }
+
+async function columns(schema) {
+  if (!columnsCache[schema]) {
+    const r = await fetch("/v1/schemas/" + schema);
+    columnsCache[schema] = (await r.json()).csv_columns;
+  }
+  return columnsCache[schema];
+}
+
+function csvCell(v) { const s = fmt(v === false ? "false" : v === true ? "true" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function download(name, text, type) {
+  const bom = type.startsWith("text/csv") ? "\uFEFF" : "";  // BOM so Excel opens Arabic and symbols correctly
+  const blob = new Blob([bom + text], { type });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function downloadXlsx(url, payload, name) {
+  const r = await fetch(url, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(payload) });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d.error || d).message || "The Excel file couldn't be made."); }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function baseName(name) { return name.replace(/\.(pdf|png|jpe?g|tiff?|gif|bmp|webp|xlsx|docx|csv|tsv)$/i, ""); }
+const OK_FILE = /\.(pdf|png|jpe?g|tiff?|gif|bmp|webp|xlsx|docx|csv|tsv)$/i;
+const PICTURE = /\.(png|jpe?g|tiff?|gif|bmp|webp)$/i;
+
+function failure(r, data) {
+  const e = data.error || data;
+  if (e.needs_key) { const err = new Error(e.message); err.needsKey = true; return err; }
+  if (r.status === 402) {
+    const err = new Error("Not enough pages left on this key (" + (e.pages_required || "?") + " needed). Buy pages below, then read the rest.");
+    err.noPages = true;
+    return err;
+  }
+  if (r.status === 401 || r.status === 403) return new Error("This access key wasn't accepted. Check it and try again.");
+  return new Error((e.message || "The server couldn't read this file.") + (e.hint ? " " + e.hint : ""));
+}
+
+async function readTakeoff(file, key, scale, path = "/v1/takeoff") {
+  const body = new FormData();
+  body.append("file", file);
+  if (scale) body.append("scale", scale);
+  const r = await fetch(path, { method:"POST", headers:{ "Authorization":"Bearer " + key }, body });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw failure(r, data);
+  return data;
+}
+
+async function downloadOverlay(file, key, scale) {
+  const body = new FormData();
+  body.append("file", file);
+  if (scale) body.append("scale", scale);
+  const r = await fetch("/v1/takeoff/overlay", { method:"POST", headers:{ "Authorization":"Bearer " + key }, body });
+  if (!r.ok) throw failure(r, await r.json().catch(() => ({})));
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement("a");
+  a.href = url; a.download = baseName(file.name) + "-takeoff.pdf"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function renderMarkups(name, result) {
+  const card = document.createElement("div");
+  card.className = "panel";
+  const parts = (result.pages || []).map(p => `<h3>Page ${esc(p.page)}, scale ${esc(p.sheet_scale || "not found")}</h3>
+      ${miniTable("Totals by subject and colour", [["subject","Subject"],["color","Colour"],["count","Count"],["total_length","Length"],["length_unit","Unit"],["total_area","Area"],["area_unit","Unit"]], p.summary || [])}
+      ${miniTable("Every markup", [["subject","Subject"],["type","Type"],["length","Length"],["length_unit","Unit"],["area","Area"],["area_unit","Unit"],["comment","Comment"],["author","Author"]], p.markups || [])}`).join("");
+  const count = (result.pages || []).reduce((n, p) => n + (p.markups || []).length, 0);
+  card.innerHTML = `<h2>${esc(name)}</h2><div class="chips"><span class="chip">${count} markups</span></div>
+    <div class="actions"><button data-k="xlsx">Download Excel</button><button class="ghost" data-k="json">Download JSON</button></div>${parts}`;
+  card.querySelector('[data-k="xlsx"]').onclick = async () => {
+    try { await downloadXlsx("/v1/export/xlsx/markups", result, baseName(name) + "-markups.xlsx"); }
+    catch (e) { setMsg(`${name}: ${e.message}`, "err"); }
+  };
+  card.querySelector('[data-k="json"]').onclick = () => download(baseName(name) + "-markups.json", JSON.stringify(result, null, 2), "application/json");
+  $("results").prepend(card);
+}
+
+function miniTable(title, cols, rows) {
+  if (!rows.length) return "";
+  return `<h3>${esc(title)}</h3><div class="tablewrap"><table><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr class="${r.area_matches_stated === false ? "bad" : ""}">${cols.map(c => `<td class="${typeof r[c[0]] === "number" ? "num" : ""}">${esc(fmt(Array.isArray(r[c[0]]) ? r[c[0]].join(", ") : r[c[0]]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderTakeoff(name, result, file, key, scale) {
+  const card = document.createElement("div");
+  card.className = "panel";
+  const parts = (result.pages || []).map(p => {
+    const metric = !!p.scale;
+    const a = metric ? "area_m2" : "area_mm2", l = metric ? "length_m" : "length_mm", per = metric ? "perimeter_m" : "perimeter_mm";
+    const au = metric ? "m²" : "mm² on paper", lu = metric ? "m" : "mm on paper";
+    return `<h3>Page ${esc(p.page)}: ${esc(p.paper)}, scale ${esc(p.scale || "not found")}${p.scale_source ? " (" + esc(p.scale_source) + ")" : ""}</h3>
+      ${(p.notes || []).map(n => `<div class="warn">${esc(n)}</div>`).join("")}
+      ${p.method === "scan" ? `<div class="chips"><span class="chip">Read from a scan</span></div>` : ""}
+      ${miniTable("Rooms", [["name","Room"],[a,"Area " + au],[per,"Perimeter " + lu],["stated_area_m2","Area written"], ...(p.method === "scan" ? [["confidence","Confidence"]] : [])], p.rooms || [])}
+      ${miniTable("Areas by layer and colour", [["group","Group"],["shapes","Shapes"],[a,"Area " + au]], (p.areas || []).slice(0, 12))}
+      ${miniTable("Lengths by layer, colour and line weight", [["group","Group"],["pieces","Pieces"],[l,"Length " + lu]], (p.lengths || []).slice(0, 12))}
+      ${miniTable("Symbol counts", [["symbol","Symbol"],["count","Count"],["layer","Layer"],["colors","Colour"],["size_mm_on_paper","Size (mm)"]], p.counts || [])}
+      ${miniTable("Tags", [["tag","Tag"],["count","Count"]], p.tags || [])}`;
+  }).join("");
+  const left = result.billing && result.billing.credit_balance_pages !== undefined ? `<span class="chip muted">Pages left: ${esc(result.billing.credit_balance_pages)}</span>` : "";
+  card.innerHTML = `<h2>${esc(name)}</h2><div class="chips"><span class="chip">${(result.pages || []).length} sheet(s) measured</span>${left}</div>
+    <div class="actions"><button data-k="xlsx">Download Excel</button><button class="ghost" data-k="pdf">Download marked-up PDF</button><button class="ghost" data-k="json">Download JSON</button></div>${parts}`;
+  card.querySelector('[data-k="xlsx"]').onclick = async () => {
+    try { await downloadXlsx("/v1/export/xlsx/takeoff", result, baseName(name) + "-takeoff.xlsx"); }
+    catch (e) { setMsg(`${name}: ${e.message}`, "err"); }
+  };
+  card.querySelector('[data-k="pdf"]').onclick = async () => {
+    try { await downloadOverlay(file, key, scale); }
+    catch (e) { setMsg(`${name}: ${e.message}`, "err"); }
+  };
+  card.querySelector('[data-k="json"]').onclick = () => download(baseName(name) + "-takeoff.json", JSON.stringify(result, null, 2), "application/json");
+  $("results").prepend(card);
+}
+
+async function readOne(file, schema, key) {
+  const body = new FormData();
+  body.append("file", file); body.append("schema", schema); body.append("output_format", "json");
+  const r = key ? await fetch("/v1/parse", { method:"POST", headers:{ "Authorization":"Bearer " + key }, body })
+                : await fetch("/v1/try", { method:"POST", body });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw failure(r, data);
+  return data;
+}
+
+async function render(entry) {
+  const { name, schema, result } = entry;
+  const doc = result.document || {};
+  const items = doc[ITEMS[schema]] || [];
+  const cols = (await columns(schema)).filter(c => items.some(i => i[c] !== null && i[c] !== undefined && i[c] !== ""));
+  const bad = items.filter(i => i.arithmetic_ok === false).length;
+  const cur = doc.currency ? " " + doc.currency : "";
+  const totals = [];
+  for (const [k, label] of [["stated_total","Stated total"],["computed_total","Sum of lines"],["subtotal","Subtotal"],["vat_total","VAT"],["total","Total"]]) {
+    if (doc[k] !== undefined && doc[k] !== null) totals.push(`<span class="chip">${label}: ${esc(doc[k])}${esc(cur)}</span>`);
+  }
+  const reconcile = doc.totals_reconcile === true ? '<span class="chip ok">Totals match</span>'
+    : doc.totals_reconcile === false ? '<span class="chip err">Totals do NOT match</span>' : "";
+  const rg = result.region || {};
+  const regionChips = [];
+  if (rg.country_name) regionChips.push(`<span class="chip muted">${esc(rg.country_name)}</span>`);
+  if (rg.number_format) regionChips.push(`<span class="chip muted">Numbers like ${esc(rg.number_format)}</span>`);
+  if (rg.measurement_system) regionChips.push(`<span class="chip muted">${esc(rg.measurement_system)} units</span>`);
+  if (rg.tax && rg.tax.implied_rate !== undefined) regionChips.push(`<span class="chip muted">${esc(rg.tax.name || "Tax")} ${esc(rg.tax.implied_rate)}%</span>`);
+  for (const st of rg.measurement_standards || []) regionChips.push(`<span class="chip muted" title="${esc(st.name)}">${esc(st.code)}</span>`);
+  const byIdx = {};
+  for (const loc of result.locations || []) byIdx[loc.index] = loc;
+  const toCheck = result.cells_to_check || 0;
+  const canShow = !!entry.file && !!keyInput.value.trim() && Object.keys(byIdx).length > 0;
+  const card = document.createElement("div");
+  card.className = "panel";
+  card.innerHTML = `
+    <h2>${esc(name)}</h2>
+    <div class="chips">
+      <span class="chip">${items.length} lines</span>
+      ${toCheck ? `<span class="chip warn">${toCheck} ${toCheck === 1 ? "cell" : "cells"} to check</span>` : ""}
+      <span class="chip">${esc(result.pages)} pages</span>
+      <span class="chip ${result.needs_review ? "warn" : "ok"}">${result.needs_review ? "Please check" : "Read with confidence"} (${Math.round((result.confidence || 0) * 100)}%)</span>
+      ${bad ? `<span class="chip err">${bad} lines where qty × rate ≠ amount</span>` : ""}
+      ${reconcile}${totals.join("")}${regionChips.join("")}
+      ${result.billing && result.billing.credit_balance_pages !== undefined ? `<span class="chip muted">Pages left: ${esc(result.billing.credit_balance_pages)}</span>` : ""}
+    </div>
+    ${(result.warnings || []).map(w => `<div class="warn">${esc(w)}</div>`).join("")}
+    <div class="actions"><button data-k="xlsx">Download Excel</button><button class="ghost" data-k="csv">Download CSV</button><button class="ghost" data-k="json">Download JSON</button>
+      ${toCheck ? `<label class="onlycheck"><input type="checkbox" data-k="only"> Show only lines to check</label>` : ""}</div>
+    <div class="review${canShow ? "" : " solo"}">
+    <div class="tablewrap"><table><thead><tr>${cols.map(c => `<th>${esc(LABELS[c] || c)}</th>`).join("")}</tr></thead>
+    <tbody>${items.map((i, n) => {
+      const flags = (byIdx[n] || {}).flags || [];
+      return `<tr data-i="${n}" tabindex="0" class="${i.arithmetic_ok === false ? "bad" : ""}${flags.length ? " check" : ""}">${cols.map(c => {
+        const f = flags.find(x => x.field === c);
+        return `<td class="${NUMERIC.has(c) ? "num" : ""}${f ? " flag" : ""}"${f ? ` title="${esc(f.reason)}"` : ""}>${esc(fmt(i[c]))}</td>`;
+      }).join("")}</tr>`;
+    }).join("")}</tbody></table></div>
+    ${canShow ? `<aside class="source" aria-live="polite"><p data-k="cap" class="muted">Click a line, or pick it and press Enter, to see where it came from in the file.</p>
+      <div class="pagebox" hidden><img data-k="img" alt=""><div class="hl row"></div><div class="hl cell"></div></div>
+      <ul class="reasons" data-k="why"></ul></aside>` : ""}
+    </div>`;
+  card.querySelector('[data-k="xlsx"]').onclick = async () => {
+    try { await downloadXlsx("/v1/export/xlsx", { schema, document: result.document }, baseName(name) + ".xlsx"); }
+    catch (e) { setMsg(`${name}: ${e.message}`, "err"); }
+  };
+  card.querySelector('[data-k="csv"]').onclick = async () => {
+    const all = await columns(schema);
+    const lines = [all.map(c => csvCell(LABELS[c] || c)).join(",")].concat(items.map(i => all.map(c => csvCell(i[c])).join(",")));
+    download(baseName(name) + ".csv", lines.join("\r\n"), "text/csv;charset=utf-8");
+  };
+  card.querySelector('[data-k="json"]').onclick = () => download(baseName(name) + ".json", JSON.stringify(result, null, 2), "application/json");
+  const only = card.querySelector('[data-k="only"]');
+  if (only) only.onchange = () => card.querySelectorAll("tbody tr").forEach(tr => { tr.hidden = only.checked && !tr.classList.contains("check"); });
+  if (canShow) wireSource(card, entry, cols, byIdx);
+  $("results").prepend(card);
+}
+
+// Click a line (or a cell) to see where it sits on the PDF page. The page picture comes from
+// /v1/preview/page, which needs the access key but uses no pages.
+function wireSource(card, entry, cols, byIdx) {
+  const cap = card.querySelector('[data-k="cap"]'), why = card.querySelector('[data-k="why"]');
+  const box = card.querySelector(".pagebox"), img = card.querySelector('[data-k="img"]');
+  const rowHl = card.querySelector(".hl.row"), cellHl = card.querySelector(".hl.cell");
+  const pics = entry.pics || (entry.pics = {});
+  let ticket = 0;
+  const place = (el, b, size) => {
+    if (!b) { el.style.display = "none"; return; }
+    const pad = 2;
+    el.style.left = ((b[0] - pad) / size[0] * 100) + "%";
+    el.style.top = ((b[1] - pad) / size[1] * 100) + "%";
+    el.style.width = ((b[2] - b[0] + 2 * pad) / size[0] * 100) + "%";
+    el.style.height = ((b[3] - b[1] + 2 * pad) / size[1] * 100) + "%";
+    el.style.display = "block";
+  };
+  async function picture(page) {
+    if (!pics[page]) pics[page] = (async () => {
+      const body = new FormData();
+      body.append("file", entry.file); body.append("page", page); body.append("width", 1100);
+      const r = await fetch("/v1/preview/page", { method:"POST", headers:{ "Authorization":"Bearer " + keyInput.value.trim() }, body });
+      if (!r.ok) { delete pics[page]; throw failure(r, await r.json().catch(() => ({}))); }
+      return URL.createObjectURL(await r.blob());
+    })();
+    return pics[page];
+  }
+  async function show(n, field) {
+    const mine = ++ticket;
+    card.querySelectorAll("tr.sel").forEach(tr => tr.classList.remove("sel"));
+    const tr = card.querySelector(`tr[data-i="${n}"]`);
+    if (tr) tr.classList.add("sel");
+    const loc = byIdx[n];
+    why.innerHTML = "";
+    if (!loc || !loc.bbox) {
+      box.hidden = true;
+      cap.textContent = `Line ${n + 1}: I couldn't find this line on the page, so please check it against the PDF.`;
+      return;
+    }
+    cap.textContent = `Line ${n + 1}, page ${loc.page}. Loading the page...`;
+    try {
+      const url = await picture(loc.page);
+      if (mine !== ticket) return;
+      if (img.src !== url) img.src = url;
+      img.alt = `Page ${loc.page} of ${entry.name}, with line ${n + 1} marked`;
+      box.hidden = false;
+      place(rowHl, loc.bbox, loc.page_size);
+      place(cellHl, field && loc.fields && loc.fields[field] ? loc.fields[field][0] : null, loc.page_size);
+      cap.textContent = `Line ${n + 1}, page ${loc.page}.` + (field && !(loc.fields || {})[field] ? ` I couldn't point to the ${(LABELS[field] || field).toLowerCase()} on its own.` : "");
+      for (const f of loc.flags || []) {
+        const li = document.createElement("li"); li.textContent = f.reason; why.appendChild(li);
+      }
+    } catch (e) {
+      if (mine === ticket) { box.hidden = true; cap.textContent = `The page picture didn't load: ${e.message}`; }
+    }
+  }
+  const rows = () => [...card.querySelectorAll("tbody tr[data-i]")].filter(tr => !tr.hidden);
+  card.querySelector("tbody").addEventListener("click", ev => {
+    const td = ev.target.closest("td"), tr = ev.target.closest("tr[data-i]");
+    if (!tr) return;
+    show(+tr.dataset.i, td ? cols[td.cellIndex] : null);
+  });
+  card.querySelector("tbody").addEventListener("keydown", ev => {
+    const tr = ev.target.closest("tr[data-i]");
+    if (!tr) return;
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); show(+tr.dataset.i, null); }
+    else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      const list = rows(), at = list.indexOf(tr), next = list[at + (ev.key === "ArrowDown" ? 1 : -1)];
+      if (next) { next.focus(); show(+next.dataset.i, null); }
+    }
+  });
+}
+
+$("schema").addEventListener("change", () => { $("scalewrap").style.display = ["takeoff", "markups"].includes($("schema").value) ? "" : "none"; });
+
+function queueLine(text, cls) {
+  const li = document.createElement("li"); li.textContent = text; li.className = cls || "muted";
+  $("queue").appendChild(li); return li;
+}
+
+function askForKey(why) {
+  setMsg(why + " Get one below with your email, no card.", "warn");
+  $("signup").style.display = "";
+  $("signup").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+$("go").onclick = async () => {
+  const key = keyInput.value.trim();
+  const files = [...$("files").files].slice(0, 500);
+  const schema = $("schema").value;
+  if (!files.length) return setMsg("Choose at least one file.", "err");
+  const drawing = schema === "takeoff" || schema === "markups";
+  if (!key && (drawing || files.length > 3)) return askForKey(drawing ? "Drawings need a free key." : "More than three files at once need a free key.");
+  if (drawing && files.some(f => !(f.type === "application/pdf" || /\.pdf$/i.test(f.name))))
+    return setMsg("Drawing takeoff and markups need PDF drawings.", "err");
+  busy = true;
+  $("go").disabled = true;
+  $("queue").innerHTML = "";
+  const lines = files.map(f => queueLine("Waiting: " + f.name));
+  let done = 0, failed = 0, stopped = false, asked = false, next = 0;
+  // Read three files at a time (drawings one at a time); each result shows as soon as it is ready.
+  const readOneFile = async (i) => {
+    const file = files[i];
+    if (stopped) { lines[i].textContent = "Not read: " + file.name; return; }
+    setMsg(`Reading ${done + failed + 1} of ${files.length}...`);
+    lines[i].textContent = "Reading: " + file.name; lines[i].className = "";
+    try {
+      if (schema === "takeoff") {
+        const scale = $("scale").value.trim();
+        renderTakeoff(file.name, await readTakeoff(file, key, scale), file, key, scale);
+      } else if (schema === "markups") {
+        renderMarkups(file.name, await readTakeoff(file, key, $("scale").value.trim(), "/v1/takeoff/markups"));
+      } else {
+        const result = await readOne(file, schema, key);
+        const entry = { name: file.name, schema, result, file };
+        parsed.push(entry);
+        await render(entry);
+      }
+      done++;
+      lines[i].textContent = "Read: " + file.name; lines[i].className = "ok";
+    } catch (e) {
+      failed++;
+      lines[i].textContent = file.name + ": " + e.message; lines[i].className = "err";
+      if (e.needsKey) { asked = stopped = true; askForKey(e.message); }
+      if (e.noPages) {
+        stopped = true;
+        $("buy").style.display = "";
+        setupPayPal();
+        $("buy").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
+  const worker = async () => { while (next < files.length) await readOneFile(next++); };
+  await Promise.all(Array.from({ length: drawing || !key ? 1 : Math.min(3, files.length) }, worker));
+  const skipped = files.length - done - failed;
+  busy = false;
+  store("structura_seen", String(Date.now()));
+  if (schema === "quote" && done && parsed.filter(p => p.schema === "quote").length > 1) $("cmp").click();   // the answer people came for
+  if (!asked) setMsg(`Done: ${done} of ${files.length} file${files.length === 1 ? "" : "s"} read`
+         + (failed ? `, ${failed} with a problem (see the list below)` : "")
+         + (skipped ? `, ${skipped} not read yet` : "") + ".", failed ? "warn" : "ok");
+  $("go").disabled = false;
+  $("compare").style.display = parsed.filter(p => p.schema === "quote").length >= 2 ? "" : "none";
+  $("batch").style.display = parsed.length ? "" : "none";
+  refreshTools();
+  loadAccount();
+};
+
+// -- Drag and drop -------------------------------------------------------------------------
+(() => {
+  const drop = $("drop");
+  drop.onclick = () => $("files").click();
+  drop.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); $("files").click(); } };
+  ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => drop.addEventListener(t, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    const ok = [...ev.dataTransfer.files].filter(f => f.type === "application/pdf" || OK_FILE.test(f.name));
+    if (!ok.length) return setMsg("These files can't be read. Use PDF, Excel (.xlsx), Word (.docx), CSV or a picture.", "err");
+    const dt = new DataTransfer(); ok.slice(0, 500).forEach(f => dt.items.add(f));
+    $("files").files = dt.files;
+    readyMsg();
+  });
+  $("files").addEventListener("change", readyMsg);
+  function readyMsg() {
+    const list = [...$("files").files], n = list.length;
+    if (!n) return;
+    const pics = list.filter(f => PICTURE.test(f.name)).length;
+    setMsg(`${n} file${n === 1 ? "" : "s"} ready. Press Read files.` + (n > 500 ? " Only the first 500 are read." : "")
+           + (pics ? " Pictures and scans are read by the AI reader, which may not be on yet." : ""));
+  }
+})();
+
+// -- Files added on the home page -------------------------------------------------------------
+(() => {
+  if (!window.indexedDB) return;
+  const open = indexedDB.open("structura", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("handoff");
+  open.onsuccess = () => {
+    const db = open.result;
+    const tx = db.transaction("handoff", "readwrite"), store = tx.objectStore("handoff");
+    const get = store.get("pending");
+    get.onsuccess = () => {
+      const h = get.result;
+      store.delete("pending");
+      if (!h || !h.files || !h.files.length || Date.now() - (h.at || 0) > 30 * 60 * 1000) return;
+      const dt = new DataTransfer(); h.files.forEach(f => dt.items.add(f));
+      $("files").files = dt.files;
+      if ([...$("schema").options].some(o => o.value === h.schema)) {
+        $("schema").value = h.schema; $("schema").dispatchEvent(new Event("change"));
+      }
+      const n = h.files.length, ready = `${n} file${n === 1 ? "" : "s"} from the home page ${n === 1 ? "is" : "are"} ready.`;
+      setMsg(keyInput.value.trim() ? `${ready} Press Read files.` : `${ready} Press Read files.`);
+      $("drop").scrollIntoView({ block: "center" });
+    };
+  };
+})();
+
+// -- Account: pages left, this month's use and history --------------------------------------
+function money(v) { return "US$" + (Number(v) || 0).toFixed(2); }
+async function keyGet(path) {
+  const key = keyInput.value.trim();
+  if (!key) return null;
+  const r = await fetch(path, { headers: { "Authorization": "Bearer " + key } });
+  if (!r.ok) return null;
+  return r.json();
+}
+async function loadAccount() {
+  const u = await keyGet("/v1/usage").catch(() => null);
+  if (!u) { $("account").style.display = "none"; return; }
+  $("account").style.display = "";
+  $("acct-left").textContent = u.credit_balance_pages ?? "billed monthly";
+  $("acct-used").textContent = u.pages_billed;
+  $("acct-spent").textContent = money(u.amount_usd);
+  $("acct-free").textContent = u.free_repeats;
+  const left = u.credit_balance_pages;
+  const low = left !== null && left !== undefined && left < 20;
+  $("acct-low").hidden = !low;
+  if (low) $("acct-low").textContent = left === 0
+    ? "You have no pages left. Buy pages below to keep reading files; checks and downloads stay free."
+    : `Only ${left} pages left. Buy more below so a big batch doesn't stop halfway.`;
+  if (low) setupPayPal();
+  drawChart();
+}
+async function drawChart() {
+  const h = await keyGet("/v1/usage/history?months=6").catch(() => null);
+  const box = $("acct-chart");
+  if (!h || !h.months || !h.months.some((m) => m.pages_billed > 0)) { box.hidden = true; return; }
+  const ms = [...h.months].reverse(), max = Math.max(...ms.map((m) => m.pages_billed), 1);
+  const W = 560, H = 150, bw = W / ms.length;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H + 34}" role="img" aria-label="Pages used per month">
+    <line class="base" x1="0" x2="${W}" y1="${H}" y2="${H}"/>
+    ${ms.map((m, i) => { const bh = Math.round((m.pages_billed / max) * (H - 22)); const x = i * bw + bw * 0.22;
+      return `<rect class="bar${i === ms.length - 1 ? " now" : ""}" x="${x}" y="${H - bh}" width="${bw * 0.56}" height="${bh}" rx="2"/>
+        <text x="${x + bw * 0.28}" y="${H - bh - 6}" text-anchor="middle">${m.pages_billed}</text>
+        <text x="${x + bw * 0.28}" y="${H + 18}" text-anchor="middle">${esc(m.month)}</text>`; }).join("")}
+  </svg><p class="muted" style="margin:2px 0 0;font-size:14px">Pages used per month. This month is in red.</p>`;
+  box.hidden = false;
+}
+$("acct-rotate").onclick = async () => {
+  if (!confirm("Make a new key? Your pages and receipts move to it, and the current key stops working everywhere you use it.")) return;
+  try {
+    const d = await keyPost("/v1/keys/rotate", {});
+    signIn(d.api_key, false);
+    $("signup").style.display = "";
+    $("signupform").style.display = "none";
+    $("keysave").style.display = "";
+    signupMsg("Here is your new key, with " + d.credits_pages + " pages. Save it now; the old key no longer works.", "ok");
+    $("signup").scrollIntoView({ behavior: "smooth", block: "center" });
+    loadAccount();
+  } catch (e) { $("acct-table").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+};
+$("acct-refresh").onclick = loadAccount;
+$("acct-history").onclick = async () => {
+  const h = await keyGet("/v1/usage/history?months=6").catch(() => null);
+  if (!h) { $("acct-table").innerHTML = '<div class="err">The history couldn\'t be loaded. Check your key.</div>'; return; }
+  $("acct-table").innerHTML = `<div class="tablewrap"><table><thead><tr><th>Month</th><th class="num">Reads</th><th class="num">Pages used</th><th class="num">Free repeats</th><th class="num">Spent</th></tr></thead><tbody>
+    ${h.months.map(m => `<tr><td>${esc(m.month)}</td><td class="num">${esc(m.requests)}</td><td class="num">${esc(m.pages_billed)}</td><td class="num">${esc(m.free_repeats)}</td><td class="num">${esc(money(m.amount_usd))}</td></tr>`).join("")}
+    </tbody></table></div>`;
+};
+$("acct-receipts").onclick = async () => {
+  const d = await keyGet("/v1/credits/purchases").catch(() => null);
+  if (!d) { $("acct-table").innerHTML = '<div class="err">The purchases couldn\'t be loaded. Check your key.</div>'; return; }
+  if (!d.purchases.length) { $("acct-table").innerHTML = '<p class="muted">No purchases on this key yet.</p>'; return; }
+  $("acct-table").innerHTML = `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Paid with</th><th class="num">Pages</th><th class="num">Amount</th><th>Order</th><th></th></tr></thead><tbody>
+    ${d.purchases.map((p, i) => `<tr><td>${esc(p.at.slice(0, 10))}</td><td>${esc(p.provider === "paypal" ? "PayPal" : "Card (Stripe)")}</td><td class="num">${esc(p.pages)}</td>
+      <td class="num">${esc(p.currency)} ${esc(p.amount)}</td><td>${esc(p.order_id)}</td><td><button class="ghost" type="button" data-receipt="${i}">Download receipt</button></td></tr>`).join("")}
+    </tbody></table></div>`;
+  $("acct-table").querySelectorAll("[data-receipt]").forEach(b => b.onclick = () => {
+    const p = d.purchases[+b.dataset.receipt];
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>StructuraMCP receipt ${esc(p.order_id)}</title></head>
+      <body style="font-family:system-ui,sans-serif;max-width:560px;margin:48px auto;padding:0 24px;color:#10223a">
+      <h1 style="margin:0 0 4px">Receipt</h1><p style="color:#4a5b70;margin:0 0 24px">StructuraMCP page credits</p>
+      <table style="width:100%;border-collapse:collapse">
+      ${[["Date", p.at.replace("T", " ").replace("+00:00", " UTC")], ["Paid with", p.provider === "paypal" ? "PayPal" : "Card (Stripe)"],
+         ["Order", p.order_id], ["Pages", p.pages], ["Amount paid", p.currency + " " + p.amount]]
+        .map(r => `<tr><td style="padding:8px 0;border-bottom:1px solid #cfd9e2;color:#4a5b70">${esc(r[0])}</td><td style="padding:8px 0;border-bottom:1px solid #cfd9e2;text-align:right">${esc(r[1])}</td></tr>`).join("")}
+      </table><p style="color:#4a5b70;margin-top:24px">Issued by ${esc(location.host)}. Keep this for your records.</p></body></html>`;
+    download("structuramcp-receipt-" + p.order_id + ".html", html, "text/html");
+  });
+};
+keyInput.addEventListener("change", loadAccount);
+loadAccount();
+
+// -- All documents in one workbook ----------------------------------------------------------
+$("batchxlsx").onclick = async () => {
+  const files = parsed.slice(-500).map(p => ({ name: p.name, schema: p.schema, document: p.result.document }));
+  if (!files.length) return;
+  $("batchxlsx").disabled = true;
+  $("batchmsg").textContent = "Making the workbook..."; $("batchmsg").className = "msg muted";
+  try {
+    await downloadXlsx("/v1/export/xlsx/batch", { files }, "structura-documents.xlsx");
+    $("batchmsg").textContent = `Workbook with ${files.length} document${files.length === 1 ? "" : "s"} downloaded.`; $("batchmsg").className = "msg ok";
+  } catch (e) { $("batchmsg").textContent = e.message; $("batchmsg").className = "msg err"; }
+  $("batchxlsx").disabled = false;
+};
+
+// Totals for the same work: a line that a supplier left out is priced at the highest other quote for it.
+function sameWork(data, suppliers) {
+  const t = data.same_work_totals;
+  if (!t) return "";
+  const money = v => Number(v).toLocaleString("en", { maximumFractionDigits: 3 });
+  const low = t[data.cheapest_on_same_work], best = suppliers.filter(s => Number(t[s]) === Number(low));
+  const looked = data.cheapest_supplier, out = looked ? data.not_quoted[looked] : 0;
+  const why = looked && !best.includes(looked)
+    ? `${looked} has the lowest total, but ${out ? `it left out ${out} line${out === 1 ? "" : "s"}.` : "its lines add up to more."}`
+    : suppliers.some(s => data.not_quoted[s]) ? "Lines that a supplier left out are priced at the highest other quote." : "Everyone priced every line.";
+  return `<p class="verdict-line"><b>${esc(best.join(" and "))} ${best.length > 1 ? "cost the same" : "is cheapest"} for the same work.</b> ${esc(why)}</p>
+    <div class="tablewrap"><table class="samework"><thead><tr><th>Before tax</th>${suppliers.map(s => `<th>${esc(s)}</th>`).join("")}</tr></thead><tbody>
+    <tr><td>Lines not priced</td>${suppliers.map(s => `<td class="num">${esc(data.not_quoted[s] || 0)}</td>`).join("")}</tr>
+    <tr><td>Added for those lines</td>${suppliers.map(s => `<td class="num">${esc(money(data.added_for_missing[s]))}</td>`).join("")}</tr>
+    <tr><td><b>Total for the same work</b></td>${suppliers.map(s => `<td class="num ${best.includes(s) ? "best" : ""}"><b>${esc(money(t[s]))}</b></td>`).join("")}</tr>
+    </tbody></table></div>`;
+}
+
+$("cmp").onclick = async () => {
+  const quotes = parsed.filter(p => p.schema === "quote").map((p, i) => {
+    const d = { ...p.result.document };
+    d.supplier = { ...(d.supplier || {}) };
+    if (!d.supplier.name) d.supplier.name = baseName(p.name);
+    return d;
+  });
+  const r = await fetch("/v1/compare/quotes", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(quotes) });
+  const data = await r.json();
+  if (!r.ok) { $("cmpout").innerHTML = `<div class="err">${esc((data.error || data).message || "Comparison failed.")}</div>`; return; }
+  lastComparison = data;
+  lastQuotes = quotes;
+  const suppliers = Object.keys(data.supplier_totals);
+  $("cmpout").innerHTML = `
+    ${data.currency_mismatch ? '<div class="warn">The quotes are in different currencies; convert before comparing totals.</div>' : ""}
+    ${sameWork(data, suppliers)}
+    <div class="chips">${suppliers.map(s => `<span class="chip ${s === data.cheapest_supplier && !data.same_work_totals ? "ok" : ""}">${esc(s)}: ${esc(data.supplier_totals[s] ?? "no total")}</span>`).join("")}</div>
+    <div class="tablewrap"><table><thead><tr><th>Item</th><th>Description</th>${suppliers.map(s => `<th>${esc(s)}</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>
+    ${data.rows.map(row => `<tr><td>${esc(row.key)}</td><td>${esc(row.description)}</td>${suppliers.map(s => {
+        const o = row.offers.find(x => x.supplier === s);
+        return `<td class="num ${row.best_supplier === s ? "best" : ""}">${esc(o ? fmt(o.unit_price) : "")}</td>`;
+      }).join("")}<td>${esc(row.best_supplier || "")}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  $("cmpcsv").style.display = "";
+};
+
+// -- Buy pages with PayPal (PayPal balance or card) ------------------------------------------
+let paypalCfg = null, paypalLoaded = false;
+function buyMsg(text, cls) { const m = $("buymsg"); m.textContent = text; m.className = "msg " + (cls || "muted"); }
+function buyPages() { return parseInt($("buypages").value, 10) || 0; }
+function showTotal() {
+  if (!paypalCfg) return;
+  const asked = buyPages(), n = Math.max(asked, paypalCfg.min_pages);
+  $("buytotal").textContent = `Total: US$${(Math.round(n * paypalCfg.price_per_page_usd * 100) / 100).toFixed(2)} for ${n} pages`
+    + (asked > 0 && asked < paypalCfg.min_pages ? ` (the smallest order is ${paypalCfg.min_pages} pages, so ${asked} is rounded up)` : "");
+}
+async function keyPost(path, body) {
+  const key = keyInput.value.trim();
+  if (!key) throw new Error("Enter your access key first.");
+  const r = await fetch(path, { method:"POST", headers:{ "Authorization":"Bearer " + key, "content-type":"application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = data.error || {};
+    const err = new Error(e.message || `Request failed (${r.status}).`);
+    err.code = e.code; err.status = r.status; err.data = e;
+    throw err;
+  }
+  return data;
+}
+async function capturePayPal(orderId) {
+  buyMsg("Confirming your payment...");
+  const d = await keyPost("/v1/credits/paypal/capture", { order_id: orderId });
+  if (d.status === "pending") return buyMsg(d.notice || "PayPal is still checking this payment; your pages are added when it clears.", "warn");
+  buyMsg(d.status === "credited" ? `Thank you. ${d.pages_added} pages added; your balance is ${d.credit_balance_pages} pages.`
+                                 : `This payment was already added; your balance is ${d.credit_balance_pages} pages.`, "ok");
+}
+// Which ways to pay are on right now (public, no key needed): PayPal, and card checkout through Stripe.
+let payMethods = { paypal: false, stripe_card: false };
+// PayPal is set up but refuses this server: say so before anyone presses a button that can't work.
+let paypalDown = false;
+// PayPal is named on the page only while it really works; the plain card wording is the default.
+const showPayWords = (paypal) => document.querySelectorAll("[data-pay]").forEach((el) => el.toggleAttribute("hidden", (el.dataset.pay === "paypal") !== paypal));
+async function setupPayPal() {
+  const key = keyInput.value.trim();
+  if (!key || paypalLoaded) return;
+  try {
+    const r = await fetch("/v1/credits/options");
+    if (!r.ok) return;
+    const o = await r.json();
+    payMethods = o.methods || payMethods;
+    // Only offer what works right now; with neither working, say so.
+    const pp = payMethods.paypal && o.paypal_ready !== false, st = payMethods.stripe_card && o.stripe_ready !== false;
+    paypalDown = !pp && !st && !!(payMethods.paypal || payMethods.stripe_card);
+    payMethods = { paypal: pp || paypalDown, stripe_card: st };
+    showPayWords(!!pp);
+    paypalCfg = { enabled: true, min_pages: o.min_pages, price_per_page_usd: o.price_per_page_usd };
+  } catch (e) { return; }
+  if (!payMethods.paypal && !payMethods.stripe_card) return;
+  paypalLoaded = true;
+  if (!payMethods.paypal) {  // card through Stripe only
+    $("pay-pp").hidden = true;
+    $("payfine").textContent = "Card payments run on Stripe's secure checkout. We never see your card number.";
+  }
+  $("buy").style.display = "";
+  $("buypages").min = paypalCfg.min_pages;
+  showTotal();
+  if (paypalDown) {
+    $("pay-pp").disabled = true; $("pay-card").disabled = true;
+    payProblem({ code: "paypal_unavailable" }, paypalCfg.min_pages);
+  }
+}
+async function stripeCheckout(n) {
+  const d = await keyPost("/v1/credits/checkout", { pages: n });
+  touch();
+  window.location.href = d.checkout_url;
+}
+// PayPal refusing (or not answering) gets a plain message, never a raw error, and the card checkout
+// through Stripe when this server has it. Nothing is charged before a checkout page opens.
+function payProblem(e, n) {
+  const box = $("buymsg"); box.className = "msg"; box.textContent = "";
+  const div = document.createElement("div"); div.className = "payproblem"; div.setAttribute("role", "alert");
+  const head = document.createElement("b");
+  head.textContent = e.code === "paypal_unavailable" ? "Checkout isn't available right now." : "The payment service didn't answer.";
+  const p = document.createElement("span");
+  const canStripe = payMethods.stripe_card || ((e.data || {}).alternatives || []).length > 0;
+  p.textContent = "No money was taken. " + (canStripe ? "You can pay by card instead." : "Please try again in a little while. Your key and pages are safe.");
+  div.append(head, p);
+  if (canStripe) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pay-card"; b.textContent = "Pay by card instead";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await stripeCheckout(n); } catch (err) { b.disabled = false; p.textContent = "Card checkout didn't open either. No money was taken. Please try again later."; }
+    });
+    div.append(document.createElement("br"), b);
+  }
+  box.append(div);
+}
+// Two clear choices. Both open PayPal's checkout ("card" opens straight on the card form) and come back to
+// this page, which then confirms the payment. Money only comes in: the server creates and captures orders.
+document.querySelectorAll(".paywith button").forEach((b) => b.addEventListener("click", async () => {
+  const n = buyPages(), method = b.dataset.method;
+  if (n < 1) return buyMsg("Enter how many pages you want.", "err");
+  const all = document.querySelectorAll(".paywith button");
+  all.forEach((x) => { x.disabled = true; });
+  buyMsg(method === "card" ? "Opening the secure card form..." : "Opening PayPal...");
+  try {
+    if (method === "card" && !payMethods.paypal && payMethods.stripe_card) { await stripeCheckout(n); return; }
+    const d = await keyPost("/v1/credits/paypal/order", { pages: n, method });
+    touch();
+    window.location.href = d.approve_url;
+  } catch (e) {
+    all.forEach((x) => { x.disabled = false; });
+    if (e.code === "paypal_disabled" && payMethods.stripe_card) { try { await stripeCheckout(n); return; } catch (err) { e = err; } }
+    if (e.code === "paypal_unavailable" || e.code === "payment_provider_error" || (e.status && e.status >= 500)) payProblem(e, n);
+    else buyMsg(e.message, "err");
+  }
+}));
+$("buypages").addEventListener("input", showTotal);
+keyInput.addEventListener("change", setupPayPal);
+showSession();
+if (expiredOnLoad) setMsg("You were signed out after 30 minutes without use. Open “I have an access key” to sign in again. Your pages are still on your key.");
+setupPayPal();
+// Back from PayPal's own page (approve_url): finish the payment here.
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (!q.get("paypal")) return;
+  history.replaceState(null, "", location.pathname);
+  $("buy").style.display = "";
+  if (q.get("paypal") === "cancel") return buyMsg("Payment cancelled. Nothing was charged.");
+  if (q.get("token")) capturePayPal(q.get("token")).catch(e => buyMsg(e.message, "err"));
+})();
+
+// -- Compare bill revisions, check a quote against the bill, and your own columns ------------
+const SCHEMA_NAMES = { boq:"Bill of Quantities", quote:"Supplier quotation", invoice:"Invoice", spec_sheet:"Technical data sheet" };
+function docsOf(schema) { return parsed.map((p, i) => ({ ...p, i })).filter(p => p.schema === schema); }
+function fillSelect(id, list, pick) {
+  const sel = $(id), keep = sel.value;
+  sel.innerHTML = list.map(p => `<option value="${p.i}">${esc(p.name)}</option>`).join("");
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  else if (pick !== undefined && list[pick]) sel.value = String(list[pick].i);
+}
+function refreshTools() {
+  const boqs = docsOf("boq"), quotes = docsOf("quote");
+  const types = Object.keys(SCHEMA_NAMES).filter(s => docsOf(s).length);
+  $("tools").style.display = types.length ? "" : "none";
+  fillSelect("rev-old", boqs, 0); fillSelect("rev-new", boqs, boqs.length - 1);
+  fillSelect("qvb-boq", boqs, 0); fillSelect("qvb-quote", quotes, 0);
+  const lined = parsed.map((p, i) => ({ ...p, i })).filter(p => p.schema === "quote" || p.schema === "invoice" || p.schema === "boq");
+  const invoices = docsOf("invoice");
+  fillSelect("three-po", lined, 0); fillSelect("three-inv", invoices.length ? invoices : lined, (invoices.length ? invoices : lined).length - 1);
+  const dn = $("three-dn"), keepDn = dn.value;
+  dn.innerHTML = '<option value="">None (two-way check)</option>' + lined.map(p => `<option value="${p.i}">${esc(p.name)}</option>`).join("");
+  if ([...dn.options].some(o => o.value === keepDn)) dn.value = keepDn;
+  const sel = $("cols-schema"), keep = sel.value;
+  sel.innerHTML = types.map(t => `<option value="${t}">${SCHEMA_NAMES[t]} (${docsOf(t).length})</option>`).join("");
+  if (types.includes(keep)) sel.value = keep;
+  if (sel.value !== keep) loadColumns();
+}
+document.querySelectorAll(".tabbar button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabbar button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  document.querySelectorAll("#tools [data-pane]").forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tool; });
+}));
+async function postJSON(path, body) {
+  const r = await fetch(path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((data.error || data).message || "That didn't work. Check the documents and try again.");
+  return data;
+}
+function n3(v) { return v === null || v === undefined ? "" : Number(v).toLocaleString(undefined, { maximumFractionDigits: 3 }); }
+function signed(v) { return v === null || v === undefined ? "" : (v > 0 ? "+" : "") + n3(v); }
+function pairBody(a, b, ka, kb) { return { [ka]: parsed[+$(a).value].result.document, [kb]: parsed[+$(b).value].result.document }; }
+
+function revBody() {
+  if ($("rev-old").value === "" || $("rev-new").value === "") throw new Error("Read two bills first.");
+  if ($("rev-old").value === $("rev-new").value) throw new Error("Pick two different bills.");
+  return pairBody("rev-old", "rev-new", "old", "new");
+}
+$("rev-go").onclick = async () => {
+  try {
+    const d = await postJSON("/v1/compare/boq", revBody()), s = d.summary, cur = d.currency ? " " + d.currency : "";
+    $("rev-out").innerHTML = `${d.currency_mismatch ? '<div class="warn">The two bills are in different currencies.</div>' : ""}
+      <div class="chips"><span class="chip ok">${s.added} added</span><span class="chip err">${s.removed} removed</span><span class="chip warn">${s.changed} changed</span>
+      <span class="chip">${s.unchanged} unchanged</span><span class="chip">Total ${n3(s.total_old)} to ${n3(s.total_new)}${esc(cur)} (${signed(s.total_change)})</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Status</th><th>Item</th><th>Description</th><th>What changed</th><th class="num">Old qty</th><th class="num">New qty</th><th class="num">Old amount</th><th class="num">New amount</th><th class="num">Change</th></tr></thead><tbody>
+      ${d.rows.map(r => { const l = r.new || r.old; return `<tr class="${r.status === "added" ? "added" : r.status === "removed" ? "removed" : r.status === "changed" ? "bad" : ""}">
+        <td>${esc(r.status)}</td><td>${esc(l.item_code || "")}</td><td>${esc(l.description)}</td><td>${esc(r.changes.join(", "))}</td>
+        <td class="num">${n3(r.old && r.old.qty)}</td><td class="num">${n3(r.new && r.new.qty)}</td><td class="num">${n3(r.old && r.old.amount)}</td><td class="num">${n3(r.new && r.new.amount)}</td><td class="num">${signed(r.amount_change)}</td></tr>`; }).join("")}
+      </tbody></table></div>`;
+  } catch (e) { $("rev-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+$("rev-xlsx").onclick = async () => {
+  try { await downloadXlsx("/v1/export/xlsx/boq-diff", revBody(), "bill-changes.xlsx"); }
+  catch (e) { $("rev-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+
+function qvbBody() {
+  if ($("qvb-boq").value === "" || $("qvb-quote").value === "") throw new Error("Read a bill and a supplier quote first.");
+  return pairBody("qvb-boq", "qvb-quote", "boq", "quote");
+}
+$("qvb-go").onclick = async () => {
+  try {
+    const d = await postJSON("/v1/compare/quote-vs-boq", qvbBody()), s = d.summary;
+    $("qvb-out").innerHTML = `${d.currency_mismatch ? '<div class="warn">The quote and the bill are in different currencies.</div>' : ""}
+      <div class="chips"><span class="chip">${esc(d.supplier || "Supplier")}: ${s.coverage_pct ?? "-"}% of bill lines quoted</span>
+      <span class="chip err">${s.missing_from_quote} missing from quote</span><span class="chip warn">${s.qty_differences} qty and ${s.unit_differences} unit differences</span>
+      <span class="chip">${s.extra_in_quote} extra in quote</span><span class="chip">Quote total ${n3(s.quote_total)}</span><span class="chip">Priced at bill quantities ${n3(s.quote_priced_at_bill_qty)}</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Status</th><th>Item</th><th>Description</th><th>Problem</th><th class="num">Bill qty</th><th class="num">Quote qty</th><th>Units</th><th class="num">Quote rate</th><th class="num">At bill qty</th></tr></thead><tbody>
+      ${d.rows.map(r => { const l = r.bill || r.quote; return `<tr class="${r.status === "missing" ? "removed" : r.status === "check" ? "bad" : r.status === "extra" ? "added" : ""}">
+        <td>${esc(r.status)}</td><td>${esc(l.item_code || "")}</td><td>${esc(l.description)}</td><td>${esc(r.problems.join(", "))}</td>
+        <td class="num">${n3(r.bill && r.bill.qty)}</td><td class="num">${n3(r.quote && r.quote.qty)}</td><td>${esc([r.bill && r.bill.unit, r.quote && r.quote.unit].filter(Boolean).join(" / "))}</td>
+        <td class="num">${n3(r.quote && r.quote.unit_price)}</td><td class="num">${n3(r.price_at_bill_qty)}</td></tr>`; }).join("")}
+      </tbody></table></div>`;
+  } catch (e) { $("qvb-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+$("qvb-xlsx").onclick = async () => {
+  try { await downloadXlsx("/v1/export/xlsx/quote-vs-boq", qvbBody(), "quote-check.xlsx"); }
+  catch (e) { $("qvb-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+
+function threeBody() {
+  if ($("three-po").value === "" || $("three-inv").value === "") throw new Error("Read a purchase order and an invoice first.");
+  if ($("three-po").value === $("three-inv").value) throw new Error("Pick a different document for the order and the invoice.");
+  const doc = (id) => parsed[+$(id).value].result.document;
+  return { purchase_order: doc("three-po"), invoice: doc("three-inv"), delivery: $("three-dn").value === "" ? null : doc("three-dn") };
+}
+$("three-go").onclick = async () => {
+  try {
+    const d = await postJSON("/v1/compare/three-way", threeBody()), s = d.summary, cur = d.currency ? " " + d.currency : "";
+    const hold = d.verdict !== "ready to pay";
+    $("three-out").innerHTML = `${d.currency_mismatch ? '<div class="warn">The documents are in different currencies.</div>' : ""}
+      <div class="chips"><span class="chip ${hold ? "err" : "ok"}">${hold ? "Hold: " + s.lines_on_hold + " line" + (s.lines_on_hold === 1 ? "" : "s") + " to check" : "Ready to pay"}</span>
+      <span class="chip">Invoice ${n3(s.invoice_total)}${esc(cur)}</span><span class="chip">Payable ${n3(s.payable_total)}${esc(cur)}</span>
+      <span class="chip warn">Difference ${signed(s.difference)}</span><span class="chip">${s.order_lines_not_billed} order line${s.order_lines_not_billed === 1 ? "" : "s"} not billed yet</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Status</th><th>Item</th><th>Description</th><th>Why</th><th class="num">Ordered</th>${d.three_way ? '<th class="num">Delivered</th>' : ""}<th class="num">Billed</th><th class="num">Order price</th><th class="num">Billed price</th><th class="num">Payable</th></tr></thead><tbody>
+      ${d.rows.map(r => { const l = r.invoice || r.order || r.delivery; return `<tr class="${r.status === "hold" ? "bad" : r.status === "not billed" ? "removed" : ""}">
+        <td>${esc(r.status)}</td><td>${esc(l.item_code || "")}</td><td>${esc(l.description)}</td><td>${esc(r.problems.join(", "))}</td>
+        <td class="num">${n3(r.order && r.order.qty)}</td>${d.three_way ? `<td class="num">${n3(r.delivery && r.delivery.qty)}</td>` : ""}<td class="num">${n3(r.invoice && r.invoice.qty)}</td>
+        <td class="num">${n3(r.order && r.order.unit_price)}</td><td class="num">${n3(r.invoice && r.invoice.unit_price)}</td><td class="num">${n3(r.payable)}</td></tr>`; }).join("")}
+      </tbody></table></div>`;
+  } catch (e) { $("three-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+$("three-xlsx").onclick = async () => {
+  try { await downloadXlsx("/v1/export/xlsx/three-way", threeBody(), "invoice-check.xlsx"); }
+  catch (e) { $("three-out").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+};
+
+let colOrder = [];
+async function loadColumns() {
+  const schema = $("cols-schema").value;
+  colOrder = [];
+  if (!schema) { $("cols-list").innerHTML = ""; return; }
+  const r = await fetch("/v1/schemas/" + schema + "/columns");
+  const cols = r.ok ? (await r.json()).columns : [];
+  $("cols-list").innerHTML = cols.map((c, i) => `<div><input type="checkbox" id="col-${i}" data-field="${esc(c.field)}">
+    <input type="text" aria-label="Name for ${esc(c.label)}" data-label-for="${esc(c.field)}" value="${esc(c.label)}"></div>`).join("");
+  $("cols-list").querySelectorAll("input[type=checkbox]").forEach(cb => cb.addEventListener("change", () => {
+    colOrder = colOrder.filter(f => f !== cb.dataset.field);
+    if (cb.checked) colOrder.push(cb.dataset.field);
+    $("cols-out").textContent = colOrder.length ? `${colOrder.length} column${colOrder.length === 1 ? "" : "s"} picked.` : "";
+    $("cols-out").className = "msg muted";
+  }));
+}
+$("cols-schema").addEventListener("change", loadColumns);
+async function exportCustom(format) {
+  const schema = $("cols-schema").value;
+  if (!colOrder.length) { $("cols-out").textContent = "Tick at least one column."; $("cols-out").className = "msg err"; return; }
+  const label = (f) => { const el = [...$("cols-list").querySelectorAll("input[type=text]")].find(x => x.dataset.labelFor === f); return el ? el.value.trim() : ""; };
+  const body = { schema, format, documents: docsOf(schema).slice(-500).map(p => ({ name: p.name, document: p.result.document })),
+                 columns: colOrder.map(f => ({ field: f, label: label(f) || null })) };
+  try {
+    const r = await fetch("/v1/export/custom", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error((d.error || d).message || "The table couldn't be made."); }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "structura-table." + format; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    $("cols-out").textContent = `Table with ${body.documents.length} document${body.documents.length === 1 ? "" : "s"} downloaded.`; $("cols-out").className = "msg ok";
+  } catch (e) { $("cols-out").textContent = e.message; $("cols-out").className = "msg err"; }
+}
+$("cols-xlsx").onclick = () => exportCustom("xlsx");
+$("cols-csv").onclick = () => exportCustom("csv");
+
+$("cmpcsv").onclick = async () => {
+  if (!lastQuotes) return;
+  try { await downloadXlsx("/v1/export/xlsx/compare", lastQuotes, "quote-comparison.xlsx"); }
+  catch (e) { $("cmpout").insertAdjacentHTML("afterbegin", `<div class="err">${esc(e.message)}</div>`); }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "mean_accuracy": 1.0,
+  "samples": {
+    "boq_borderless_messy": {
+      "accuracy": 1.0
+    },
+    "boq_grid_multipage": {
+      "accuracy": 1.0
+    },
+    "boq_unknown_headers": {
+      "accuracy": 1.0
+    },
+    "invoice_grid": {
+      "accuracy": 1.0
+    },
+    "quote_borderless": {
+      "accuracy": 1.0
+    },
+    "spec_sheet_grid": {
+      "accuracy": 1.0
+    }
+  }
+}

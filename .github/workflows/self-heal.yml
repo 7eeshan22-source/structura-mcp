@@ -1,0 +1,87 @@
+name: self-heal
+
+# Nightly regression of the deterministic parser against the synthetic messy PDFs.
+# If accuracy drops below tests/fixtures/baseline_accuracy.json, or production failure
+# logs reveal unknown table headers, scripts/self_heal_agent.py drafts a parser patch
+# and this workflow opens a pull request for human review. Nothing is merged automatically.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      failure_log_url:
+        description: "Optional HTTPS URL of a failed_extractions.jsonl export to triage"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: self-heal
+  cancel-in-progress: false
+
+jobs:
+  self-heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STRUCTURA_FAILURE_LOG: logs/failed_extractions.jsonl
+      STRUCTURA_LLM_PROVIDER: ${{ vars.STRUCTURA_LLM_PROVIDER || 'none' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Fetch production failure log
+        env:
+          FAILURE_LOG_URL: ${{ inputs.failure_log_url || vars.FAILURE_LOG_URL }}
+          FAILURE_LOG_TOKEN: ${{ secrets.FAILURE_LOG_TOKEN }}
+        run: |
+          mkdir -p logs
+          if [ -n "$FAILURE_LOG_URL" ]; then
+            curl -fsSL ${FAILURE_LOG_TOKEN:+-H "Authorization: Bearer $FAILURE_LOG_TOKEN"} "$FAILURE_LOG_URL" -o "$STRUCTURA_FAILURE_LOG" || echo "no failure log available"
+          fi
+
+      - name: Unit tests (current main)
+        run: uv run pytest -q
+
+      - name: Regression + self-heal
+        id: heal
+        run: |
+          LLM_FLAG=""
+          if [ "$STRUCTURA_LLM_PROVIDER" != "none" ]; then LLM_FLAG="--llm"; fi
+          uv run python scripts/self_heal_agent.py nightly $LLM_FLAG
+
+      - name: Re-run tests against the drafted patch
+        if: steps.heal.outputs.changed == 'true'
+        run: uv run pytest -q
+
+      - name: Read PR title
+        if: steps.heal.outputs.changed == 'true'
+        id: title
+        run: echo "title=$(cat reports/pr_title.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.heal.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: self-heal/nightly
+          delete-branch: true
+          title: ${{ steps.title.outputs.title }}
+          commit-message: ${{ steps.title.outputs.title }}
+          body-path: reports/self_heal_report.md
+          labels: self-heal, automated
+          add-paths: |
+            src/extractors/deterministic.py
+            tests/fixtures/baseline_accuracy.json
+            reports/self_heal_report.md
