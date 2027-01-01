@@ -1569,7 +1569,7 @@ $("cmpcsv").onclick = async () => {
 };
 
 // Nothing read yet: show what a result looks like, rather than an empty page.
-if (!keyInput.value && !location.hash && !location.search) showExample("boq", true);
+if (!keyInput.value && !location.hash && $("buy").style.display === "none") showExample("boq", true);
 </script>
 <script>/* The phone menu, on every page. */
 (() => {
